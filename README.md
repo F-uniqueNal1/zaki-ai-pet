@@ -19,18 +19,22 @@ from a baby into an adult as you feed, play with and talk to him.
 
 ## Status
 
-Phases 1, 2, and 3 are complete. Phase 1 delivered the foundation, design system, and
-bilingual shell. Phase 2 delivered the Room-backed pet simulation, needs, care actions,
-XP growth (Baby → Kid → Teen → Adult), daily rewards, token economy, stage-gated shop
-catalog, math parental gate for Shop and Settings, and the billing abstraction with Free
-Preview token packs at $0. Phase 3 delivered the Falling Treats drag-and-catch mini-game
-with stage-scaled difficulty and capped token rewards, plus Interactive Stories Mode:
-"Tell a Story" and "Tell a Joke" actions, a full-screen story player with page progress,
-replay, next story/joke, stage badge, expressive mascot performances, and an offline
-bilingual library of 8 stories and 16 jokes behind a `StoryProvider` interface. Phase 3
-passes ktlint, detekt, lint (0 errors), 100 unit tests, assembleDebug, and the policy
-scan; on-device manual QA is pending hardware. Next is Phase 4: the Cloudflare Worker AI
-backend. See [docs/PLAN.md](docs/PLAN.md) for the full roadmap.
+Phases 1–4 are complete. Phase 1 delivered the foundation, design system, and bilingual
+shell. Phase 2 delivered the Room-backed pet simulation, needs, care actions, XP growth
+(Baby → Kid → Teen → Adult), daily rewards, token economy, stage-gated shop catalog, math
+parental gate for Shop and Settings, and the billing abstraction with Free Preview token
+packs at $0. Phase 3 delivered the Falling Treats drag-and-catch mini-game with
+stage-scaled difficulty and capped token rewards, plus Interactive Stories Mode: "Tell a
+Story" and "Tell a Joke" actions, a full-screen story player, expressive mascot
+performances, and an offline bilingual library of 8 stories and 16 jokes behind a
+`StoryProvider` interface. Phase 4 delivered the Cloudflare Worker AI backend in
+`server/`: an OpenAI-compatible free-tier router (Gemini, Groq, OpenRouter) with automatic
+provider fallback, remote registry overrides, family-safe stage/personality prompts,
+English/Arabic input and output guardrails, chat and story/joke endpoints, per-client
+rate limits, validation, and Vitest coverage (53 tests). The Android app still uses the
+offline library until Phase 5 wires these endpoints in. On-device manual QA and a live
+Worker deployment remain pending hardware/accounts. Next is Phase 5: Smart Chat, voice
+and audio. See [docs/PLAN.md](docs/PLAN.md) for the full roadmap and verification tables.
 
 ## Requirements
 
@@ -46,10 +50,29 @@ sdk.dir=/home/you/android-sdk
 
 ## Commands
 
+Android gate (also runs the Worker checks when `server/` is present):
+
 ```bash
 ./gradlew ktlintCheck detekt lintDebug testDebugUnitTest assembleDebug
+cd server && npm run check
 bash scripts/policy-scan.sh
+# or run everything at once:
+bash scripts/verify.sh
 ```
+
+Worker local development (Node 22+):
+
+```bash
+cd server
+npm ci
+cp .dev.vars.example .dev.vars   # optional: add free-tier provider keys for live calls
+npm run check
+npm run deploy:dry-run           # bundle check without deploying
+npm run dev
+```
+
+Deploy docs, endpoints, registry overrides, and secret setup are in
+[server/README.md](server/README.md).
 
 Release gate:
 
@@ -77,7 +100,7 @@ app/src/main/kotlin/app/zaki/pet/
   feature/stories/     Interactive Stories & jokes (domain, offline provider, player)
   feature/shop/        Zero-Budget Token Shop
   feature/settings/    language, theme, sound, personality and about
-server/                Cloudflare Worker (Phase 4)
+server/                Cloudflare Worker AI backend (Hono, Zod, Vitest, Wrangler; Phase 4)
 store-listing/         Play Store copy and graphics (Phase 8)
 scripts/               policy and verification scripts
 ```

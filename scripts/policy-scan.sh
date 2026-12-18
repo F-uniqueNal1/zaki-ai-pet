@@ -29,12 +29,29 @@ if grep -RInE \
     --exclude-dir=build \
     --exclude-dir=.gradle \
     --exclude-dir=node_modules \
+    --exclude-dir=.wrangler \
+    --exclude-dir=dist \
+    --exclude-dir=coverage \
     --exclude='policy-scan.sh' \
     --exclude='*.lock' \
+    --exclude='.dev.vars.example' \
     "$secret_pattern" .; then
     fail "possible API key or secret committed"
 else
     pass "no obvious API keys or secrets found"
+fi
+
+# 2b. Worker provider secrets must stay in Wrangler secrets, never committed config.
+if grep -RInE \
+    --exclude-dir=node_modules \
+    --exclude-dir=.wrangler \
+    --exclude-dir=dist \
+    --exclude='.dev.vars.example' \
+    --exclude='README.md' \
+    '(GEMINI|GROQ|OPENROUTER)_API_KEY[[:space:]]*=[[:space:]]*[^[:space:]]+' server 2>/dev/null; then
+    fail "Worker provider secret committed in server config"
+else
+    pass "no Worker provider secrets committed"
 fi
 
 # 3. No high-risk permissions for a family game.
@@ -138,7 +155,7 @@ else
 fi
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    if git ls-files | grep -nE '(^|/)(\.env($|\.)|keystore\.properties$|key\.properties$|.*\.(jks|keystore)$|server/\.dev\.vars$)' | grep -v '\.env\.example$'; then
+    if git ls-files | grep -nE '(^|/)(\.env($|\.)|keystore\.properties$|key\.properties$|.*\.(jks|keystore)$|server/\.dev\.vars($|\.))' | grep -vE '(^|/)(\.env\.example|server/\.dev\.vars\.example)$'; then
         fail "secret or signing file is tracked by git"
     else
         pass "no secret or signing files tracked by git"

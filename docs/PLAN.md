@@ -117,14 +117,32 @@ roadmap and are treated as release-blocking:
   stories view model, Falling Treats config/engine/scoring/finishes, feedback gating, and
   mini-game reward mapping.
 
-### Phase 4 — AI backend (Cloudflare Worker)
+### Phase 4 — AI backend (Cloudflare Worker) ✅ Done
 
-- TypeScript strict Cloudflare Worker (Hono, Zod, Vitest): OpenAI-compatible free-tier
-  routing (Gemini / Groq / OpenRouter free models), automatic provider fallback, rate
-  limits, remote provider registry, family-safe system prompts, moderation guardrails,
-  and a story-generation endpoint.
-- Provider keys live only in Worker secrets. No provider keys ship in the Android app.
-- Deploy docs, `.dev.vars.example`, and unit tests for routing/fallback/validation.
+- Strict TypeScript Cloudflare Worker under `server/` (Hono, Zod, Vitest, Wrangler) with
+  endpoints `GET /health`, `GET /v1/registry`, `POST /v1/chat`, and `POST /v1/story`
+  (`kind: "STORY" | "JOKE"`).
+- OpenAI-compatible free-tier routing defaults: Google Gemini (`gemini-2.5-flash`,
+  priority 10), Groq (`llama-3.3-70b-versatile`, priority 20), and OpenRouter
+  (`openrouter/free`, priority 30), each with timeout and per-request abort.
+- Automatic provider fallback on missing/disabled provider, timeout, network or HTTP error,
+  malformed/empty completion, and output that fails safety or format validation. If every
+  provider fails, the Worker returns `503 AI_UNAVAILABLE` (silent Classic Mode fallback).
+- Remote provider registry overrides via `PROVIDER_REGISTRY_JSON` (priority, model,
+  enabled, jsonMode) validated with Zod; `GET /v1/registry` exposes a secret-free snapshot.
+- Family-safe Zaki system prompts for chat, stories, and jokes adapted to growth stage
+  (Baby → Adult), Funny/Serious personality, and English/Arabic, with strict JSON output
+  requirements and stage-based story page bounds and cue normalization.
+- Input and output guardrails for self-harm, sexual content, violence, substances,
+  profanity, jailbreak/prompt injection, and PII/contact sharing in English and normalized
+  Arabic; localized safe replies run locally without calling a provider.
+- Per-client in-memory fixed-window rate limits (minute and UTC day) shared across AI
+  routes, with `429 RATE_LIMITED`, `Retry-After`, and `X-RateLimit-*` headers.
+- Request validation (strict schemas, 8 KB body limit, clamped env tuning), metadata-only
+  failure logs with request IDs, security headers, and no provider keys in the Android app.
+- Deployment docs (`server/README.md`), `.dev.vars.example`, Wrangler dry-run, and Vitest
+  unit coverage for routing/fallback, validation, guardrails, story/joke parsing, registry
+  overrides, and rate limiting.
 
 ### Phase 5 — Smart Chat, voice & audio
 
@@ -201,3 +219,26 @@ Notes (Phase 3):
   background music.
 - On-device gameplay feel, Room persistence, TalkBack, and audio/haptics verification
   remain unverified until a device or emulator is available.
+
+## Phase 4 verification checklist
+
+| Gate | Command / check | Status |
+| --- | --- | --- |
+| TypeScript | `cd server && npm run typecheck` (`tsc --noEmit`, strict) | ✅ Passed |
+| Worker unit tests | `cd server && npm test` (Vitest: routing, fallback, validation, guardrails, stories/jokes, rate limits) | ✅ Passed (53 tests across 7 files, 0 failures) |
+| Worker dry-run bundle | `cd server && npm run deploy:dry-run` (`wrangler deploy --dry-run --outdir dist`) | ✅ Passed (866.27 KiB / 146.13 KiB gzip) |
+| Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; server secrets excluded) |
+| Android gate | `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest assembleDebug` | ✅ Passed (unchanged from Phase 3) |
+| Live deploy & provider smoke test | `wrangler deploy` with real account/secrets + curl `*.workers.dev` | ⏳ UNVERIFIED — no Cloudflare account or provider keys in this environment |
+| Android integration | App calling `/v1/chat` and `/v1/story` | ⏳ Deferred to Phase 5 wiring |
+
+Notes (Phase 4):
+
+- `server/.dev.vars` is git-ignored; only `.dev.vars.example` with placeholder values is
+  tracked. Provider keys are stored as Wrangler secrets and never returned by the Worker.
+- The rate limiter is per-isolate best effort; a Cloudflare WAF rate-limiting rule on
+  `/v1/*` is recommended for a hard limit across isolates (documented in `server/README.md`).
+- Free-tier model names and limits change over time; override models or provider order
+  with `*_MODEL` vars or `PROVIDER_REGISTRY_JSON` without code changes.
+- Unit tests inject a mock `fetch` and clock; real Gemini/Groq/OpenRouter calls and a live
+  Cloudflare deploy could not be exercised here and remain manual launch checks.

@@ -1,0 +1,15 @@
+name = "zaki-ai"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[observability]
+enabled = true
+
+# Provider API keys are Worker secrets, never plain vars:
+#   npx wrangler secret put GEMINI_API_KEY
+#   npx wrangler secret put GROQ_API_KEY
+#   npx wrangler secret put OPENROUTER_API_KEY
+# Optional overrides can be set as vars or secrets:
+#   GEMINI_MODEL, GROQ_MODEL, OPENROUTER_MODEL, PROVIDER_REGISTRY_JSON,
+#   PROVIDER_TIMEOUT_MS, RATE_LIMIT_PER_MINUTE, RATE_LIMIT_PER_DAY
