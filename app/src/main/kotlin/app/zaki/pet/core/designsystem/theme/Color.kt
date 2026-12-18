@@ -10,6 +10,10 @@ internal val ZakiBerry = Color(0xFFE4572E)
 internal val ZakiBlush = Color(0xFFF7A399)
 internal val ZakiSand = Color(0xFFFFF9F0)
 internal val ZakiNight = Color(0xFF140F0B)
+internal val ZakiGold = Color(0xFFF6C445)
+internal val ZakiMidnight = Color(0xFF2C2A57)
+internal val ZakiPlum = Color(0xFF6B4E9B)
+internal val ZakiLeaf = Color(0xFF5E9A56)
 
 internal val ZakiLightColorScheme = androidx.compose.material3.lightColorScheme(
     primary = Color(0xFFB85C0E),

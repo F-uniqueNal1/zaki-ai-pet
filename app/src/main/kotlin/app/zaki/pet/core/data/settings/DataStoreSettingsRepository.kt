@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import app.zaki.pet.core.i18n.AppLanguage
+import app.zaki.pet.core.model.PetPersonality
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -31,7 +32,8 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
                 language = AppLanguage.fromStored(preferences[Keys.LANGUAGE]),
                 theme = ThemePreference.fromStored(preferences[Keys.THEME]),
                 soundEffectsEnabled = preferences[Keys.SOUND_EFFECTS] ?: true,
-                hapticsEnabled = preferences[Keys.HAPTICS] ?: true
+                hapticsEnabled = preferences[Keys.HAPTICS] ?: true,
+                personality = PetPersonality.fromStored(preferences[Keys.PERSONALITY])
             )
         }
 
@@ -59,10 +61,17 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
         }
     }
 
+    override suspend fun setPersonality(personality: PetPersonality) {
+        dataStore.edit { preferences ->
+            preferences[Keys.PERSONALITY] = personality.storageValue
+        }
+    }
+
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val THEME = stringPreferencesKey("theme")
         val SOUND_EFFECTS = booleanPreferencesKey("sound_effects_enabled")
         val HAPTICS = booleanPreferencesKey("haptics_enabled")
+        val PERSONALITY = stringPreferencesKey("personality")
     }
 }

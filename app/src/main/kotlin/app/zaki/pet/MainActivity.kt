@@ -21,12 +21,27 @@ import app.zaki.pet.core.designsystem.theme.ZakiTheme
 import app.zaki.pet.core.i18n.applyAppLanguage
 import app.zaki.pet.feature.app.MainViewModel
 import app.zaki.pet.feature.app.ZakiApp
+import app.zaki.pet.feature.game.data.billing.BillingActivityProvider
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
 
     private val viewModel: MainViewModel by viewModels()
+
+    @Inject
+    lateinit var billingActivityProvider: BillingActivityProvider
+
+    override fun onResume() {
+        super.onResume()
+        billingActivityProvider.attach(this)
+    }
+
+    override fun onPause() {
+        billingActivityProvider.detach(this)
+        super.onPause()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
@@ -64,7 +79,8 @@ class MainActivity : AppCompatActivity() {
                         onLanguageChange = viewModel::setLanguage,
                         onThemeChange = viewModel::setTheme,
                         onSoundEffectsChange = viewModel::setSoundEffectsEnabled,
-                        onHapticsChange = viewModel::setHapticsEnabled
+                        onHapticsChange = viewModel::setHapticsEnabled,
+                        onPersonalityChange = viewModel::setPersonality
                     )
                 }
             }

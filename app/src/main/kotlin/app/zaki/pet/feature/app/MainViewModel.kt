@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import app.zaki.pet.core.data.settings.SettingsRepository
 import app.zaki.pet.core.data.settings.ThemePreference
 import app.zaki.pet.core.i18n.AppLanguage
+import app.zaki.pet.core.model.PetPersonality
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
@@ -38,5 +39,9 @@ class MainViewModel @Inject constructor(private val settingsRepository: Settings
 
     fun setHapticsEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setHapticsEnabled(enabled) }
+    }
+
+    fun setPersonality(personality: PetPersonality) {
+        viewModelScope.launch { settingsRepository.setPersonality(personality) }
     }
 }

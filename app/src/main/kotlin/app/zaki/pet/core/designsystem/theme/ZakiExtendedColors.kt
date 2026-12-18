@@ -12,7 +12,9 @@ data class ZakiExtendedColors(
     val needTrack: Color,
     val success: Color,
     val coin: Color,
-    val star: Color
+    val onCoin: Color,
+    val star: Color,
+    val roomPalettes: Map<ZakiRoomStyle, ZakiRoomPalette>
 )
 
 internal val ZakiLightExtendedColors = ZakiExtendedColors(
@@ -22,7 +24,9 @@ internal val ZakiLightExtendedColors = ZakiExtendedColors(
     needTrack = Color(0xFFEADBC8),
     success = Color(0xFF2E7D4F),
     coin = Color(0xFFD9A21B),
-    star = Color(0xFFF6C445)
+    onCoin = Color(0xFF3B2A20),
+    star = Color(0xFFF6C445),
+    roomPalettes = ZakiLightRoomPalettes
 )
 
 internal val ZakiDarkExtendedColors = ZakiExtendedColors(
@@ -32,7 +36,9 @@ internal val ZakiDarkExtendedColors = ZakiExtendedColors(
     needTrack = Color(0xFF3A2F24),
     success = Color(0xFF7CD6A4),
     coin = Color(0xFFFFD166),
-    star = Color(0xFFFFD97A)
+    onCoin = Color(0xFF3B2A20),
+    star = Color(0xFFFFD97A),
+    roomPalettes = ZakiDarkRoomPalettes
 )
 
 internal val LocalZakiExtendedColors = staticCompositionLocalOf { ZakiLightExtendedColors }

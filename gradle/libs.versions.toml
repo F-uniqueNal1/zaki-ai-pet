@@ -17,6 +17,7 @@ serializationJson = "1.9.0"
 coroutines = "1.10.2"
 detekt = "1.23.8"
 ktlint = "14.2.0"
+billing = "8.3.0"
 junit = "4.13.2"
 mockk = "1.14.13"
 turbine = "1.2.1"
@@ -51,6 +52,7 @@ androidx-room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = 
 androidx-room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 
 androidx-datastore-preferences = { group = "androidx.datastore", name = "datastore-preferences", version.ref = "datastore" }
+billing = { group = "com.android.billingclient", name = "billing", version.ref = "billing" }
 kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serializationJson" }
 kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 

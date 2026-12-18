@@ -4,6 +4,7 @@ import app.zaki.pet.core.data.settings.SettingsRepository
 import app.zaki.pet.core.data.settings.ThemePreference
 import app.zaki.pet.core.data.settings.UserSettings
 import app.zaki.pet.core.i18n.AppLanguage
+import app.zaki.pet.core.model.PetPersonality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -62,13 +63,15 @@ class MainViewModelTest {
         viewModel.setTheme(ThemePreference.DARK)
         viewModel.setSoundEffectsEnabled(false)
         viewModel.setHapticsEnabled(false)
+        viewModel.setPersonality(PetPersonality.SERIOUS)
         advanceUntilIdle()
 
         val expected = UserSettings(
             language = AppLanguage.ARABIC,
             theme = ThemePreference.DARK,
             soundEffectsEnabled = false,
-            hapticsEnabled = false
+            hapticsEnabled = false,
+            personality = PetPersonality.SERIOUS
         )
         assertEquals(expected, repository.current)
         assertEquals(expected, viewModel.uiState.value.settings)
@@ -102,6 +105,10 @@ class MainViewModelTest {
 
         override suspend fun setHapticsEnabled(enabled: Boolean) {
             state.update { current -> (current ?: UserSettings()).copy(hapticsEnabled = enabled) }
+        }
+
+        override suspend fun setPersonality(personality: PetPersonality) {
+            state.update { current -> (current ?: UserSettings()).copy(personality = personality) }
         }
     }
 }

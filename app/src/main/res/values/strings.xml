@@ -11,22 +11,101 @@
     <string name="cd_open_settings">Open settings</string>
     <string name="cd_navigate_back">Go back</string>
 
+    <!-- Growth stages -->
+    <string name="stage_baby">Baby</string>
+    <string name="stage_kid">Kid</string>
+    <string name="stage_teen">Teen</string>
+    <string name="stage_adult">Adult</string>
+
     <!-- Home -->
     <string name="home_greeting_morning">Good morning!</string>
     <string name="home_greeting_afternoon">Good afternoon!</string>
     <string name="home_greeting_evening">Good evening!</string>
-    <string name="home_subtitle">Zaki is happy to see you!</string>
-    <string name="home_mascot_desc">Zaki the fennec fox smiling</string>
+    <string name="home_subtitle_funny">Zaki is feeling silly and happy to see you!</string>
+    <string name="home_subtitle_serious">Zaki is calm and happy to see you!</string>
+    <string name="cd_home_pet_stage">%1$s Zaki in the %2$s</string>
+    <string name="cd_growth_progress">Zaki growth progress: %1$d%%</string>
+    <plurals name="cd_token_balance">
+        <item quantity="one">You have %1$d token</item>
+        <item quantity="other">You have %1$d tokens</item>
+    </plurals>
+    <plurals name="cd_price_tokens">
+        <item quantity="one">%1$d token</item>
+        <item quantity="other">%1$d tokens</item>
+    </plurals>
     <string name="home_needs_title">Zaki’s needs</string>
     <string name="need_hunger">Hunger</string>
     <string name="need_happiness">Happiness</string>
     <string name="need_energy">Energy</string>
     <string name="need_percent">%1$d%%</string>
+    <string name="home_growth_title">Zaki grows every day</string>
+    <string name="home_growth_progress">%1$d / %2$d XP to %3$s</string>
+    <string name="home_growth_max">Zaki is all grown up at the %1$s stage!</string>
+    <string name="home_growth_xp_total">%1$d XP total</string>
+    <string name="home_care_title">Care for Zaki</string>
+    <string name="home_treat_label">Treat</string>
+    <string name="care_feed">Feed</string>
+    <string name="care_play">Play</string>
+    <string name="care_rest">Rest</string>
+    <string name="home_daily_title">Daily gift</string>
+    <plurals name="home_daily_body">
+        <item quantity="one">Day %1$d · +%2$d token</item>
+        <item quantity="other">Day %1$d · +%2$d tokens</item>
+    </plurals>
+    <string name="home_daily_streak">Login streak: %1$d</string>
+    <string name="home_daily_claim">Claim gift</string>
+    <string name="home_daily_claimed">Claimed today</string>
     <string name="home_cta_chat">Talk to Zaki</string>
     <string name="home_cta_play">Play a game</string>
-    <string name="home_growth_title">Zaki grows every day</string>
-    <string name="home_growth_body">Every chat and game helps Zaki grow.</string>
-    <string name="home_stage_baby">Baby</string>
+
+    <!-- Game feedback -->
+    <string name="msg_care_fed">Yum! %1$s gave Zaki +%2$d XP.</string>
+    <string name="msg_care_played">Zaki had so much fun! +%1$d XP.</string>
+    <string name="msg_care_rested">Zaki feels rested! +%1$d XP.</string>
+    <string name="msg_grew_up">Zaki grew into a %1$s!</string>
+    <string name="msg_blocked_too_full">Zaki is too full for a snack right now.</string>
+    <string name="msg_blocked_too_tired">Zaki is too tired to play. Let him rest first.</string>
+    <string name="msg_blocked_already_happy">Zaki is already super happy!</string>
+    <string name="msg_blocked_full_energy">Zaki has plenty of energy and isn’t sleepy.</string>
+    <string name="msg_blocked_unknown_food">That snack isn’t in the picnic basket.</string>
+    <string name="msg_blocked_food_not_owned">Buy that snack in the Token Shop first.</string>
+    <string name="msg_blocked_stage_locked">Zaki can try that when he is older.</string>
+    <plurals name="msg_daily_claimed">
+        <item quantity="one">Daily gift claimed! +%1$d token (day %2$d).</item>
+        <item quantity="other">Daily gift claimed! +%1$d tokens (day %2$d).</item>
+    </plurals>
+    <string name="msg_daily_already_claimed">Today’s gift is already claimed. Come back tomorrow!</string>
+    <plurals name="msg_item_purchased">
+        <item quantity="one">You got %1$s for %2$d token!</item>
+        <item quantity="other">You got %1$s for %2$d tokens!</item>
+    </plurals>
+    <string name="msg_item_already_owned">You already own that.</string>
+    <string name="msg_item_stage_locked">Unlocks when Zaki reaches the %1$s stage.</string>
+    <plurals name="msg_item_insufficient_tokens">
+        <item quantity="one">You need %1$d more token for that.</item>
+        <item quantity="other">You need %1$d more tokens for that.</item>
+    </plurals>
+    <string name="msg_item_not_found">That item isn’t in the shop.</string>
+    <string name="msg_item_equipped">%1$s equipped!</string>
+    <string name="msg_outfit_removed">Outfit taken off.</string>
+    <string name="msg_equip_not_owned">Get it from the Token Shop before wearing it.</string>
+    <string name="msg_equip_wrong_category">That can’t be used there.</string>
+    <string name="msg_equip_not_found">That item isn’t available.</string>
+    <plurals name="msg_pack_preview">
+        <item quantity="one">Preview complete! +%1$d token added at $0.00.</item>
+        <item quantity="other">Preview complete! +%1$d tokens added at $0.00.</item>
+    </plurals>
+    <plurals name="msg_pack_purchased">
+        <item quantity="one">Purchase complete! +%1$d token added.</item>
+        <item quantity="other">Purchase complete! +%1$d tokens added.</item>
+    </plurals>
+    <string name="msg_pack_cancelled">Purchase cancelled. No tokens were added.</string>
+    <string name="msg_pack_pending">Purchase pending. Tokens arrive after Google Play confirms it.</string>
+    <string name="msg_pack_unavailable">Google Play billing isn’t available right now.</string>
+    <string name="msg_pack_product_not_found">This pack isn’t in Google Play yet.</string>
+    <string name="msg_pack_store_error">The store had a problem. Please try again.</string>
+    <string name="msg_pack_timeout">The store took too long. Please try again.</string>
+    <string name="msg_pack_balance_full">Zaki’s token pouch is full!</string>
 
     <!-- Chat -->
     <string name="chat_title">Chat</string>
@@ -41,11 +120,72 @@
     <string name="play_preview_body">Catch Zaki’s favorite treats to earn coins for food and gifts.</string>
     <string name="play_mascot_desc">Zaki playing with a star</string>
 
-    <!-- Shop -->
-    <string name="shop_title">Shop</string>
-    <string name="shop_preview_title">A cozy shop is opening soon</string>
-    <string name="shop_preview_body">Food, outfits and rooms for Zaki will be here before you know it.</string>
-    <string name="shop_mascot_desc">Zaki daydreaming about treats</string>
+    <!-- Token Shop -->
+    <string name="shop_title">Token Shop</string>
+    <string name="shop_preview_badge">Preview mode · $0.00</string>
+    <string name="shop_preview_body">Token packs are free in preview. No real money is charged.</string>
+    <string name="shop_packs_title">Token packs</string>
+    <string name="pack_pouch_name">Pocket Pouch</string>
+    <string name="pack_basket_name">Picnic Basket</string>
+    <string name="pack_chest_name">Treasure Chest</string>
+    <plurals name="shop_pack_tokens">
+        <item quantity="one">+%1$d token</item>
+        <item quantity="other">+%1$d tokens</item>
+    </plurals>
+    <string name="shop_pack_preview_price">Preview · $0.00</string>
+    <string name="shop_pack_play_price">Price shown in Google Play</string>
+    <string name="shop_pack_get_preview">Get free pack</string>
+    <string name="shop_pack_get_play">Buy pack</string>
+    <string name="shop_pack_confirm_title">Get %1$s?</string>
+    <plurals name="shop_pack_confirm_preview_body">
+        <item quantity="one">Free Preview Mode: %1$s adds %2$d token for $0.00. No real money is charged.</item>
+        <item quantity="other">Free Preview Mode: %1$s adds %2$d tokens for $0.00. No real money is charged.</item>
+    </plurals>
+    <plurals name="shop_pack_confirm_play_body">
+        <item quantity="one">%1$s adds %2$d token to Zaki’s pouch. Google Play will show the price before you pay.</item>
+        <item quantity="other">%1$s adds %2$d tokens to Zaki’s pouch. Google Play will show the price before you pay.</item>
+    </plurals>
+    <string name="shop_pack_confirm_ok">Add tokens</string>
+    <string name="shop_pack_confirm_cancel">Not now</string>
+    <string name="shop_category_food">Food</string>
+    <string name="shop_category_outfit">Outfits</string>
+    <string name="shop_category_room">Rooms</string>
+    <string name="shop_buy_button">Buy</string>
+    <string name="shop_owned">Owned</string>
+    <string name="shop_equipped">Equipped</string>
+    <string name="shop_wear">Wear</string>
+    <string name="shop_take_off">Take off</string>
+    <string name="shop_use_room">Use room</string>
+    <string name="shop_locked_until">Unlocks at %1$s</string>
+    <string name="shop_food_owned_hint">Choose this treat on Home.</string>
+    <string name="item_unknown_name">Item</string>
+    <string name="item_unknown_desc">A surprise from the Token Shop.</string>
+
+    <!-- Shop items -->
+    <string name="item_food_berries_name">Sweet Berries</string>
+    <string name="item_food_berries_desc">A crunchy little snack for Zaki.</string>
+    <string name="item_food_cricket_name">Crunchy Crickets</string>
+    <string name="item_food_cricket_desc">A crispy desert snack that foxes love.</string>
+    <string name="item_food_fig_name">Fig Feast</string>
+    <string name="item_food_fig_desc">Sweet figs for a bigger appetite.</string>
+    <string name="item_food_pomegranate_name">Golden Pomegranate</string>
+    <string name="item_food_pomegranate_desc">A royal fruit for a grown-up fox.</string>
+    <string name="item_outfit_scarf_name">Sunny Scarf</string>
+    <string name="item_outfit_scarf_desc">A cozy teal scarf for chilly evenings.</string>
+    <string name="item_outfit_vest_name">Explorer Vest</string>
+    <string name="item_outfit_vest_desc">Pockets ready for desert adventures.</string>
+    <string name="item_outfit_cape_name">Star Cape</string>
+    <string name="item_outfit_cape_desc">A midnight cape that sparkles with courage.</string>
+    <string name="item_outfit_robe_name">Royal Robe</string>
+    <string name="item_outfit_robe_desc">A plum robe with golden trim for the grown-up Zaki.</string>
+    <string name="item_room_cozy_name">Cozy Dune</string>
+    <string name="item_room_cozy_desc">A warm sandy nook to rest at home.</string>
+    <string name="item_room_oasis_name">Oasis Garden</string>
+    <string name="item_room_oasis_desc">Cool green palms and soft golden light.</string>
+    <string name="item_room_starlight_name">Starlight Den</string>
+    <string name="item_room_starlight_desc">A dreamy purple den under twinkling stars.</string>
+    <string name="item_room_moon_name">Moon Palace</string>
+    <string name="item_room_moon_desc">A golden palace under the crescent moon.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -62,7 +202,22 @@
     <string name="sound_effects_body">Playful sounds for Zaki’s reactions.</string>
     <string name="haptics_title">Vibration</string>
     <string name="haptics_body">Gentle taps when you interact.</string>
+    <string name="settings_personality_title">Zaki’s personality</string>
+    <string name="personality_funny_title">Funny</string>
+    <string name="personality_funny_body">Silly jokes and bouncy energy.</string>
+    <string name="personality_serious_title">Serious</string>
+    <string name="personality_serious_body">Calm, thoughtful and curious.</string>
     <string name="settings_about_title">About</string>
     <string name="settings_about_body">Version %1$s</string>
     <string name="settings_footer">Made with care for curious kids.</string>
+
+    <!-- Parental gate -->
+    <string name="parental_gate_title">Grown-ups only</string>
+    <string name="parental_gate_body">Solve this to continue. This keeps little ones out of shop and settings.</string>
+    <string name="parental_gate_expression">%1$s = ?</string>
+    <string name="parental_gate_expression_cd">Math question: what is %1$s?</string>
+    <string name="parental_gate_answer_label">Answer</string>
+    <string name="parental_gate_error">Not quite. Here’s a new question!</string>
+    <string name="parental_gate_continue">Continue</string>
+    <string name="parental_gate_cancel">Cancel</string>
 </resources>

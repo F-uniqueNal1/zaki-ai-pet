@@ -11,9 +11,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -22,11 +26,19 @@ import androidx.navigation.compose.rememberNavController
 import app.zaki.pet.core.data.settings.ThemePreference
 import app.zaki.pet.core.data.settings.UserSettings
 import app.zaki.pet.core.i18n.AppLanguage
+import app.zaki.pet.core.model.PetPersonality
 import app.zaki.pet.feature.chat.ChatScreen
+import app.zaki.pet.feature.game.presentation.GameViewModel
 import app.zaki.pet.feature.home.HomeScreen
+import app.zaki.pet.feature.parental.presentation.ParentalGateDialog
 import app.zaki.pet.feature.play.PlayScreen
 import app.zaki.pet.feature.settings.SettingsScreen
 import app.zaki.pet.feature.shop.ShopScreen
+
+private enum class GatedDestination {
+    SHOP,
+    SETTINGS
+}
 
 @Composable
 fun ZakiApp(
@@ -34,14 +46,18 @@ fun ZakiApp(
     onLanguageChange: (AppLanguage) -> Unit,
     onThemeChange: (ThemePreference) -> Unit,
     onSoundEffectsChange: (Boolean) -> Unit,
-    onHapticsChange: (Boolean) -> Unit
+    onHapticsChange: (Boolean) -> Unit,
+    onPersonalityChange: (PetPersonality) -> Unit
 ) {
     val navController = rememberNavController()
+    val gameViewModel: GameViewModel = hiltViewModel()
+    var pendingGate by remember { mutableStateOf<GatedDestination?>(null) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: TopLevelDestination.HOME.route
     val isTopLevel = TopLevelDestination.entries.any { destination -> destination.route == currentRoute }
 
     val navigateToTopLevel: (TopLevelDestination) -> Unit = { destination ->
+        gameViewModel.clearMessage()
         navController.navigate(destination.route) {
             popUpTo(navController.graph.findStartDestination().id) {
                 saveState = true
@@ -58,7 +74,15 @@ fun ZakiApp(
             if (isTopLevel) {
                 ZakiBottomBar(
                     currentRoute = currentRoute,
-                    onNavigate = navigateToTopLevel
+                    onNavigate = { destination ->
+                        if (destination == TopLevelDestination.SHOP &&
+                            currentRoute != TopLevelDestination.SHOP.route
+                        ) {
+                            pendingGate = GatedDestination.SHOP
+                        } else {
+                            navigateToTopLevel(destination)
+                        }
+                    }
                 )
             }
         }
@@ -70,9 +94,11 @@ fun ZakiApp(
         ) {
             composable(TopLevelDestination.HOME.route) {
                 HomeScreen(
+                    personality = settings.personality,
+                    viewModel = gameViewModel,
                     onChatClick = { navigateToTopLevel(TopLevelDestination.CHAT) },
                     onPlayClick = { navigateToTopLevel(TopLevelDestination.PLAY) },
-                    onSettingsClick = { navController.navigate(AppRoutes.SETTINGS) }
+                    onSettingsClick = { pendingGate = GatedDestination.SETTINGS }
                 )
             }
             composable(TopLevelDestination.CHAT.route) {
@@ -82,7 +108,7 @@ fun ZakiApp(
                 PlayScreen()
             }
             composable(TopLevelDestination.SHOP.route) {
-                ShopScreen()
+                ShopScreen(viewModel = gameViewModel)
             }
             composable(AppRoutes.SETTINGS) {
                 SettingsScreen(
@@ -91,10 +117,27 @@ fun ZakiApp(
                     onThemeChange = onThemeChange,
                     onSoundEffectsChange = onSoundEffectsChange,
                     onHapticsChange = onHapticsChange,
+                    onPersonalityChange = onPersonalityChange,
                     onBack = { navController.popBackStack() }
                 )
             }
         }
+    }
+
+    pendingGate?.let { destination ->
+        ParentalGateDialog(
+            onSuccess = {
+                pendingGate = null
+                when (destination) {
+                    GatedDestination.SHOP -> navigateToTopLevel(TopLevelDestination.SHOP)
+                    GatedDestination.SETTINGS -> {
+                        gameViewModel.clearMessage()
+                        navController.navigate(AppRoutes.SETTINGS)
+                    }
+                }
+            },
+            onDismiss = { pendingGate = null }
+        )
     }
 }
 

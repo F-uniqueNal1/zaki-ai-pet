@@ -27,7 +27,8 @@ fun ZakiScreenHeader(
     backContentDescription: String? = null,
     actionIcon: ImageVector? = null,
     actionContentDescription: String? = null,
-    onActionClick: (() -> Unit)? = null
+    onActionClick: (() -> Unit)? = null,
+    trailingContent: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -53,6 +54,9 @@ fun ZakiScreenHeader(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
+        if (trailingContent != null) {
+            trailingContent()
+        }
         if (actionIcon != null && onActionClick != null) {
             IconButton(onClick = onActionClick) {
                 Icon(

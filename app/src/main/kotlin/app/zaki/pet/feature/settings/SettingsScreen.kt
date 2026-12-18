@@ -39,6 +39,7 @@ import app.zaki.pet.core.designsystem.component.ZakiMascot
 import app.zaki.pet.core.designsystem.component.ZakiScreenHeader
 import app.zaki.pet.core.designsystem.theme.ZakiSpacing
 import app.zaki.pet.core.i18n.AppLanguage
+import app.zaki.pet.core.model.PetPersonality
 
 @Composable
 fun SettingsScreen(
@@ -47,6 +48,7 @@ fun SettingsScreen(
     onThemeChange: (ThemePreference) -> Unit,
     onSoundEffectsChange: (Boolean) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
+    onPersonalityChange: (PetPersonality) -> Unit,
     onBack: () -> Unit
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
@@ -106,6 +108,23 @@ fun SettingsScreen(
                         checked = settings.hapticsEnabled,
                         onCheckedChange = onHapticsChange
                     )
+                }
+
+                SettingsSection(title = stringResource(R.string.settings_personality_title)) {
+                    Column(modifier = Modifier.selectableGroup()) {
+                        SettingsRadioRow(
+                            label = stringResource(R.string.personality_funny_title),
+                            description = stringResource(R.string.personality_funny_body),
+                            selected = settings.personality == PetPersonality.FUNNY,
+                            onSelect = { onPersonalityChange(PetPersonality.FUNNY) }
+                        )
+                        SettingsRadioRow(
+                            label = stringResource(R.string.personality_serious_title),
+                            description = stringResource(R.string.personality_serious_body),
+                            selected = settings.personality == PetPersonality.SERIOUS,
+                            onSelect = { onPersonalityChange(PetPersonality.SERIOUS) }
+                        )
+                    }
                 }
 
                 SettingsSection(title = stringResource(R.string.settings_about_title)) {
@@ -183,7 +202,7 @@ private fun SettingsSection(title: String, content: @Composable ColumnScope.() -
 }
 
 @Composable
-private fun SettingsRadioRow(label: String, selected: Boolean, onSelect: () -> Unit) {
+private fun SettingsRadioRow(label: String, selected: Boolean, onSelect: () -> Unit, description: String? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -200,11 +219,20 @@ private fun SettingsRadioRow(label: String, selected: Boolean, onSelect: () -> U
             onClick = null
         )
         Spacer(modifier = Modifier.width(ZakiSpacing.sm))
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface
-        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (description != null) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
 }
 

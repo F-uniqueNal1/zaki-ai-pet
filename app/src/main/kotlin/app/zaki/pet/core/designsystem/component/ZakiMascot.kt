@@ -10,11 +10,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
@@ -23,14 +26,36 @@ import androidx.compose.ui.semantics.semantics
 import app.zaki.pet.core.designsystem.theme.ZakiBlush
 import app.zaki.pet.core.designsystem.theme.ZakiBrown
 import app.zaki.pet.core.designsystem.theme.ZakiCream
+import app.zaki.pet.core.designsystem.theme.ZakiGold
+import app.zaki.pet.core.designsystem.theme.ZakiLeaf
+import app.zaki.pet.core.designsystem.theme.ZakiMidnight
 import app.zaki.pet.core.designsystem.theme.ZakiOrange
+import app.zaki.pet.core.designsystem.theme.ZakiPlum
+import app.zaki.pet.core.designsystem.theme.ZakiTeal
+
+enum class ZakiMascotStage {
+    BABY,
+    KID,
+    TEEN,
+    ADULT
+}
+
+enum class ZakiMascotOutfit {
+    NONE,
+    SCARF,
+    VEST,
+    CAPE,
+    ROBE
+}
 
 @Composable
 fun ZakiMascot(
     contentDescription: String?,
     modifier: Modifier = Modifier,
     animated: Boolean = true,
-    showHalo: Boolean = true
+    showHalo: Boolean = true,
+    stage: ZakiMascotStage = ZakiMascotStage.BABY,
+    outfit: ZakiMascotOutfit = ZakiMascotOutfit.NONE
 ) {
     val animation = if (animated) {
         val transition = rememberInfiniteTransition(label = "zaki-mascot")
@@ -100,105 +125,281 @@ fun ZakiMascot(
                 )
             }
 
-            val leftEar = Path().apply {
-                moveTo(28f, 54f)
-                lineTo(22f, 12f)
-                lineTo(46f, 38f)
-                close()
+            drawEars(stage = stage)
+            drawFace()
+            if (stage == ZakiMascotStage.TEEN || stage == ZakiMascotStage.ADULT) {
+                drawCheekFluff()
             }
-            val rightEar = Path().apply {
-                moveTo(80f, 54f)
-                lineTo(86f, 12f)
-                lineTo(62f, 38f)
-                close()
-            }
-            drawPath(leftEar, ZakiOrange)
-            drawPath(rightEar, ZakiOrange)
-
-            val leftInnerEar = Path().apply {
-                moveTo(31f, 46f)
-                lineTo(27f, 24f)
-                lineTo(42f, 38f)
-                close()
-            }
-            val rightInnerEar = Path().apply {
-                moveTo(77f, 46f)
-                lineTo(81f, 24f)
-                lineTo(66f, 38f)
-                close()
-            }
-            drawPath(leftInnerEar, ZakiCream)
-            drawPath(rightInnerEar, ZakiCream)
-
-            val head = Path().apply {
-                moveTo(54f, 36f)
-                cubicTo(72f, 36f, 83f, 48f, 83f, 64f)
-                cubicTo(83f, 80f, 71f, 92f, 54f, 92f)
-                cubicTo(37f, 92f, 25f, 80f, 25f, 64f)
-                cubicTo(25f, 48f, 36f, 36f, 54f, 36f)
-                close()
-            }
-            drawPath(head, ZakiOrange)
-
-            val muzzle = Path().apply {
-                moveTo(54f, 60f)
-                cubicTo(64f, 60f, 71f, 67f, 71f, 76f)
-                cubicTo(71f, 85f, 63f, 91f, 54f, 91f)
-                cubicTo(45f, 91f, 37f, 85f, 37f, 76f)
-                cubicTo(37f, 67f, 44f, 60f, 54f, 60f)
-                close()
-            }
-            drawPath(muzzle, ZakiCream)
-
-            drawCircle(ZakiBlush, radius = 3f, center = Offset(42f, 72f))
-            drawCircle(ZakiBlush, radius = 3f, center = Offset(66f, 72f))
-
-            val eyeHeight = 8f * (1f - 0.9f * blink)
-            drawOval(
-                color = ZakiBrown,
-                topLeft = Offset(39f, 62f - eyeHeight / 2f),
-                size = Size(8f, eyeHeight)
-            )
-            drawOval(
-                color = ZakiBrown,
-                topLeft = Offset(61f, 62f - eyeHeight / 2f),
-                size = Size(8f, eyeHeight)
-            )
-            if (blink < 0.4f) {
-                drawCircle(
-                    color = androidx.compose.ui.graphics.Color.White,
-                    radius = 1.3f,
-                    center = Offset(44.3f, 60.7f)
-                )
-                drawCircle(
-                    color = androidx.compose.ui.graphics.Color.White,
-                    radius = 1.3f,
-                    center = Offset(66.3f, 60.7f)
-                )
-            }
-
-            val nose = Path().apply {
-                moveTo(50f, 72f)
-                quadraticTo(54f, 69.5f, 58f, 72f)
-                quadraticTo(58f, 76.5f, 54f, 78f)
-                quadraticTo(50f, 76.5f, 50f, 72f)
-                close()
-            }
-            drawPath(nose, ZakiBrown)
-
-            val smile = Path().apply {
-                moveTo(54f, 78f)
-                lineTo(54f, 81f)
-                moveTo(54f, 81f)
-                quadraticTo(50f, 85f, 46f, 82f)
-                moveTo(54f, 81f)
-                quadraticTo(58f, 85f, 62f, 82f)
-            }
-            drawPath(
-                path = smile,
-                color = ZakiBrown,
-                style = Stroke(width = 2f, cap = StrokeCap.Round)
-            )
+            drawMuzzleAndEyes(blink = blink)
+            drawOutfit(outfit = outfit)
         }
     }
+}
+
+private fun DrawScope.drawEars(stage: ZakiMascotStage) {
+    val earTipY = when (stage) {
+        ZakiMascotStage.BABY -> 26f
+        ZakiMascotStage.KID -> 20f
+        ZakiMascotStage.TEEN -> 14f
+        ZakiMascotStage.ADULT -> 8f
+    }
+    val innerTipY = earTipY + 10f
+    val leftEar = Path().apply {
+        moveTo(28f, 54f)
+        lineTo(22f, earTipY)
+        lineTo(46f, 38f)
+        close()
+    }
+    val rightEar = Path().apply {
+        moveTo(80f, 54f)
+        lineTo(86f, earTipY)
+        lineTo(62f, 38f)
+        close()
+    }
+    drawPath(leftEar, ZakiOrange)
+    drawPath(rightEar, ZakiOrange)
+
+    val leftInnerEar = Path().apply {
+        moveTo(31f, 46f)
+        lineTo(27f, innerTipY)
+        lineTo(42f, 38f)
+        close()
+    }
+    val rightInnerEar = Path().apply {
+        moveTo(77f, 46f)
+        lineTo(81f, innerTipY)
+        lineTo(66f, 38f)
+        close()
+    }
+    drawPath(leftInnerEar, ZakiCream)
+    drawPath(rightInnerEar, ZakiCream)
+}
+
+private fun DrawScope.drawFace() {
+    val head = Path().apply {
+        moveTo(54f, 36f)
+        cubicTo(72f, 36f, 83f, 48f, 83f, 64f)
+        cubicTo(83f, 80f, 71f, 92f, 54f, 92f)
+        cubicTo(37f, 92f, 25f, 80f, 25f, 64f)
+        cubicTo(25f, 48f, 36f, 36f, 54f, 36f)
+        close()
+    }
+    drawPath(head, ZakiOrange)
+}
+
+private fun DrawScope.drawCheekFluff() {
+    val leftFluff = Path().apply {
+        moveTo(31f, 72f)
+        lineTo(17f, 77f)
+        lineTo(30f, 80f)
+        lineTo(21f, 86f)
+        lineTo(34f, 85f)
+        close()
+    }
+    val rightFluff = Path().apply {
+        moveTo(77f, 72f)
+        lineTo(91f, 77f)
+        lineTo(78f, 80f)
+        lineTo(87f, 86f)
+        lineTo(74f, 85f)
+        close()
+    }
+    drawPath(leftFluff, ZakiCream)
+    drawPath(rightFluff, ZakiCream)
+}
+
+private fun DrawScope.drawMuzzleAndEyes(blink: Float) {
+    val muzzle = Path().apply {
+        moveTo(54f, 60f)
+        cubicTo(64f, 60f, 71f, 67f, 71f, 76f)
+        cubicTo(71f, 85f, 63f, 91f, 54f, 91f)
+        cubicTo(45f, 91f, 37f, 85f, 37f, 76f)
+        cubicTo(37f, 67f, 44f, 60f, 54f, 60f)
+        close()
+    }
+    drawPath(muzzle, ZakiCream)
+
+    drawCircle(ZakiBlush, radius = 3f, center = Offset(42f, 72f))
+    drawCircle(ZakiBlush, radius = 3f, center = Offset(66f, 72f))
+
+    val eyeHeight = 8f * (1f - 0.9f * blink)
+    drawOval(
+        color = ZakiBrown,
+        topLeft = Offset(39f, 62f - eyeHeight / 2f),
+        size = Size(8f, eyeHeight)
+    )
+    drawOval(
+        color = ZakiBrown,
+        topLeft = Offset(61f, 62f - eyeHeight / 2f),
+        size = Size(8f, eyeHeight)
+    )
+    if (blink < 0.4f) {
+        drawCircle(
+            color = Color.White,
+            radius = 1.3f,
+            center = Offset(44.3f, 60.7f)
+        )
+        drawCircle(
+            color = Color.White,
+            radius = 1.3f,
+            center = Offset(66.3f, 60.7f)
+        )
+    }
+
+    val nose = Path().apply {
+        moveTo(50f, 72f)
+        quadraticTo(54f, 69.5f, 58f, 72f)
+        quadraticTo(58f, 76.5f, 54f, 78f)
+        quadraticTo(50f, 76.5f, 50f, 72f)
+        close()
+    }
+    drawPath(nose, ZakiBrown)
+
+    val smile = Path().apply {
+        moveTo(54f, 78f)
+        lineTo(54f, 81f)
+        moveTo(54f, 81f)
+        quadraticTo(50f, 85f, 46f, 82f)
+        moveTo(54f, 81f)
+        quadraticTo(58f, 85f, 62f, 82f)
+    }
+    drawPath(
+        path = smile,
+        color = ZakiBrown,
+        style = Stroke(width = 2f, cap = StrokeCap.Round)
+    )
+}
+
+private fun DrawScope.drawOutfit(outfit: ZakiMascotOutfit) {
+    when (outfit) {
+        ZakiMascotOutfit.NONE -> Unit
+        ZakiMascotOutfit.SCARF -> drawScarf()
+        ZakiMascotOutfit.VEST -> drawVest()
+        ZakiMascotOutfit.CAPE -> drawCape()
+        ZakiMascotOutfit.ROBE -> drawRobe()
+    }
+}
+
+private fun DrawScope.drawScarf() {
+    drawRoundRect(
+        color = ZakiTeal,
+        topLeft = Offset(64f, 88f),
+        size = Size(13f, 18f),
+        cornerRadius = CornerRadius(4f, 4f)
+    )
+    drawRoundRect(
+        color = ZakiTeal,
+        topLeft = Offset(24f, 84f),
+        size = Size(60f, 13f),
+        cornerRadius = CornerRadius(6.5f, 6.5f)
+    )
+    drawRoundRect(
+        color = ZakiCream,
+        topLeft = Offset(28f, 88f),
+        size = Size(52f, 2.6f),
+        cornerRadius = CornerRadius(1.3f, 1.3f)
+    )
+    drawRoundRect(
+        color = ZakiCream,
+        topLeft = Offset(63f, 98f),
+        size = Size(10f, 2.6f),
+        cornerRadius = CornerRadius(1.3f, 1.3f)
+    )
+}
+
+private fun DrawScope.drawVest() {
+    val leftPanel = Path().apply {
+        moveTo(30f, 88f)
+        lineTo(46f, 92f)
+        lineTo(49f, 106f)
+        lineTo(28f, 106f)
+        close()
+    }
+    val rightPanel = Path().apply {
+        moveTo(78f, 88f)
+        lineTo(62f, 92f)
+        lineTo(59f, 106f)
+        lineTo(80f, 106f)
+        close()
+    }
+    drawPath(leftPanel, ZakiLeaf)
+    drawPath(rightPanel, ZakiLeaf)
+    drawLine(
+        color = ZakiCream,
+        start = Offset(45f, 93f),
+        end = Offset(48f, 105f),
+        strokeWidth = 1.8f,
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = ZakiCream,
+        start = Offset(63f, 93f),
+        end = Offset(60f, 105f),
+        strokeWidth = 1.8f,
+        cap = StrokeCap.Round
+    )
+    drawCircle(ZakiGold, radius = 2.2f, center = Offset(37f, 99f))
+    drawCircle(ZakiGold, radius = 2.2f, center = Offset(71f, 99f))
+}
+
+private fun DrawScope.drawCape() {
+    val leftCape = Path().apply {
+        moveTo(32f, 84f)
+        lineTo(14f, 99f)
+        lineTo(22f, 106f)
+        lineTo(42f, 96f)
+        close()
+    }
+    val rightCape = Path().apply {
+        moveTo(76f, 84f)
+        lineTo(94f, 99f)
+        lineTo(86f, 106f)
+        lineTo(66f, 96f)
+        close()
+    }
+    drawPath(leftCape, ZakiMidnight)
+    drawPath(rightCape, ZakiMidnight)
+    drawRoundRect(
+        color = ZakiMidnight,
+        topLeft = Offset(32f, 85f),
+        size = Size(44f, 12f),
+        cornerRadius = CornerRadius(6f, 6f)
+    )
+    drawCircle(ZakiGold, radius = 2.4f, center = Offset(44f, 91f))
+    drawCircle(ZakiGold, radius = 2.4f, center = Offset(64f, 91f))
+    drawCircle(ZakiGold, radius = 1.6f, center = Offset(20f, 100f))
+    drawCircle(ZakiGold, radius = 1.6f, center = Offset(88f, 100f))
+}
+
+private fun DrawScope.drawRobe() {
+    val robe = Path().apply {
+        moveTo(28f, 88f)
+        lineTo(80f, 88f)
+        quadraticTo(88f, 94f, 90f, 106f)
+        lineTo(18f, 106f)
+        quadraticTo(20f, 94f, 28f, 88f)
+        close()
+    }
+    drawPath(robe, ZakiPlum)
+    drawLine(
+        color = ZakiGold,
+        start = Offset(44f, 90f),
+        end = Offset(54f, 99f),
+        strokeWidth = 2.4f,
+        cap = StrokeCap.Round
+    )
+    drawLine(
+        color = ZakiGold,
+        start = Offset(64f, 90f),
+        end = Offset(54f, 99f),
+        strokeWidth = 2.4f,
+        cap = StrokeCap.Round
+    )
+    drawCircle(ZakiGold, radius = 2.4f, center = Offset(54f, 101f))
+    drawRoundRect(
+        color = ZakiGold,
+        topLeft = Offset(21f, 103f),
+        size = Size(66f, 2.6f),
+        cornerRadius = CornerRadius(1.3f, 1.3f)
+    )
 }

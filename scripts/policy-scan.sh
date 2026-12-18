@@ -103,7 +103,7 @@ import re
 
 def string_keys(path: str) -> set[str]:
     text = pathlib.Path(path).read_text(encoding="utf-8")
-    return set(re.findall(r'<string name="([^"]+)"', text))
+    return set(re.findall(r'<(?:string|plurals) name="([^"]+)"', text))
 
 
 english = string_keys("app/src/main/res/values/strings.xml")

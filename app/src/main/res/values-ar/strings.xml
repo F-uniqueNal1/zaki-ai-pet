@@ -11,22 +11,133 @@
     <string name="cd_open_settings">فتح الإعدادات</string>
     <string name="cd_navigate_back">العودة</string>
 
+    <!-- Growth stages -->
+    <string name="stage_baby">الصغير</string>
+    <string name="stage_kid">الطفل</string>
+    <string name="stage_teen">المراهق</string>
+    <string name="stage_adult">البالغ</string>
+
     <!-- Home -->
     <string name="home_greeting_morning">صباح الخير!</string>
     <string name="home_greeting_afternoon">نهارك سعيد!</string>
     <string name="home_greeting_evening">مساء الخير!</string>
-    <string name="home_subtitle">زكي سعيد برؤيتك!</string>
-    <string name="home_mascot_desc">زكي الثعلب الفنّك يبتسم</string>
+    <string name="home_subtitle_funny">زكي في مزاج مرح وسعيد برؤيتك!</string>
+    <string name="home_subtitle_serious">زكي هادئ وسعيد برؤيتك!</string>
+    <string name="cd_home_pet_stage">زكي في مرحلة %1$s داخل %2$s</string>
+    <string name="cd_growth_progress">تقدم نمو زكي: %1$d%%</string>
+    <plurals name="cd_token_balance">
+        <item quantity="zero">لديك %1$d رمز</item>
+        <item quantity="one">لديك %1$d رمز</item>
+        <item quantity="two">لديك %1$d رمزان</item>
+        <item quantity="few">لديك %1$d رموز</item>
+        <item quantity="many">لديك %1$d رمزًا</item>
+        <item quantity="other">لديك %1$d رمز</item>
+    </plurals>
+    <plurals name="cd_price_tokens">
+        <item quantity="zero">%1$d رمز</item>
+        <item quantity="one">%1$d رمز</item>
+        <item quantity="two">%1$d رمزان</item>
+        <item quantity="few">%1$d رموز</item>
+        <item quantity="many">%1$d رمزًا</item>
+        <item quantity="other">%1$d رمز</item>
+    </plurals>
     <string name="home_needs_title">احتياجات زكي</string>
     <string name="need_hunger">الجوع</string>
     <string name="need_happiness">السعادة</string>
     <string name="need_energy">الطاقة</string>
     <string name="need_percent">%1$d%%</string>
+    <string name="home_growth_title">يكبر زكي كل يوم</string>
+    <string name="home_growth_progress">%1$d / %2$d نقطة خبرة حتى مرحلة %3$s</string>
+    <string name="home_growth_max">لقد كبر زكي بالكامل في مرحلة %1$s!</string>
+    <string name="home_growth_xp_total">مجموع الخبرة: %1$d</string>
+    <string name="home_care_title">اعتنِ بزكي</string>
+    <string name="home_treat_label">الحلوى</string>
+    <string name="care_feed">أطعمه</string>
+    <string name="care_play">العب</string>
+    <string name="care_rest">أرِحه</string>
+    <string name="home_daily_title">الهدية اليومية</string>
+    <plurals name="home_daily_body">
+        <item quantity="zero">اليوم %1$d · +%2$d رمز</item>
+        <item quantity="one">اليوم %1$d · +%2$d رمز</item>
+        <item quantity="two">اليوم %1$d · +%2$d رمزان</item>
+        <item quantity="few">اليوم %1$d · +%2$d رموز</item>
+        <item quantity="many">اليوم %1$d · +%2$d رمزًا</item>
+        <item quantity="other">اليوم %1$d · +%2$d رمز</item>
+    </plurals>
+    <string name="home_daily_streak">أيام الدخول المتتالية: %1$d</string>
+    <string name="home_daily_claim">استلم الهدية</string>
+    <string name="home_daily_claimed">تم الاستلام اليوم</string>
     <string name="home_cta_chat">تحدّث مع زكي</string>
     <string name="home_cta_play">العب لعبة</string>
-    <string name="home_growth_title">يكبر زكي كل يوم</string>
-    <string name="home_growth_body">كل محادثة ولعبة تساعد زكي على النمو.</string>
-    <string name="home_stage_baby">الصغير</string>
+
+    <!-- Game feedback -->
+    <string name="msg_care_fed">لذيذ! %1$s منح زكي +%2$d نقطة خبرة.</string>
+    <string name="msg_care_played">لعب زكي واستمتع كثيرًا! +%1$d نقطة خبرة.</string>
+    <string name="msg_care_rested">ارتاح زكي! +%1$d نقطة خبرة.</string>
+    <string name="msg_grew_up">كبر زكي وأصبح %1$s!</string>
+    <string name="msg_blocked_too_full">زكي شبعان جدًا ولا يستطيع أكل المزيد الآن.</string>
+    <string name="msg_blocked_too_tired">زكي متعب جدًا للعب. دعه يرتاح أولًا.</string>
+    <string name="msg_blocked_already_happy">زكي سعيد جدًا بالفعل!</string>
+    <string name="msg_blocked_full_energy">زكي مليء بالطاقة ولا يشعر بالنعاس.</string>
+    <string name="msg_blocked_unknown_food">هذه الحلوى غير موجودة في سلة النزهة.</string>
+    <string name="msg_blocked_food_not_owned">اشترِ هذه الحلوى من متجر الرموز أولًا.</string>
+    <string name="msg_blocked_stage_locked">يستطيع زكي تجربتها عندما يكبر أكثر.</string>
+    <plurals name="msg_daily_claimed">
+        <item quantity="zero">تم استلام الهدية اليومية! +%1$d رمز (اليوم %2$d).</item>
+        <item quantity="one">تم استلام الهدية اليومية! +%1$d رمز (اليوم %2$d).</item>
+        <item quantity="two">تم استلام الهدية اليومية! +%1$d رمزان (اليوم %2$d).</item>
+        <item quantity="few">تم استلام الهدية اليومية! +%1$d رموز (اليوم %2$d).</item>
+        <item quantity="many">تم استلام الهدية اليومية! +%1$d رمزًا (اليوم %2$d).</item>
+        <item quantity="other">تم استلام الهدية اليومية! +%1$d رمز (اليوم %2$d).</item>
+    </plurals>
+    <string name="msg_daily_already_claimed">تم استلام هدية اليوم بالفعل. عُد غدًا!</string>
+    <plurals name="msg_item_purchased">
+        <item quantity="zero">حصلت على %1$s مقابل %2$d رمز!</item>
+        <item quantity="one">حصلت على %1$s مقابل %2$d رمز!</item>
+        <item quantity="two">حصلت على %1$s مقابل %2$d رمزين!</item>
+        <item quantity="few">حصلت على %1$s مقابل %2$d رموز!</item>
+        <item quantity="many">حصلت على %1$s مقابل %2$d رمزًا!</item>
+        <item quantity="other">حصلت على %1$s مقابل %2$d رمز!</item>
+    </plurals>
+    <string name="msg_item_already_owned">أنت تملك هذا بالفعل.</string>
+    <string name="msg_item_stage_locked">يُفتح عندما يصل زكي إلى مرحلة %1$s.</string>
+    <plurals name="msg_item_insufficient_tokens">
+        <item quantity="zero">تحتاج إلى %1$d رمز إضافي لذلك.</item>
+        <item quantity="one">تحتاج إلى %1$d رمز إضافي لذلك.</item>
+        <item quantity="two">تحتاج إلى %1$d رمزين إضافيين لذلك.</item>
+        <item quantity="few">تحتاج إلى %1$d رموز إضافية لذلك.</item>
+        <item quantity="many">تحتاج إلى %1$d رمزًا إضافيًا لذلك.</item>
+        <item quantity="other">تحتاج إلى %1$d رمز إضافي لذلك.</item>
+    </plurals>
+    <string name="msg_item_not_found">هذا العنصر غير موجود في المتجر.</string>
+    <string name="msg_item_equipped">تم تجهيز %1$s!</string>
+    <string name="msg_outfit_removed">تم خلع الزي.</string>
+    <string name="msg_equip_not_owned">احصل عليه من متجر الرموز قبل استخدامه.</string>
+    <string name="msg_equip_wrong_category">لا يمكن استخدام هذا هنا.</string>
+    <string name="msg_equip_not_found">هذا العنصر غير متوفر.</string>
+    <plurals name="msg_pack_preview">
+        <item quantity="zero">اكتملت المعاينة! تمت إضافة +%1$d رمز بسعر 0.00$.</item>
+        <item quantity="one">اكتملت المعاينة! تمت إضافة +%1$d رمز بسعر 0.00$.</item>
+        <item quantity="two">اكتملت المعاينة! تمت إضافة +%1$d رمزين بسعر 0.00$.</item>
+        <item quantity="few">اكتملت المعاينة! تمت إضافة +%1$d رموز بسعر 0.00$.</item>
+        <item quantity="many">اكتملت المعاينة! تمت إضافة +%1$d رمزًا بسعر 0.00$.</item>
+        <item quantity="other">اكتملت المعاينة! تمت إضافة +%1$d رمز بسعر 0.00$.</item>
+    </plurals>
+    <plurals name="msg_pack_purchased">
+        <item quantity="zero">تم الشراء! تمت إضافة +%1$d رمز.</item>
+        <item quantity="one">تم الشراء! تمت إضافة +%1$d رمز.</item>
+        <item quantity="two">تم الشراء! تمت إضافة +%1$d رمزين.</item>
+        <item quantity="few">تم الشراء! تمت إضافة +%1$d رموز.</item>
+        <item quantity="many">تم الشراء! تمت إضافة +%1$d رمزًا.</item>
+        <item quantity="other">تم الشراء! تمت إضافة +%1$d رمز.</item>
+    </plurals>
+    <string name="msg_pack_cancelled">تم إلغاء الشراء. لم تتم إضافة أي رموز.</string>
+    <string name="msg_pack_pending">الشراء قيد الانتظار. ستصل الرموز بعد تأكيد Google Play.</string>
+    <string name="msg_pack_unavailable">الشراء عبر Google Play غير متاح الآن.</string>
+    <string name="msg_pack_product_not_found">هذه الحزمة غير متوفرة في Google Play بعد.</string>
+    <string name="msg_pack_store_error">حدثت مشكلة في المتجر. حاول مرة أخرى.</string>
+    <string name="msg_pack_timeout">استغرق المتجر وقتًا طويلًا. حاول مرة أخرى.</string>
+    <string name="msg_pack_balance_full">محفظة رموز زكي ممتلئة!</string>
 
     <!-- Chat -->
     <string name="chat_title">المحادثة</string>
@@ -41,11 +152,84 @@
     <string name="play_preview_body">التقط الحلوى المفضلة لدى زكي لتكسب عملات تشتري بها الطعام والهدايا.</string>
     <string name="play_mascot_desc">زكي يلعب مع نجمة</string>
 
-    <!-- Shop -->
-    <string name="shop_title">المتجر</string>
-    <string name="shop_preview_title">متجر دافئ يفتح قريبًا</string>
-    <string name="shop_preview_body">طعام وأزياء وغرف لزكي ستجدها هنا قريبًا جدًا.</string>
-    <string name="shop_mascot_desc">زكي يحلم بالحلوى</string>
+    <!-- Token Shop -->
+    <string name="shop_title">متجر الرموز</string>
+    <string name="shop_preview_badge">وضع المعاينة · 0.00$</string>
+    <string name="shop_preview_body">حزم الرموز مجانية في وضع المعاينة. لا يتم خصم أي أموال حقيقية.</string>
+    <string name="shop_packs_title">حزم الرموز</string>
+    <string name="pack_pouch_name">كيس الجيب</string>
+    <string name="pack_basket_name">سلة النزهة</string>
+    <string name="pack_chest_name">صندوق الكنز</string>
+    <plurals name="shop_pack_tokens">
+        <item quantity="zero">+%1$d رمز</item>
+        <item quantity="one">+%1$d رمز</item>
+        <item quantity="two">+%1$d رمزان</item>
+        <item quantity="few">+%1$d رموز</item>
+        <item quantity="many">+%1$d رمزًا</item>
+        <item quantity="other">+%1$d رمز</item>
+    </plurals>
+    <string name="shop_pack_preview_price">معاينة · 0.00$</string>
+    <string name="shop_pack_play_price">يظهر السعر في Google Play</string>
+    <string name="shop_pack_get_preview">احصل مجانًا</string>
+    <string name="shop_pack_get_play">شراء الحزمة</string>
+    <string name="shop_pack_confirm_title">هل تريد الحصول على %1$s؟</string>
+    <plurals name="shop_pack_confirm_preview_body">
+        <item quantity="zero">وضع المعاينة المجانية: %1$s يضيف %2$d رمز مقابل 0.00$. لا يتم خصم أي أموال حقيقية.</item>
+        <item quantity="one">وضع المعاينة المجانية: %1$s يضيف %2$d رمز مقابل 0.00$. لا يتم خصم أي أموال حقيقية.</item>
+        <item quantity="two">وضع المعاينة المجانية: %1$s يضيف %2$d رمزين مقابل 0.00$. لا يتم خصم أي أموال حقيقية.</item>
+        <item quantity="few">وضع المعاينة المجانية: %1$s يضيف %2$d رموز مقابل 0.00$. لا يتم خصم أي أموال حقيقية.</item>
+        <item quantity="many">وضع المعاينة المجانية: %1$s يضيف %2$d رمزًا مقابل 0.00$. لا يتم خصم أي أموال حقيقية.</item>
+        <item quantity="other">وضع المعاينة المجانية: %1$s يضيف %2$d رمز مقابل 0.00$. لا يتم خصم أي أموال حقيقية.</item>
+    </plurals>
+    <plurals name="shop_pack_confirm_play_body">
+        <item quantity="zero">%1$s يضيف %2$d رمز إلى محفظة زكي. سيعرض Google Play السعر قبل الدفع.</item>
+        <item quantity="one">%1$s يضيف %2$d رمز إلى محفظة زكي. سيعرض Google Play السعر قبل الدفع.</item>
+        <item quantity="two">%1$s يضيف %2$d رمزين إلى محفظة زكي. سيعرض Google Play السعر قبل الدفع.</item>
+        <item quantity="few">%1$s يضيف %2$d رموز إلى محفظة زكي. سيعرض Google Play السعر قبل الدفع.</item>
+        <item quantity="many">%1$s يضيف %2$d رمزًا إلى محفظة زكي. سيعرض Google Play السعر قبل الدفع.</item>
+        <item quantity="other">%1$s يضيف %2$d رمز إلى محفظة زكي. سيعرض Google Play السعر قبل الدفع.</item>
+    </plurals>
+    <string name="shop_pack_confirm_ok">أضف الرموز</string>
+    <string name="shop_pack_confirm_cancel">ليس الآن</string>
+    <string name="shop_category_food">الطعام</string>
+    <string name="shop_category_outfit">الأزياء</string>
+    <string name="shop_category_room">الغرف</string>
+    <string name="shop_buy_button">اشترِ</string>
+    <string name="shop_owned">مملوك</string>
+    <string name="shop_equipped">مُجهّز</string>
+    <string name="shop_wear">تجهيز</string>
+    <string name="shop_take_off">خلع</string>
+    <string name="shop_use_room">استخدم الغرفة</string>
+    <string name="shop_locked_until">يُفتح في مرحلة %1$s</string>
+    <string name="shop_food_owned_hint">اختر هذه الحلوى من الصفحة الرئيسية.</string>
+    <string name="item_unknown_name">عنصر</string>
+    <string name="item_unknown_desc">مفاجأة من متجر الرموز.</string>
+
+    <!-- Shop items -->
+    <string name="item_food_berries_name">توت حلو</string>
+    <string name="item_food_berries_desc">وجبة خفيفة مقرمشة لزكي.</string>
+    <string name="item_food_cricket_name">صراصير مقرمشة</string>
+    <string name="item_food_cricket_desc">وجبة صحراوية مقرمشة تحبها الثعالب.</string>
+    <string name="item_food_fig_name">وليمة التين</string>
+    <string name="item_food_fig_desc">تين حلو لشهية أكبر.</string>
+    <string name="item_food_pomegranate_name">رمانة ذهبية</string>
+    <string name="item_food_pomegranate_desc">فاكهة ملكية لثعلب كبير.</string>
+    <string name="item_outfit_scarf_name">وشاح مشمس</string>
+    <string name="item_outfit_scarf_desc">وشاح فيروزي دافئ للأمسيات الباردة.</string>
+    <string name="item_outfit_vest_name">سترة المستكشف</string>
+    <string name="item_outfit_vest_desc">جيوب جاهزة لمغامرات الصحراء.</string>
+    <string name="item_outfit_cape_name">عباءة النجوم</string>
+    <string name="item_outfit_cape_desc">عباءة ليلية تلمع بالشجاعة.</string>
+    <string name="item_outfit_robe_name">الرداء الملكي</string>
+    <string name="item_outfit_robe_desc">رداء برقوقي بحواف ذهبية لزكي الكبير.</string>
+    <string name="item_room_cozy_name">كثيب دافئ</string>
+    <string name="item_room_cozy_desc">زاوية رملية دافئة للراحة في المنزل.</string>
+    <string name="item_room_oasis_name">حديقة الواحة</string>
+    <string name="item_room_oasis_desc">نخيل أخضر منعش وضوء ذهبي ناعم.</string>
+    <string name="item_room_starlight_name">عرين ضوء النجوم</string>
+    <string name="item_room_starlight_desc">عرين بنفسجي حالم تحت النجوم المتلألئة.</string>
+    <string name="item_room_moon_name">قصر القمر</string>
+    <string name="item_room_moon_desc">قصر ذهبي تحت الهلال.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
@@ -62,7 +246,22 @@
     <string name="sound_effects_body">أصوات مرحة لتفاعلات زكي.</string>
     <string name="haptics_title">الاهتزاز</string>
     <string name="haptics_body">اهتزازات خفيفة عند التفاعل.</string>
+    <string name="settings_personality_title">شخصية زكي</string>
+    <string name="personality_funny_title">مرح</string>
+    <string name="personality_funny_body">نكات مضحكة وطاقة مليئة بالحيوية.</string>
+    <string name="personality_serious_title">جاد</string>
+    <string name="personality_serious_body">هادئ ومفكر وفضولي.</string>
     <string name="settings_about_title">حول التطبيق</string>
     <string name="settings_about_body">الإصدار %1$s</string>
     <string name="settings_footer">صُنع بحب للأطفال الفضوليين.</string>
+
+    <!-- Parental gate -->
+    <string name="parental_gate_title">للكبار فقط</string>
+    <string name="parental_gate_body">حل هذه المسألة للمتابعة. هذا يحمي المتجر والإعدادات من الصغار.</string>
+    <string name="parental_gate_expression">%1$s = ?</string>
+    <string name="parental_gate_expression_cd">سؤال رياضيات: كم يساوي %1$s؟</string>
+    <string name="parental_gate_answer_label">الإجابة</string>
+    <string name="parental_gate_error">ليست صحيحة. هذه مسألة جديدة!</string>
+    <string name="parental_gate_continue">متابعة</string>
+    <string name="parental_gate_cancel">إلغاء</string>
 </resources>

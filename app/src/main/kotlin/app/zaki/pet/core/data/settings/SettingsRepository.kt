@@ -1,6 +1,7 @@
 package app.zaki.pet.core.data.settings
 
 import app.zaki.pet.core.i18n.AppLanguage
+import app.zaki.pet.core.model.PetPersonality
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
@@ -13,4 +14,6 @@ interface SettingsRepository {
     suspend fun setSoundEffectsEnabled(enabled: Boolean)
 
     suspend fun setHapticsEnabled(enabled: Boolean)
+
+    suspend fun setPersonality(personality: PetPersonality)
 }

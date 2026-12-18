@@ -31,6 +31,10 @@ android {
         versionName = "0.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Free Preview / Debug Mode is the default. Flip to true only after Play Console
+        // in-app products exist and real-money purchases are ready for families.
+        buildConfigField("boolean", "ENABLE_PLAY_BILLING", "false")
     }
 
     androidResources {
@@ -156,6 +160,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.billing)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
 
