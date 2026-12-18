@@ -81,6 +81,8 @@ fun HomeScreen(
     viewModel: GameViewModel,
     onChatClick: () -> Unit,
     onPlayClick: () -> Unit,
+    onTellStory: () -> Unit,
+    onTellJoke: () -> Unit,
     onSettingsClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -218,6 +220,10 @@ fun HomeScreen(
 
                 item {
                     DailyGiftCard(uiState = uiState, onClaim = viewModel::claimDailyReward)
+                }
+
+                item {
+                    StoryTimeCard(onTellStory = onTellStory, onTellJoke = onTellJoke)
                 }
 
                 item {
@@ -411,6 +417,61 @@ private fun TreatChip(label: String, selected: Boolean, onClick: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = ZakiSpacing.md, vertical = ZakiSpacing.sm)
         )
+    }
+}
+
+@Composable
+private fun StoryTimeCard(onTellStory: () -> Unit, onTellJoke: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier.padding(ZakiSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.secondaryContainer),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = ZakiIcons.Story,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSecondaryContainer
+                    )
+                }
+                Spacer(modifier = Modifier.width(ZakiSpacing.md))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.home_story_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.home_story_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            ZakiPrimaryButton(
+                text = stringResource(R.string.home_tell_story),
+                onClick = onTellStory,
+                leadingIcon = ZakiIcons.Story,
+                modifier = Modifier.fillMaxWidth()
+            )
+            ZakiSecondaryButton(
+                text = stringResource(R.string.home_tell_joke),
+                onClick = onTellJoke,
+                leadingIcon = ZakiIcons.Joke,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 

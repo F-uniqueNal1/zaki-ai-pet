@@ -83,23 +83,39 @@ roadmap and are treated as release-blocking:
 - `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest assembleDebug` + policy scan.
 - Manual UI QA on emulator/device (EN LTR, AR RTL, light/dark) recorded when available.
 
-### Phase 3 — Play & Stories (Interactive Stories Mode + Falling Treats)
+### Phase 3 — Play & Stories (Interactive Stories Mode + Falling Treats) ✅ Done
 
-- **Falling Treats mini-game:** tilt/touch-free drag-and-catch gameplay using Compose
-  Canvas; award tokens through the Phase 2 capped mini-game reward hook; stage-scaled
-  speed and treat types.
-- **Interactive Stories Mode alongside Jokes:**
-  - "Tell a Story" and "Tell a Joke" actions on Home / Play with an expressive narrator
-    bubble and mascot performance animations (bounce, ear perk, blink, outfit-aware).
-  - Built-in offline story library: short family-friendly stories in English and Arabic,
-    tagged by growth stage (Baby → Kid → Teen → Adult) and personality (Funny / Serious),
-    with length, vocabulary, and pacing adapting to both.
-  - Curated clean bilingual joke library with the same stage/personality adaptation.
-  - Story player UI: page/progress indicator, replay, next story, stage badge, and
-    read-along text. SFX and haptics only when enabled; no background music.
-  - `StoryProvider` domain interface so Phase 4/5 can request AI-generated stories when
-    online and silently fall back to the offline library in Classic Mode.
-- Unit tests for story selection/adaptation, joke curation, mini-game scoring/reward caps.
+**Falling Treats mini-game**
+- 45-second drag-and-catch round rendered on Compose Canvas (no tilt or permissions):
+  drag or tap along the bottom of the arena to move the woven basket.
+- Stage-scaled difficulty and unlocked treats: berries (+1 token, Baby), crunchy crickets
+  (+2, Kid), figs (+2, Teen), and pomegranates (+3, Adult), with increasing fall speed,
+  spawn rate, and speed ramp plus stage-specific lives and basket width.
+- Live HUD (score, hearts/lives, round time bar), READY overlay with mascot, instructions
+  and treat legend, and FINISHED overlay showing caught treats and the token reward.
+- Round score is submitted through the existing daily-capped
+  `GameRepository.earnTokens(TokenSource.MINI_GAME, amount)` hook; the result overlay
+  reports granted, partially capped (daily cap), daily-cap reached, balance-limit, and
+  zero-catch outcomes.
+- Settings-aware SFX and haptics through `ZakiFeedback`; a round pauses while the story
+  player is open.
+
+**Interactive Stories Mode alongside Jokes**
+- "Tell a Story" and "Tell a Joke" actions on Home and Play. The full-screen story player
+  uses the room-stage mascot, a stage badge, narrator bubble, page dots and
+  "Page X of Y" indicator, Replay, Next page / Next story, and Next joke controls.
+- Expressive mascot performance animations (`CALM`, `BOUNCE`, `GIGGLE`, `CHEER`, `THINK`)
+  mapped from each story page's cue, with outfit- and room-aware visuals and stage-based
+  mascot appearance.
+- Built-in offline library: 8 original family-friendly stories (3 pages for Baby/Kid,
+  4 pages for Teen/Adult) and 16 jokes in English and Arabic, tagged by growth stage and
+  Funny/Serious personality with tiered selection and unseen-content cycling.
+- `StoryProvider` domain interface (`OfflineStoryProvider` bound through Hilt) with
+  `BuiltIn` / `Generated` content models, so Phase 4/5 AI stories and jokes can plug in
+  with silent offline fallback.
+- Unit tests cover story/joke library coverage, selection rules and cycle reset, the
+  stories view model, Falling Treats config/engine/scoring/finishes, feedback gating, and
+  mini-game reward mapping.
 
 ### Phase 4 — AI backend (Cloudflare Worker)
 
@@ -153,7 +169,7 @@ roadmap and are treated as release-blocking:
 | Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors) |
 | Manual UI QA | EN LTR / AR RTL, light / dark, gate, shop, preview pack | ⏳ UNVERIFIED until a device/emulator is available |
 
-Notes:
+Notes (Phase 2):
 
 - Room schema v1 is exported to
   `app/schemas/app.zaki.pet.feature.game.data.GameDatabase/1.json` and tracked in git.
@@ -162,3 +178,26 @@ Notes:
 - On-device Room persistence, billing activity binding, and visual/RTL/TalkBack QA are
   still to be exercised on a device or emulator; `PlayBillingGateway` also needs Play
   Console product IDs before it can be tested against real billing.
+
+## Phase 3 verification checklist
+
+| Gate | Command / check | Status |
+| --- | --- | --- |
+| Format | `./gradlew ktlintCheck` | ✅ Passed |
+| Static analysis | `./gradlew detekt` | ✅ Passed (0 issues) |
+| Lint | `./gradlew lintDebug` | ✅ Passed (0 errors; 26 informational dependency-version warnings) |
+| Unit tests | `./gradlew testDebugUnitTest` | ✅ Passed (100 tests across 19 classes, 0 failures) |
+| Build | `./gradlew assembleDebug` | ✅ Passed |
+| Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; 257 EN/AR string/plural keys with matching key sets) |
+| Manual UI QA | Gameplay feel, SFX/haptics on device, EN LTR / AR RTL, light / dark, TalkBack, 200% font scale | ⏳ UNVERIFIED until a device/emulator is available |
+
+Notes (Phase 3):
+
+- Room schema v1 is unchanged: mini-game tokens use the existing pet token balance and
+  `daily_earnings` table.
+- Bilingual string resources use 240 `<string>` entries and 17 `<plurals>` entries in both
+  English and Arabic, with full Arabic plural categories.
+- `DeviceZakiTonePlayer` uses `ToneGenerator` (no permission) for short SFX only; no
+  background music.
+- On-device gameplay feel, Room persistence, TalkBack, and audio/haptics verification
+  remain unverified until a device or emulator is available.

@@ -32,6 +32,7 @@ fun ZakiRoomStage(
     contentDescription: String,
     modifier: Modifier = Modifier,
     animated: Boolean = true,
+    performance: ZakiMascotPerformance = ZakiMascotPerformance.CALM,
     overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     val roomPalettes = MaterialTheme.extendedColors.roomPalettes
@@ -67,7 +68,8 @@ fun ZakiRoomStage(
             animated = animated,
             showHalo = false,
             stage = stage,
-            outfit = outfit
+            outfit = outfit,
+            performance = performance
         )
         overlay()
     }

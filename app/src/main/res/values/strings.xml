@@ -114,11 +114,125 @@
     <string name="chat_preview_body">Soon you can talk with Zaki using your voice or keyboard, in English or Arabic.</string>
     <string name="chat_mascot_desc">Zaki listening happily</string>
 
+    <!-- Stories & jokes -->
+    <string name="home_story_title">Story time</string>
+    <string name="home_story_body">Zaki has a little tale to tell or a silly joke just for you.</string>
+    <string name="home_tell_story">Tell a Story</string>
+    <string name="home_tell_joke">Tell a Joke</string>
+    <string name="story_player_title_story">Story time</string>
+    <string name="story_player_title_joke">Joke time</string>
+    <string name="story_joke_bubble_title">Zaki’s joke</string>
+    <string name="cd_close_story_player">Close story player</string>
+    <string name="cd_story_player_mascot">Zaki acting out the story</string>
+    <string name="cd_joke_player_mascot">Zaki telling a joke</string>
+    <string name="story_loading_story">Zaki is picking a story…</string>
+    <string name="story_loading_joke">Zaki is picking a joke…</string>
+    <string name="story_fallback_title">Zaki’s story</string>
+    <string name="story_fallback_page">Zaki is still thinking of this part of the story.</string>
+    <string name="joke_fallback_text">Zaki is still thinking of a joke!</string>
+    <string name="story_page_indicator">Page %1$d of %2$d</string>
+    <string name="story_replay">Replay</string>
+    <string name="story_next_page">Next page</string>
+    <string name="story_next_story">Next story</string>
+    <string name="joke_next">Next joke</string>
+
+    <!-- Story library -->
+    <string name="story_baby_funny_title">Zaki and the Sleepy Sun</string>
+    <string name="story_baby_funny_p1">The sun woke up sleepy. “Yawn!” said the sun. Zaki waved hello.</string>
+    <string name="story_baby_funny_p2">Zaki shared his berries. The sun smiled a big, warm smile!</string>
+    <string name="story_baby_funny_p3">“Thank you, little Zaki!” said the sun. Zaki giggled and hopped!</string>
+    <string name="story_baby_serious_title">The Little Star</string>
+    <string name="story_baby_serious_p1">One quiet night, Zaki looked up at the sky. A tiny star twinkled back at him.</string>
+    <string name="story_baby_serious_p2">“Why are you so far away?” Zaki asked softly. The star twinkled twice.</string>
+    <string name="story_baby_serious_p3">“To light your way home,” the star seemed to say. Zaki felt warm and safe.</string>
+    <string name="story_kid_funny_title">The Missing Giggle</string>
+    <string name="story_kid_funny_p1">Oh no! Zaki’s giggle bounced out of the window and rolled down the dune. “Come back, giggle!” he called.</string>
+    <string name="story_kid_funny_p2">He found it tickling a cactus. The cactus giggled too! Then a lizard joined in, and a very serious beetle cracked a smile.</string>
+    <string name="story_kid_funny_p3">Zaki scooped up his giggle and ran home. “Where were you?” asked Mama. “Making new friends!” said Zaki, and everyone laughed.</string>
+    <string name="story_kid_serious_title">The Rain Jar</string>
+    <string name="story_kid_serious_p1">The desert was thirsty. Zaki watched the clouds and wondered how to help.</string>
+    <string name="story_kid_serious_p2">He placed a clay jar under the tallest palm and waited. Drip… drop… plip! Soon the jar was full of cool rainwater.</string>
+    <string name="story_kid_serious_p3">Zaki shared the water with the little plants. “Small drops can do big things,” he said quietly.</string>
+    <string name="story_teen_funny_title">The Great Pancake Eclipse</string>
+    <string name="story_teen_funny_p1">Zaki decided to cook the biggest pancake in the whole desert. The pan was ready. The batter was ready. The recipe was… mostly ready.</string>
+    <string name="story_teen_funny_p2">He flipped the pancake so high it flew past the clouds and blocked the sun. The whole oasis went dark!</string>
+    <string name="story_teen_funny_p3">“It’s an eclipse!” shouted a confused falcon. “No, it’s breakfast!” Zaki called back, holding up a very large plate.</string>
+    <string name="story_teen_funny_p4">The pancake landed with a soft flop—right on the plate. Everyone shared a bite and agreed: best eclipse ever.</string>
+    <string name="story_teen_serious_title">The Lantern Keeper</string>
+    <string name="story_teen_serious_p1">Every evening, old Tarek lit a lantern on the hill so travelers could find their way.</string>
+    <string name="story_teen_serious_p2">One night the lantern would not light. Tarek was too tired to climb the hill, so Zaki offered to help.</string>
+    <string name="story_teen_serious_p3">Zaki cleaned the glass, straightened the wick, and thought carefully. Then he remembered the spare flint in the drawer.</string>
+    <string name="story_teen_serious_p4">A warm glow! Travelers far away saw the light, and Zaki learned that patience is a kind of courage.</string>
+    <string name="story_adult_funny_title">The Talking Teapot</string>
+    <string name="story_adult_funny_p1">Aunt Layla’s teapot had a reputation: whenever the tea was ready, it whistled so loudly the neighbors could hear.</string>
+    <string name="story_adult_funny_p2">One afternoon it did not whistle. It cleared its throat and announced, “I have decided to become a poet.”</string>
+    <string name="story_adult_funny_p3">Zaki poured a cup and listened. The teapot recited twelve verses about mint leaves, and every single one rhymed with “tea.”</string>
+    <string name="story_adult_funny_p4">“Bravo!” laughed Zaki. “Now, dear poet, may we please have some tea?” The teapot puffed proudly and poured.</string>
+    <string name="story_adult_serious_title">The Star Map</string>
+    <string name="story_adult_serious_p1">In the attic, Zaki found an old rolled map. It was not a map of roads or rivers. It was a map of stars.</string>
+    <string name="story_adult_serious_p2">The margins held careful notes: “The brightest star guides the lost. The quietest stars keep the time.”</string>
+    <string name="story_adult_serious_p3">That night, Zaki climbed the dune and matched the map to the sky. Every constellation waited exactly where the paper promised.</string>
+    <string name="story_adult_serious_p4">He added one new note in tiny letters: “The best maps are shared.” Then he went home to show his family the stars.</string>
+
+    <!-- Joke library -->
+    <string name="joke_baby_funny_1">Why did Zaki hop on the sand? Because it was too hot for his toes!</string>
+    <string name="joke_baby_funny_2">Knock, knock! Who’s there? Berry! Berry who? Berry nice to see you!</string>
+    <string name="joke_baby_serious_1">What did the little star say to the moon? “Good night, and shine bright!”</string>
+    <string name="joke_baby_serious_2">Why does the desert get quiet at night? So the sand can hear the wind tell stories.</string>
+    <string name="joke_kid_funny_1">What did Zaki say to the bee? “You’re my closest friend… because you make honey!”</string>
+    <string name="joke_kid_funny_2">Why did Zaki chase his shadow? To convince it to eat breakfast with him!</string>
+    <string name="joke_kid_serious_1">Why did the cactus win a prize? Because its ideas were sharp as needles!</string>
+    <string name="joke_kid_serious_2">What did the river say to the rock? “See you soon—I’m just going around.”</string>
+    <string name="joke_teen_funny_1">I told my camel a joke about oats. It said, “That’s a lot of chaff.”</string>
+    <string name="joke_teen_funny_2">Why did the falcon fail math? Too many problems, and it kept winging the answers!</string>
+    <string name="joke_teen_serious_1">Why do astronomers never get lost? They always keep a star map—and read it carefully.</string>
+    <string name="joke_teen_serious_2">What did the telescope say to the curious fox? “Come closer and I’ll show you something far away.”</string>
+    <string name="joke_adult_funny_1">The teapot started a poetry club. The kettle wanted to join, but it was too steamed.</string>
+    <string name="joke_adult_funny_2">Why did Zaki bring a ladder to the library? He heard the best stories were on the higher shelf.</string>
+    <string name="joke_adult_serious_1">What did the old clock say to the new one? “Take your time. Every second counts.”</string>
+    <string name="joke_adult_serious_2">Why did the desert teach patience? Because the best oasis is often one more step ahead.</string>
+
     <!-- Play -->
     <string name="play_title">Play</string>
-    <string name="play_preview_title">Falling Treats is on its way</string>
-    <string name="play_preview_body">Catch Zaki’s favorite treats to earn coins for food and gifts.</string>
-    <string name="play_mascot_desc">Zaki playing with a star</string>
+    <string name="play_treats_title">Falling Treats</string>
+    <string name="play_mascot_desc">Zaki ready to play Falling Treats</string>
+    <string name="play_ready_instructions">Drag along the bottom of the screen to catch Zaki’s favorite treats before they fall past him.</string>
+    <string name="play_legend_title">Treats in this round</string>
+    <plurals name="play_legend_item">
+        <item quantity="one">%1$s · +%2$d token</item>
+        <item quantity="other">%1$s · +%2$d tokens</item>
+    </plurals>
+    <string name="play_start">Start round</string>
+    <string name="play_hud_score">Score</string>
+    <string name="cd_play_score">Score: %1$d</string>
+    <plurals name="play_lives_left">
+        <item quantity="one">%1$d life left</item>
+        <item quantity="other">%1$d lives left</item>
+    </plurals>
+    <plurals name="play_time_left">
+        <item quantity="one">%1$d second left</item>
+        <item quantity="other">%1$d seconds left</item>
+    </plurals>
+    <string name="cd_play_arena">Falling Treats play area. Drag sideways to move the basket.</string>
+    <string name="play_result_time_title">Time’s up!</string>
+    <string name="play_result_lives_title">Out of lives!</string>
+    <plurals name="play_result_caught">
+        <item quantity="one">You caught %1$d treat</item>
+        <item quantity="other">You caught %1$d treats</item>
+    </plurals>
+    <plurals name="play_result_reward">
+        <item quantity="one">+%1$d token added to Zaki’s pouch.</item>
+        <item quantity="other">+%1$d tokens added to Zaki’s pouch.</item>
+    </plurals>
+    <plurals name="play_result_capped">
+        <item quantity="one">Mini-game daily limit reached: +%1$d token added today.</item>
+        <item quantity="other">Mini-game daily limit reached: +%1$d tokens added today.</item>
+    </plurals>
+    <string name="play_result_zero">No treats caught this time. Try again!</string>
+    <string name="play_result_daily_cap">Today’s mini-game token limit is reached. Come back tomorrow!</string>
+    <string name="play_result_balance_full">Zaki’s token pouch is full!</string>
+    <string name="play_reward_pending">Adding tokens to Zaki’s pouch…</string>
+    <string name="play_play_again">Play again</string>
 
     <!-- Token Shop -->
     <string name="shop_title">Token Shop</string>

@@ -71,6 +71,16 @@ sealed interface GameMessage {
 
 data class GameMessageEvent(val id: Long, val message: GameMessage)
 
+enum class MiniGameRewardStatus {
+    GRANTED,
+    PARTIAL,
+    DAILY_CAP,
+    BALANCE_LIMIT,
+    INVALID
+}
+
+data class MiniGameRewardResult(val requestedTokens: Int, val grantedTokens: Int, val status: MiniGameRewardStatus)
+
 data class GameUiState(
     val isLoading: Boolean = true,
     val pet: Pet = Pet.initial(nowMillis = 0L),

@@ -16,16 +16,20 @@ import app.zaki.pet.feature.game.domain.PetRules
 import app.zaki.pet.feature.game.domain.PurchaseItemOutcome
 import app.zaki.pet.feature.game.domain.PurchaseOutcome
 import app.zaki.pet.feature.game.domain.ShopCatalog
+import app.zaki.pet.feature.game.domain.TokenAward
 import app.zaki.pet.feature.game.domain.TokenPack
 import app.zaki.pet.feature.game.domain.TokenPackCreditOutcome
+import app.zaki.pet.feature.game.domain.TokenSource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
@@ -44,7 +48,11 @@ class GameViewModel @Inject constructor(
     private val selectedFoodId = MutableStateFlow(ShopCatalog.DEFAULT_FOOD_ID)
     private val message = MutableStateFlow<GameMessageEvent?>(null)
     private val isPurchasing = MutableStateFlow(false)
+    private val _miniGameReward = MutableStateFlow<MiniGameRewardResult?>(null)
+    private var rewardJob: Job? = null
     private var nextMessageId = 0L
+
+    val miniGameReward: StateFlow<MiniGameRewardResult?> = _miniGameReward.asStateFlow()
 
     private val ticker: Flow<Long> = flow {
         while (currentCoroutineContext().isActive) {
@@ -104,6 +112,41 @@ class GameViewModel @Inject constructor(
 
     fun clearMessage() {
         message.value = null
+    }
+
+    fun awardMiniGameTokens(requestedAmount: Int) {
+        rewardJob?.cancel()
+        rewardJob = viewModelScope.launch {
+            val result = when (val award = gameRepository.earnTokens(TokenSource.MINI_GAME, requestedAmount)) {
+                is TokenAward.Granted -> MiniGameRewardResult(
+                    requestedTokens = requestedAmount,
+                    grantedTokens = award.tokens,
+                    status = if (award.capped) MiniGameRewardStatus.PARTIAL else MiniGameRewardStatus.GRANTED
+                )
+                is TokenAward.CapReached -> MiniGameRewardResult(
+                    requestedTokens = requestedAmount,
+                    grantedTokens = 0,
+                    status = MiniGameRewardStatus.DAILY_CAP
+                )
+                TokenAward.BalanceLimitReached -> MiniGameRewardResult(
+                    requestedTokens = requestedAmount,
+                    grantedTokens = 0,
+                    status = MiniGameRewardStatus.BALANCE_LIMIT
+                )
+                TokenAward.InvalidAmount -> MiniGameRewardResult(
+                    requestedTokens = requestedAmount,
+                    grantedTokens = 0,
+                    status = MiniGameRewardStatus.INVALID
+                )
+            }
+            _miniGameReward.value = result
+        }
+    }
+
+    fun clearMiniGameReward() {
+        rewardJob?.cancel()
+        rewardJob = null
+        _miniGameReward.value = null
     }
 
     fun feedZaki() {

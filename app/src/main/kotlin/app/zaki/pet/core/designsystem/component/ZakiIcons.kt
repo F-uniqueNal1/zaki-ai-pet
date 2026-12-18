@@ -2,9 +2,98 @@ package app.zaki.pet.core.designsystem.component
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
+
+private const val ICON_STROKE_WIDTH = 1.8f
+
+private fun bookPath() = ImageVector.Builder(
+    name = "ZakiStory",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f
+).apply {
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = ICON_STROKE_WIDTH,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ) {
+        moveTo(3.5f, 6f)
+        curveTo(5.5f, 5.2f, 9.5f, 5.2f, 12f, 7f)
+        curveTo(14.5f, 5.2f, 18.5f, 5.2f, 20.5f, 6f)
+        verticalLineTo(18.5f)
+        curveTo(18.5f, 17.7f, 14.5f, 17.7f, 12f, 19.5f)
+        curveTo(9.5f, 17.7f, 5.5f, 17.7f, 3.5f, 18.5f)
+        close()
+    }
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = ICON_STROKE_WIDTH,
+        strokeLineCap = StrokeCap.Round
+    ) {
+        moveTo(12f, 7f)
+        verticalLineTo(19.5f)
+        moveTo(6.2f, 9.5f)
+        lineTo(9.4f, 10.2f)
+        moveTo(6.2f, 13f)
+        lineTo(9.4f, 13.7f)
+        moveTo(17.8f, 9.5f)
+        lineTo(14.6f, 10.2f)
+        moveTo(17.8f, 13f)
+        lineTo(14.6f, 13.7f)
+    }
+}.build()
+
+private fun smilePath() = ImageVector.Builder(
+    name = "ZakiJoke",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f
+).apply {
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = ICON_STROKE_WIDTH,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ) {
+        moveTo(12f, 3.2f)
+        curveTo(16.86f, 3.2f, 20.8f, 7.14f, 20.8f, 12f)
+        curveTo(20.8f, 16.86f, 16.86f, 20.8f, 12f, 20.8f)
+        curveTo(7.14f, 20.8f, 3.2f, 16.86f, 3.2f, 12f)
+        curveTo(3.2f, 7.14f, 7.14f, 3.2f, 12f, 3.2f)
+        close()
+    }
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2.2f,
+        strokeLineCap = StrokeCap.Round
+    ) {
+        moveTo(8.8f, 9.2f)
+        lineTo(8.8f, 10.2f)
+        moveTo(15.2f, 9.2f)
+        lineTo(15.2f, 10.2f)
+    }
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = 2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ) {
+        moveTo(7.8f, 13.6f)
+        curveTo(9.2f, 16.2f, 14.8f, 16.2f, 16.2f, 13.6f)
+    }
+}.build()
 
 object ZakiIcons {
     val Chat: ImageVector by lazy {
@@ -32,4 +121,8 @@ object ZakiIcons {
             }
         }.build()
     }
+
+    val Story: ImageVector by lazy { bookPath() }
+
+    val Joke: ImageVector by lazy { smilePath() }
 }

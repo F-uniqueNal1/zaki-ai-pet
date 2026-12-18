@@ -1,14 +1,18 @@
 package app.zaki.pet.core.designsystem.component
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.keyframes
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.State
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -21,8 +25,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import app.zaki.pet.core.designsystem.theme.ZakiBlush
 import app.zaki.pet.core.designsystem.theme.ZakiBrown
 import app.zaki.pet.core.designsystem.theme.ZakiCream
@@ -48,6 +54,42 @@ enum class ZakiMascotOutfit {
     ROBE
 }
 
+enum class ZakiMascotPerformance {
+    CALM,
+    BOUNCE,
+    GIGGLE,
+    CHEER,
+    THINK,
+    WIGGLE
+}
+
+private data class MascotMotionSpec(
+    val bounceDp: Float,
+    val swayDegrees: Float,
+    val earPerk: Float,
+    val bounceMillis: Int,
+    val swayMillis: Int,
+    val blinkMillis: Int
+)
+
+private class MascotMotion(
+    val breath: State<Float>,
+    val blink: State<Float>,
+    val bounce: State<Float>,
+    val sway: State<Float>,
+    val earPerk: Float
+)
+
+private data class MascotSparkle(val x: Float, val y: Float, val radius: Float)
+
+private val cheerSparkles = listOf(
+    MascotSparkle(x = 15f, y = 30f, radius = 3.2f),
+    MascotSparkle(x = 93f, y = 27f, radius = 3.6f),
+    MascotSparkle(x = 8f, y = 58f, radius = 2.6f),
+    MascotSparkle(x = 99f, y = 56f, radius = 2.8f),
+    MascotSparkle(x = 54f, y = 7f, radius = 3.4f)
+)
+
 @Composable
 fun ZakiMascot(
     contentDescription: String?,
@@ -55,44 +97,14 @@ fun ZakiMascot(
     animated: Boolean = true,
     showHalo: Boolean = true,
     stage: ZakiMascotStage = ZakiMascotStage.BABY,
-    outfit: ZakiMascotOutfit = ZakiMascotOutfit.NONE
+    outfit: ZakiMascotOutfit = ZakiMascotOutfit.NONE,
+    performance: ZakiMascotPerformance = ZakiMascotPerformance.CALM
 ) {
-    val animation = if (animated) {
-        val transition = rememberInfiniteTransition(label = "zaki-mascot")
-        val breath by transition.animateFloat(
-            initialValue = 0.985f,
-            targetValue = 1.015f,
-            animationSpec = infiniteRepeatable(
-                animation = keyframes {
-                    durationMillis = 3200
-                    0.985f at 0
-                    1.015f at 1600
-                    0.985f at 3200
-                }
-            ),
-            label = "zaki-breath"
-        )
-        val blink by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 0f,
-            animationSpec = infiniteRepeatable(
-                animation = keyframes {
-                    durationMillis = 5600
-                    0f at 0
-                    0f at 5000
-                    1f at 5120
-                    1f at 5220
-                    0f at 5340
-                }
-            ),
-            label = "zaki-blink"
-        )
-        breath to blink
+    val motion = if (animated) {
+        key(performance) { rememberMascotMotion(performance) }
     } else {
-        1f to 0f
+        null
     }
-    val breath = animation.first
-    val blink = animation.second
     val haloColor = MaterialTheme.colorScheme.primaryContainer
     val semanticsModifier = if (contentDescription == null) {
         Modifier
@@ -104,12 +116,17 @@ fun ZakiMascot(
         modifier = modifier
             .aspectRatio(1f)
             .graphicsLayer {
+                val breath = motion?.breath?.value ?: 1f
                 scaleX = 1f + (breath - 1f) * 0.4f
                 scaleY = breath
+                translationY = -(motion?.bounce?.value ?: 0f)
+                rotationZ = motion?.sway?.value ?: 0f
                 transformOrigin = TransformOrigin(0.5f, 0.9f)
             }
             .then(semanticsModifier)
     ) {
+        val blink = motion?.blink?.value ?: 0f
+        val earPerk = motion?.earPerk ?: 0f
         val side = minOf(size.width, size.height)
         val offsetX = (size.width - side) / 2f
         val offsetY = (size.height - side) / 2f
@@ -125,34 +142,113 @@ fun ZakiMascot(
                 )
             }
 
-            drawEars(stage = stage)
+            drawEars(stage = stage, earPerk = earPerk)
             drawFace()
             if (stage == ZakiMascotStage.TEEN || stage == ZakiMascotStage.ADULT) {
                 drawCheekFluff()
             }
             drawMuzzleAndEyes(blink = blink)
             drawOutfit(outfit = outfit)
+            if (performance == ZakiMascotPerformance.CHEER) {
+                drawCheerSparkles()
+            }
         }
     }
 }
 
-private fun DrawScope.drawEars(stage: ZakiMascotStage) {
-    val earTipY = when (stage) {
+@Composable
+private fun rememberMascotMotion(performance: ZakiMascotPerformance): MascotMotion {
+    val spec = motionSpecFor(performance)
+    val bouncePx = with(LocalDensity.current) { spec.bounceDp.dp.toPx() }
+    val transition = rememberInfiniteTransition(label = "zaki-motion-$performance")
+    val breath = transition.animateFloat(
+        initialValue = 0.985f,
+        targetValue = 1.015f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = 3200
+                0.985f at 0
+                1.015f at 1600
+                0.985f at 3200
+            }
+        ),
+        label = "zaki-breath"
+    )
+    val blink = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 0f,
+        animationSpec = infiniteRepeatable(
+            animation = keyframes {
+                durationMillis = spec.blinkMillis
+                val holdUntil = spec.blinkMillis - 600
+                0f at 0
+                0f at holdUntil
+                1f at holdUntil + 120
+                1f at holdUntil + 220
+                0f at spec.blinkMillis
+            }
+        ),
+        label = "zaki-blink"
+    )
+    val bounce = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = bouncePx,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = spec.bounceMillis, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "zaki-bounce"
+    )
+    val sway = transition.animateFloat(
+        initialValue = 0f,
+        targetValue = spec.swayDegrees,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = spec.swayMillis, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "zaki-sway"
+    )
+    return MascotMotion(
+        breath = breath,
+        blink = blink,
+        bounce = bounce,
+        sway = sway,
+        earPerk = spec.earPerk
+    )
+}
+
+private fun motionSpecFor(performance: ZakiMascotPerformance): MascotMotionSpec = when (performance) {
+    ZakiMascotPerformance.CALM -> MascotMotionSpec(0f, 0f, 0f, 600, 900, 5600)
+    ZakiMascotPerformance.BOUNCE -> MascotMotionSpec(9f, 2f, 0.85f, 300, 600, 4400)
+    ZakiMascotPerformance.GIGGLE -> MascotMotionSpec(4f, 5f, 0.6f, 210, 220, 4300)
+    ZakiMascotPerformance.CHEER -> MascotMotionSpec(7f, 0f, 1f, 320, 700, 5000)
+    ZakiMascotPerformance.THINK -> MascotMotionSpec(1.5f, -3f, 1f, 900, 1400, 6000)
+    ZakiMascotPerformance.WIGGLE -> MascotMotionSpec(3f, 7f, 0.5f, 260, 150, 4400)
+}
+
+private fun DrawScope.drawEars(stage: ZakiMascotStage, earPerk: Float) {
+    val perk = earPerk.coerceIn(0f, 1f)
+    val baseTipY = when (stage) {
         ZakiMascotStage.BABY -> 26f
         ZakiMascotStage.KID -> 20f
         ZakiMascotStage.TEEN -> 14f
         ZakiMascotStage.ADULT -> 8f
     }
+    val earTipY = baseTipY - 5f * perk
     val innerTipY = earTipY + 10f
+    val leftOuterTipX = 22f - 2f * perk
+    val rightOuterTipX = 86f + 2f * perk
+    val leftInnerTipX = 27f - 1.2f * perk
+    val rightInnerTipX = 81f + 1.2f * perk
     val leftEar = Path().apply {
         moveTo(28f, 54f)
-        lineTo(22f, earTipY)
+        lineTo(leftOuterTipX, earTipY)
         lineTo(46f, 38f)
         close()
     }
     val rightEar = Path().apply {
         moveTo(80f, 54f)
-        lineTo(86f, earTipY)
+        lineTo(rightOuterTipX, earTipY)
         lineTo(62f, 38f)
         close()
     }
@@ -161,18 +257,40 @@ private fun DrawScope.drawEars(stage: ZakiMascotStage) {
 
     val leftInnerEar = Path().apply {
         moveTo(31f, 46f)
-        lineTo(27f, innerTipY)
+        lineTo(leftInnerTipX, innerTipY)
         lineTo(42f, 38f)
         close()
     }
     val rightInnerEar = Path().apply {
         moveTo(77f, 46f)
-        lineTo(81f, innerTipY)
+        lineTo(rightInnerTipX, innerTipY)
         lineTo(66f, 38f)
         close()
     }
     drawPath(leftInnerEar, ZakiCream)
     drawPath(rightInnerEar, ZakiCream)
+}
+
+private fun DrawScope.drawCheerSparkles() {
+    cheerSparkles.forEach { sparkle ->
+        drawSparkle(center = Offset(sparkle.x, sparkle.y), radius = sparkle.radius)
+    }
+}
+
+private fun DrawScope.drawSparkle(center: Offset, radius: Float) {
+    val inner = radius * 0.36f
+    val path = Path().apply {
+        moveTo(center.x, center.y - radius)
+        lineTo(center.x + inner, center.y - inner)
+        lineTo(center.x + radius, center.y)
+        lineTo(center.x + inner, center.y + inner)
+        lineTo(center.x, center.y + radius)
+        lineTo(center.x - inner, center.y + inner)
+        lineTo(center.x - radius, center.y)
+        lineTo(center.x - inner, center.y - inner)
+        close()
+    }
+    drawPath(path, ZakiGold)
 }
 
 private fun DrawScope.drawFace() {

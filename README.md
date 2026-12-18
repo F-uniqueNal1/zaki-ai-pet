@@ -19,14 +19,18 @@ from a baby into an adult as you feed, play with and talk to him.
 
 ## Status
 
-Phases 1 and 2 are complete. Phase 1 delivered the foundation, design system, and
+Phases 1, 2, and 3 are complete. Phase 1 delivered the foundation, design system, and
 bilingual shell. Phase 2 delivered the Room-backed pet simulation, needs, care actions,
 XP growth (Baby → Kid → Teen → Adult), daily rewards, token economy, stage-gated shop
 catalog, math parental gate for Shop and Settings, and the billing abstraction with Free
-Preview token packs at $0. Phase 2 passes ktlint, detekt, lint (0 errors), 61 unit tests,
-assembleDebug, and the policy scan; on-device manual QA is pending hardware. Next is
-Phase 3: the Falling Treats mini-game and Interactive Stories Mode. See
-[docs/PLAN.md](docs/PLAN.md) for the full roadmap.
+Preview token packs at $0. Phase 3 delivered the Falling Treats drag-and-catch mini-game
+with stage-scaled difficulty and capped token rewards, plus Interactive Stories Mode:
+"Tell a Story" and "Tell a Joke" actions, a full-screen story player with page progress,
+replay, next story/joke, stage badge, expressive mascot performances, and an offline
+bilingual library of 8 stories and 16 jokes behind a `StoryProvider` interface. Phase 3
+passes ktlint, detekt, lint (0 errors), 100 unit tests, assembleDebug, and the policy
+scan; on-device manual QA is pending hardware. Next is Phase 4: the Cloudflare Worker AI
+backend. See [docs/PLAN.md](docs/PLAN.md) for the full roadmap.
 
 ## Requirements
 
@@ -61,14 +65,16 @@ git-ignored `keystore.properties`; without it, `bundleRelease` produces an unsig
 ```
 app/src/main/kotlin/app/zaki/pet/
   core/designsystem/   colours, typography, shapes, mascot, reusable UI
+  core/feedback/       settings-aware on-device SFX tone player and haptics
   core/i18n/           language model, per-app locale, greetings
   core/data/settings/  DataStore-backed user settings
   feature/app/         app shell, navigation, bottom bar, MainViewModel
   feature/game/        pet simulation, shop catalog, token economy, billing gateway
-  feature/home/        live home screen with Zaki's needs and care actions
+  feature/home/        live home screen with Zaki's needs, care actions, story time
   feature/parental/    math parental gate
   feature/chat/        chat preview (AI arrives in Phase 4)
-  feature/play/        mini-game preview (Falling Treats arrives in Phase 3)
+  feature/play/        Falling Treats mini-game (domain engine + Compose screen)
+  feature/stories/     Interactive Stories & jokes (domain, offline provider, player)
   feature/shop/        Zero-Budget Token Shop
   feature/settings/    language, theme, sound, personality and about
 server/                Cloudflare Worker (Phase 4)

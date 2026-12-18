@@ -443,6 +443,62 @@ class GameViewModelTest {
         )
     }
 
+    @Test
+    fun miniGameRewardMapsEveryTokenAwardOutcome() {
+        runViewModelTasks()
+        val cases = listOf(
+            TokenAward.Granted(tokens = 12, capped = false) to
+                MiniGameRewardResult(requestedTokens = 12, grantedTokens = 12, status = MiniGameRewardStatus.GRANTED),
+            TokenAward.Granted(tokens = 8, capped = true) to
+                MiniGameRewardResult(requestedTokens = 12, grantedTokens = 8, status = MiniGameRewardStatus.PARTIAL),
+            TokenAward.CapReached(TokenSource.MINI_GAME) to
+                MiniGameRewardResult(requestedTokens = 12, grantedTokens = 0, status = MiniGameRewardStatus.DAILY_CAP),
+            TokenAward.BalanceLimitReached to
+                MiniGameRewardResult(
+                    requestedTokens = 12,
+                    grantedTokens = 0,
+                    status = MiniGameRewardStatus.BALANCE_LIMIT
+                ),
+            TokenAward.InvalidAmount to
+                MiniGameRewardResult(requestedTokens = 12, grantedTokens = 0, status = MiniGameRewardStatus.INVALID)
+        )
+
+        cases.forEach { (outcome, expected) ->
+            repository.earnOutcome = outcome
+            viewModel.awardMiniGameTokens(12)
+            runViewModelTasks()
+            assertEquals(TokenSource.MINI_GAME, repository.lastEarnSource)
+            assertEquals(12, repository.lastEarnAmount)
+            assertEquals(expected, viewModel.miniGameReward.value)
+        }
+    }
+
+    @Test
+    fun clearMiniGameRewardCancelsPendingAwardAndResetsState() {
+        runViewModelTasks()
+        val deferred = CompletableDeferred<TokenAward>()
+        repository.earnDeferred = deferred
+        viewModel.awardMiniGameTokens(9)
+        runViewModelTasks()
+        assertNull(viewModel.miniGameReward.value)
+
+        viewModel.clearMiniGameReward()
+        deferred.complete(TokenAward.Granted(tokens = 9, capped = false))
+        runViewModelTasks()
+        assertNull(viewModel.miniGameReward.value)
+
+        repository.earnDeferred = null
+        repository.earnOutcome = TokenAward.Granted(tokens = 4, capped = true)
+        viewModel.awardMiniGameTokens(9)
+        runViewModelTasks()
+        assertEquals(
+            MiniGameRewardResult(requestedTokens = 9, grantedTokens = 4, status = MiniGameRewardStatus.PARTIAL),
+            viewModel.miniGameReward.value
+        )
+        viewModel.clearMiniGameReward()
+        assertNull(viewModel.miniGameReward.value)
+    }
+
     private fun runViewModelTasks() {
         dispatcher.scheduler.runCurrent()
     }
@@ -510,6 +566,10 @@ class GameViewModelTest {
         var equipOutcome: EquipOutcome = EquipOutcome.ItemNotFound("missing")
         var lastCreditedPackId: String? = null
         var creditOutcome: TokenPackCreditOutcome = TokenPackCreditOutcome.PackNotFound("missing")
+        var lastEarnSource: TokenSource? = null
+        var lastEarnAmount: Int? = null
+        var earnOutcome: TokenAward = TokenAward.InvalidAmount
+        var earnDeferred: CompletableDeferred<TokenAward>? = null
 
         override suspend fun applyCare(action: CareAction, foodId: String?): CareOutcome {
             lastCareAction = action
@@ -542,8 +602,12 @@ class GameViewModelTest {
             return creditOutcome
         }
 
-        override suspend fun earnTokens(source: TokenSource, requestedAmount: Int): TokenAward =
-            TokenAward.InvalidAmount
+        override suspend fun earnTokens(source: TokenSource, requestedAmount: Int): TokenAward {
+            lastEarnSource = source
+            lastEarnAmount = requestedAmount
+            val pending = earnDeferred
+            return pending?.await() ?: earnOutcome
+        }
     }
 
     private class FakeBillingGateway : BillingGateway {

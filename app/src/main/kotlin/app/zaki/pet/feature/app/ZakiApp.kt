@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -29,11 +30,15 @@ import app.zaki.pet.core.i18n.AppLanguage
 import app.zaki.pet.core.model.PetPersonality
 import app.zaki.pet.feature.chat.ChatScreen
 import app.zaki.pet.feature.game.presentation.GameViewModel
+import app.zaki.pet.feature.game.presentation.toMascotOutfit
+import app.zaki.pet.feature.game.presentation.toRoomStyle
 import app.zaki.pet.feature.home.HomeScreen
 import app.zaki.pet.feature.parental.presentation.ParentalGateDialog
 import app.zaki.pet.feature.play.PlayScreen
 import app.zaki.pet.feature.settings.SettingsScreen
 import app.zaki.pet.feature.shop.ShopScreen
+import app.zaki.pet.feature.stories.presentation.StoriesViewModel
+import app.zaki.pet.feature.stories.presentation.StoryPlayerDialog
 
 private enum class GatedDestination {
     SHOP,
@@ -51,10 +56,19 @@ fun ZakiApp(
 ) {
     val navController = rememberNavController()
     val gameViewModel: GameViewModel = hiltViewModel()
+    val storiesViewModel: StoriesViewModel = hiltViewModel()
     var pendingGate by remember { mutableStateOf<GatedDestination?>(null) }
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: TopLevelDestination.HOME.route
     val isTopLevel = TopLevelDestination.entries.any { destination -> destination.route == currentRoute }
+    val gameUiState by gameViewModel.uiState.collectAsStateWithLifecycle()
+    val storiesState by storiesViewModel.uiState.collectAsStateWithLifecycle()
+    val openStory: () -> Unit = {
+        storiesViewModel.openStory(stage = gameUiState.stage, personality = settings.personality)
+    }
+    val openJoke: () -> Unit = {
+        storiesViewModel.openJoke(stage = gameUiState.stage, personality = settings.personality)
+    }
 
     val navigateToTopLevel: (TopLevelDestination) -> Unit = { destination ->
         gameViewModel.clearMessage()
@@ -98,6 +112,8 @@ fun ZakiApp(
                     viewModel = gameViewModel,
                     onChatClick = { navigateToTopLevel(TopLevelDestination.CHAT) },
                     onPlayClick = { navigateToTopLevel(TopLevelDestination.PLAY) },
+                    onTellStory = openStory,
+                    onTellJoke = openJoke,
                     onSettingsClick = { pendingGate = GatedDestination.SETTINGS }
                 )
             }
@@ -105,7 +121,14 @@ fun ZakiApp(
                 ChatScreen()
             }
             composable(TopLevelDestination.PLAY.route) {
-                PlayScreen()
+                PlayScreen(
+                    viewModel = gameViewModel,
+                    soundEffectsEnabled = settings.soundEffectsEnabled,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onTellStory = openStory,
+                    onTellJoke = openJoke,
+                    isPaused = storiesState.isOpen
+                )
             }
             composable(TopLevelDestination.SHOP.route) {
                 ShopScreen(viewModel = gameViewModel)
@@ -137,6 +160,21 @@ fun ZakiApp(
                 }
             },
             onDismiss = { pendingGate = null }
+        )
+    }
+
+    if (storiesState.isOpen) {
+        StoryPlayerDialog(
+            state = storiesState,
+            roomStyle = gameUiState.activeRoomThemeId.toRoomStyle(),
+            outfit = gameUiState.activeOutfitId.toMascotOutfit(),
+            soundEffectsEnabled = settings.soundEffectsEnabled,
+            hapticsEnabled = settings.hapticsEnabled,
+            onClose = storiesViewModel::close,
+            onNextPage = storiesViewModel::nextPage,
+            onReplay = storiesViewModel::replay,
+            onNextStory = storiesViewModel::nextStory,
+            onNextJoke = storiesViewModel::nextJoke
         )
     }
 }

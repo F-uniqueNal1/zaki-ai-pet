@@ -14,6 +14,10 @@ data class ZakiExtendedColors(
     val coin: Color,
     val onCoin: Color,
     val star: Color,
+    val treatBerry: Color,
+    val treatCricket: Color,
+    val treatFig: Color,
+    val treatPomegranate: Color,
     val roomPalettes: Map<ZakiRoomStyle, ZakiRoomPalette>
 )
 
@@ -26,6 +30,10 @@ internal val ZakiLightExtendedColors = ZakiExtendedColors(
     coin = Color(0xFFD9A21B),
     onCoin = Color(0xFF3B2A20),
     star = Color(0xFFF6C445),
+    treatBerry = Color(0xFFE85D75),
+    treatCricket = Color(0xFF5E9A56),
+    treatFig = Color(0xFF8A5BB5),
+    treatPomegranate = Color(0xFFC0392B),
     roomPalettes = ZakiLightRoomPalettes
 )
 
@@ -38,6 +46,10 @@ internal val ZakiDarkExtendedColors = ZakiExtendedColors(
     coin = Color(0xFFFFD166),
     onCoin = Color(0xFF3B2A20),
     star = Color(0xFFFFD97A),
+    treatBerry = Color(0xFFFF8FA3),
+    treatCricket = Color(0xFF8FD08A),
+    treatFig = Color(0xFFD2A8F0),
+    treatPomegranate = Color(0xFFFF8A7A),
     roomPalettes = ZakiDarkRoomPalettes
 )
 

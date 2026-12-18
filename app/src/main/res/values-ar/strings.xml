@@ -146,11 +146,149 @@
     <string name="chat_preview_body">قريبًا يمكنك التحدث مع زكي بصوتك أو بلوحة المفاتيح، بالعربية أو الإنجليزية.</string>
     <string name="chat_mascot_desc">زكي يستمع بسعادة</string>
 
+    <!-- Stories & jokes -->
+    <string name="home_story_title">وقت الحكاية</string>
+    <string name="home_story_body">لدى زكي حكاية صغيرة ليحكيها أو نكتة مضحكة خصيصًا لك.</string>
+    <string name="home_tell_story">احكِ حكاية</string>
+    <string name="home_tell_joke">احكِ نكتة</string>
+    <string name="story_player_title_story">وقت الحكاية</string>
+    <string name="story_player_title_joke">وقت النكتة</string>
+    <string name="story_joke_bubble_title">نكتة زكي</string>
+    <string name="cd_close_story_player">إغلاق مشغّل الحكايات</string>
+    <string name="cd_story_player_mascot">زكي يمثل الحكاية</string>
+    <string name="cd_joke_player_mascot">زكي يحكي نكتة</string>
+    <string name="story_loading_story">زكي يختار حكاية…</string>
+    <string name="story_loading_joke">زكي يختار نكتة…</string>
+    <string name="story_fallback_title">حكاية زكي</string>
+    <string name="story_fallback_page">لا يزال زكي يفكر في هذا الجزء من الحكاية.</string>
+    <string name="joke_fallback_text">لا يزال زكي يفكر في نكتة!</string>
+    <string name="story_page_indicator">الصفحة %1$d من %2$d</string>
+    <string name="story_replay">إعادة</string>
+    <string name="story_next_page">الصفحة التالية</string>
+    <string name="story_next_story">الحكاية التالية</string>
+    <string name="joke_next">النكتة التالية</string>
+
+    <!-- Story library -->
+    <string name="story_baby_funny_title">زكي والشمس النعسانة</string>
+    <string name="story_baby_funny_p1">استيقظت الشمس نعسانة. قالت: «أهاه!» ولوّح لها زكي بيده.</string>
+    <string name="story_baby_funny_p2">شارك زكي الشمس التوت. ابتسمت الشمس ابتسامة كبيرة ودافئة!</string>
+    <string name="story_baby_funny_p3">قالت الشمس: «شكرًا يا زكي الصغير!» فضحك زكي وقفز!</string>
+    <string name="story_baby_serious_title">النجمة الصغيرة</string>
+    <string name="story_baby_serious_p1">في ليلة هادئة نظر زكي إلى السماء، فلمعت نجمة صغيرة نحوه.</string>
+    <string name="story_baby_serious_p2">سأل زكي بهدوء: «لماذا أنت بعيدة جدًا؟» فلمعت النجمة مرتين.</string>
+    <string name="story_baby_serious_p3">أجابت النجمة: «لأضيء لك طريق البيت.» شعر زكي بالدفء والأمان.</string>
+    <string name="story_kid_funny_title">الضحكة الضائعة</string>
+    <string name="story_kid_funny_p1">يا للمفاجأة! قفزت ضحكة زكي من النافذة وتدحرجت على الكثيب. نادى زكي: «عودي يا ضحكتي!»</string>
+    <string name="story_kid_funny_p2">وجدها تدغدغ صبارة، فضحكت الصبارة أيضًا! ثم انضمت سحلية، وابتسمت خنفساء جادة جدًا.</string>
+    <string name="story_kid_funny_p3">حمل زكي ضحكته وعاد إلى البيت. سألته ماما: «أين كنت؟» قال زكي: «أكوّن صداقات جديدة!» فضحك الجميع.</string>
+    <string name="story_kid_serious_title">جرة المطر</string>
+    <string name="story_kid_serious_p1">كانت الصحراء عطشى. راقب زكي السحب وتساءل كيف يمكنه المساعدة.</string>
+    <string name="story_kid_serious_p2">وضع جرة طينية تحت أطول نخلة وانتظر. قطرة… قطرة… رشّة! وسرعان ما امتلأت الجرة بماء المطر البارد.</string>
+    <string name="story_kid_serious_p3">شارك زكي الماء مع النباتات الصغيرة، وقال بهدوء: «القطرات الصغيرة تصنع أشياء كبيرة.»</string>
+    <string name="story_teen_funny_title">كسوف الفطيرة العظيم</string>
+    <string name="story_teen_funny_p1">قرر زكي طهي أكبر فطيرة في الصحراء كلها. المقلاة جاهزة، والعجين جاهز، والوصفة… شبه جاهزة.</string>
+    <string name="story_teen_funny_p2">قلب الفطيرة عاليًا جدًا حتى طارت فوق السحاب وحجبت الشمس. أظلمت الواحة كلها!</string>
+    <string name="story_teen_funny_p3">صاح صقر مرتبك: «إنه كسوف!» فأجاب زكي رافعًا طبقًا ضخمًا: «لا، إنه الفطور!»</string>
+    <string name="story_teen_funny_p4">هبطت الفطيرة برفق على الطبق. تقاسم الجميع اللقمة واتفقوا: أفضل كسوف على الإطلاق.</string>
+    <string name="story_teen_serious_title">حارس الفانوس</string>
+    <string name="story_teen_serious_p1">كل مساء كان طارق العجوز يشعل فانوسًا على التل ليجد المسافرون طريقهم.</string>
+    <string name="story_teen_serious_p2">في ليلة لم يشتعل الفانوس. كان طارق متعبًا جدًا لتسلق التل، فعرض زكي المساعدة.</string>
+    <string name="story_teen_serious_p3">نظف زكي الزجاج، وعدّل الفتيلة، وفكر بهدوء. ثم تذكر حجر القدح الاحتياطي في الدرج.</string>
+    <string name="story_teen_serious_p4">أشرق ضوء دافئ! رآه المسافرون من بعيد، وتعلم زكي أن الصبر نوع من الشجاعة.</string>
+    <string name="story_adult_funny_title">إبريق الشاي الثرثار</string>
+    <string name="story_adult_funny_p1">اشتهر إبريق شاي الخالة ليلى بأمر عجيب: حين يجهز الشاي، يصفر بصوت عالٍ يسمعه الجيران.</string>
+    <string name="story_adult_funny_p2">وفي ظهيرة لم يصفر الإبريق، بل تنحنح وأعلن: «قررت أن أصبح شاعرًا!»</string>
+    <string name="story_adult_funny_p3">صبّ زكي فنجانًا وأنصت. أنشد الإبريق اثني عشر بيتًا عن أوراق النعناع، وكلها تقفى بكلمة «شاي»!</string>
+    <string name="story_adult_funny_p4">ضحك زكي وقال: «أحسنت يا شاعرنا! والآن، هل تسمح لنا ببعض الشاي؟» فانتفخ الإبريق بفخر وصبّ.</string>
+    <string name="story_adult_serious_title">خريطة النجوم</string>
+    <string name="story_adult_serious_p1">في العلية وجد زكي خريطة قديمة ملفوفة. لم تكن خريطة طرق أو أنهار، بل كانت خريطة نجوم.</string>
+    <string name="story_adult_serious_p2">كانت على الحواشي ملاحظات دقيقة: «النجمة الألمع ترشد التائه، والنجوم الأهدأ تحفظ الوقت.»</string>
+    <string name="story_adult_serious_p3">في تلك الليلة صعد زكي الكثيب وطابق الخريطة مع السماء. كان كل كوكبة في مكانها تمامًا كما وعدت الورقة.</string>
+    <string name="story_adult_serious_p4">وأضاف بحروف صغيرة: «أجمل الخرائط ما نتقاسمه.» ثم عاد ليُري عائلته النجوم.</string>
+
+    <!-- Joke library -->
+    <string name="joke_baby_funny_1">لماذا قفز زكي على الرمل؟ لأن الرمل كان ساخنًا على أصابعه!</string>
+    <string name="joke_baby_funny_2">طرق، طرق! من هناك؟ توت! من توت؟ توت مشتاق لرؤيتك!</string>
+    <string name="joke_baby_serious_1">ماذا قالت النجمة الصغيرة للقمر؟ «تصبح على خير، وأشرق بضوء جميل!»</string>
+    <string name="joke_baby_serious_2">لماذا تصمت الصحراء في الليل؟ لتسمع الرمل يحكي مع الريح.</string>
+    <string name="joke_kid_funny_1">ماذا قال زكي للنحلة؟ «أنتِ أقرب صديقة لقلبي… لأنك تصنعين العسل!»</string>
+    <string name="joke_kid_funny_2">لماذا ركض زكي خلف ظله؟ ليقنعه أن يأكل معه الفطور!</string>
+    <string name="joke_kid_serious_1">لماذا فاز الصبار بالجائزة؟ لأن أفكاره حادة كإبره!</string>
+    <string name="joke_kid_serious_2">ماذا قال النهر للصخرة؟ «أراك قريبًا، سأدور حولك فقط.»</string>
+    <string name="joke_teen_funny_1">حكيت لناقتي نكتة عن الشوفان، فقالت: «هذا كلام كثير… قشّ!»</string>
+    <string name="joke_teen_funny_2">لماذا رسب الصقر في الرياضيات؟ لأن المشاكل كثيرة وهو يعتمد على التخمين!</string>
+    <string name="joke_teen_serious_1">لماذا لا يضيع الفلكيون أبدًا؟ لأنهم يحتفظون بخريطة النجوم… ويقرؤونها بعناية.</string>
+    <string name="joke_teen_serious_2">ماذا قال المنظار للثعلب الفضولي؟ «اقترب أكثر وسأريك شيئًا بعيدًا جدًا.»</string>
+    <string name="joke_adult_funny_1">أسّس إبريق الشاي ناديًا للشعر. أراد الغلاّي الانضمام، لكنه كان «تحت الضغط»!</string>
+    <string name="joke_adult_funny_2">لماذا أخذ زكي سلّمًا إلى المكتبة؟ لأنه سمع أن أجمل الحكايات في الرف الأعلى!</string>
+    <string name="joke_adult_serious_1">ماذا قالت الساعة القديمة للجديدة؟ «خذي وقتك، فكل ثانية لها قيمتها.»</string>
+    <string name="joke_adult_serious_2">لماذا علّمت الصحراء الصبر؟ لأن أجمل واحة قد تكون على بُعد خطوة واحدة.</string>
+
     <!-- Play -->
     <string name="play_title">العب</string>
-    <string name="play_preview_title">لعبة الحلوى المتساقطة في الطريق</string>
-    <string name="play_preview_body">التقط الحلوى المفضلة لدى زكي لتكسب عملات تشتري بها الطعام والهدايا.</string>
-    <string name="play_mascot_desc">زكي يلعب مع نجمة</string>
+    <string name="play_treats_title">الحلوى المتساقطة</string>
+    <string name="play_mascot_desc">زكي جاهز للعب الحلوى المتساقطة</string>
+    <string name="play_ready_instructions">اسحب على طول أسفل الشاشة لالتقاط الحلوى المفضلة لدى زكي قبل أن تسقط من أمامه.</string>
+    <string name="play_legend_title">الحلوى في هذه الجولة</string>
+    <plurals name="play_legend_item">
+        <item quantity="zero">%1$s · +%2$d رمز</item>
+        <item quantity="one">%1$s · +%2$d رمز</item>
+        <item quantity="two">%1$s · +%2$d رمزان</item>
+        <item quantity="few">%1$s · +%2$d رموز</item>
+        <item quantity="many">%1$s · +%2$d رمزًا</item>
+        <item quantity="other">%1$s · +%2$d رمز</item>
+    </plurals>
+    <string name="play_start">ابدأ الجولة</string>
+    <string name="play_hud_score">النقاط</string>
+    <string name="cd_play_score">النقاط: %1$d</string>
+    <plurals name="play_lives_left">
+        <item quantity="zero">تبقى %1$d روح</item>
+        <item quantity="one">تبقى %1$d روح</item>
+        <item quantity="two">تبقى %1$d روحان</item>
+        <item quantity="few">تبقى %1$d أرواح</item>
+        <item quantity="many">تبقى %1$d روحًا</item>
+        <item quantity="other">تبقى %1$d روح</item>
+    </plurals>
+    <plurals name="play_time_left">
+        <item quantity="zero">تبقى %1$d ثانية</item>
+        <item quantity="one">تبقى %1$d ثانية</item>
+        <item quantity="two">تبقى %1$d ثانيتان</item>
+        <item quantity="few">تبقى %1$d ثوانٍ</item>
+        <item quantity="many">تبقى %1$d ثانية</item>
+        <item quantity="other">تبقى %1$d ثانية</item>
+    </plurals>
+    <string name="cd_play_arena">ساحة لعبة الحلوى المتساقطة. اسحب جانبيًا لتحريك السلة.</string>
+    <string name="play_result_time_title">انتهى الوقت!</string>
+    <string name="play_result_lives_title">نفدت الأرواح!</string>
+    <plurals name="play_result_caught">
+        <item quantity="zero">لم تلتقط أي حلوى</item>
+        <item quantity="one">التقطت %1$d حلوى</item>
+        <item quantity="two">التقطت %1$d حلويين</item>
+        <item quantity="few">التقطت %1$d حلويات</item>
+        <item quantity="many">التقطت %1$d حلوى</item>
+        <item quantity="other">التقطت %1$d حلوى</item>
+    </plurals>
+    <plurals name="play_result_reward">
+        <item quantity="zero">تمت إضافة +%1$d رمز إلى محفظة زكي.</item>
+        <item quantity="one">تمت إضافة +%1$d رمز إلى محفظة زكي.</item>
+        <item quantity="two">تمت إضافة +%1$d رمزين إلى محفظة زكي.</item>
+        <item quantity="few">تمت إضافة +%1$d رموز إلى محفظة زكي.</item>
+        <item quantity="many">تمت إضافة +%1$d رمزًا إلى محفظة زكي.</item>
+        <item quantity="other">تمت إضافة +%1$d رمز إلى محفظة زكي.</item>
+    </plurals>
+    <plurals name="play_result_capped">
+        <item quantity="zero">بلغت حد لعبة اليوم: تمت إضافة +%1$d رمز اليوم.</item>
+        <item quantity="one">بلغت حد لعبة اليوم: تمت إضافة +%1$d رمز اليوم.</item>
+        <item quantity="two">بلغت حد لعبة اليوم: تمت إضافة +%1$d رمزين اليوم.</item>
+        <item quantity="few">بلغت حد لعبة اليوم: تمت إضافة +%1$d رموز اليوم.</item>
+        <item quantity="many">بلغت حد لعبة اليوم: تمت إضافة +%1$d رمزًا اليوم.</item>
+        <item quantity="other">بلغت حد لعبة اليوم: تمت إضافة +%1$d رمز اليوم.</item>
+    </plurals>
+    <string name="play_result_zero">لم تلتقط أي حلوى هذه المرة. حاول مجددًا!</string>
+    <string name="play_result_daily_cap">وصلت إلى حد رموز اللعبة اليوم. عُد غدًا!</string>
+    <string name="play_result_balance_full">محفظة رموز زكي ممتلئة!</string>
+    <string name="play_reward_pending">جارٍ إضافة الرموز إلى محفظة زكي…</string>
+    <string name="play_play_again">العب مجددًا</string>
 
     <!-- Token Shop -->
     <string name="shop_title">متجر الرموز</string>
