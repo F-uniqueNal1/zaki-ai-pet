@@ -1,0 +1,107 @@
+package app.zaki.pet.feature.app
+
+import app.zaki.pet.core.data.settings.SettingsRepository
+import app.zaki.pet.core.data.settings.ThemePreference
+import app.zaki.pet.core.data.settings.UserSettings
+import app.zaki.pet.core.i18n.AppLanguage
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class MainViewModelTest {
+
+    private val dispatcher = StandardTestDispatcher()
+    private lateinit var repository: FakeSettingsRepository
+    private lateinit var viewModel: MainViewModel
+
+    @Before
+    fun setUp() {
+        Dispatchers.setMain(dispatcher)
+        repository = FakeSettingsRepository()
+        viewModel = MainViewModel(repository)
+    }
+
+    @After
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    @Test
+    fun initialStateStartsLoadingThenPublishesStoredSettings() = runTest(dispatcher) {
+        advanceUntilIdle()
+        assertTrue(viewModel.uiState.value.isLoading)
+
+        repository.publishStoredSettings()
+
+        advanceUntilIdle()
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoading)
+        assertEquals(UserSettings(), state.settings)
+    }
+
+    @Test
+    fun actionsPersistThroughRepositoryAndUpdateUiState() = runTest(dispatcher) {
+        advanceUntilIdle()
+
+        viewModel.setLanguage(AppLanguage.ARABIC)
+        viewModel.setTheme(ThemePreference.DARK)
+        viewModel.setSoundEffectsEnabled(false)
+        viewModel.setHapticsEnabled(false)
+        advanceUntilIdle()
+
+        val expected = UserSettings(
+            language = AppLanguage.ARABIC,
+            theme = ThemePreference.DARK,
+            soundEffectsEnabled = false,
+            hapticsEnabled = false
+        )
+        assertEquals(expected, repository.current)
+        assertEquals(expected, viewModel.uiState.value.settings)
+    }
+
+    private class FakeSettingsRepository : SettingsRepository {
+        private val state = MutableStateFlow<UserSettings?>(null)
+
+        val current: UserSettings
+            get() = state.value ?: UserSettings()
+
+        override val settings: Flow<UserSettings> = state.filterNotNull()
+
+        fun publishStoredSettings() {
+            if (state.value == null) {
+                state.value = UserSettings()
+            }
+        }
+
+        override suspend fun setLanguage(language: AppLanguage) {
+            state.update { current -> (current ?: UserSettings()).copy(language = language) }
+        }
+
+        override suspend fun setTheme(theme: ThemePreference) {
+            state.update { current -> (current ?: UserSettings()).copy(theme = theme) }
+        }
+
+        override suspend fun setSoundEffectsEnabled(enabled: Boolean) {
+            state.update { current -> (current ?: UserSettings()).copy(soundEffectsEnabled = enabled) }
+        }
+
+        override suspend fun setHapticsEnabled(enabled: Boolean) {
+            state.update { current -> (current ?: UserSettings()).copy(hapticsEnabled = enabled) }
+        }
+    }
+}

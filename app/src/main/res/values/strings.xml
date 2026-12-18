@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Zaki</string>
+    <string name="app_tagline">Your tiny fennec friend</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_chat">Chat</string>
+    <string name="nav_play">Play</string>
+    <string name="nav_shop">Shop</string>
+    <string name="cd_open_settings">Open settings</string>
+    <string name="cd_navigate_back">Go back</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">Good morning!</string>
+    <string name="home_greeting_afternoon">Good afternoon!</string>
+    <string name="home_greeting_evening">Good evening!</string>
+    <string name="home_subtitle">Zaki is happy to see you!</string>
+    <string name="home_mascot_desc">Zaki the fennec fox smiling</string>
+    <string name="home_needs_title">Zaki’s needs</string>
+    <string name="need_hunger">Hunger</string>
+    <string name="need_happiness">Happiness</string>
+    <string name="need_energy">Energy</string>
+    <string name="need_percent">%1$d%%</string>
+    <string name="home_cta_chat">Talk to Zaki</string>
+    <string name="home_cta_play">Play a game</string>
+    <string name="home_growth_title">Zaki grows every day</string>
+    <string name="home_growth_body">Every chat and game helps Zaki grow.</string>
+    <string name="home_stage_baby">Baby</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Chat</string>
+    <string name="chat_ai_chip">Smart AI</string>
+    <string name="chat_preview_title">Chat is almost ready</string>
+    <string name="chat_preview_body">Soon you can talk with Zaki using your voice or keyboard, in English or Arabic.</string>
+    <string name="chat_mascot_desc">Zaki listening happily</string>
+
+    <!-- Play -->
+    <string name="play_title">Play</string>
+    <string name="play_preview_title">Falling Treats is on its way</string>
+    <string name="play_preview_body">Catch Zaki’s favorite treats to earn coins for food and gifts.</string>
+    <string name="play_mascot_desc">Zaki playing with a star</string>
+
+    <!-- Shop -->
+    <string name="shop_title">Shop</string>
+    <string name="shop_preview_title">A cozy shop is opening soon</string>
+    <string name="shop_preview_body">Food, outfits and rooms for Zaki will be here before you know it.</string>
+    <string name="shop_mascot_desc">Zaki daydreaming about treats</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_language_title">Language</string>
+    <string name="language_system">Device language</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="settings_appearance_title">Appearance</string>
+    <string name="theme_system">Follow device</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_sound_title">Sound &amp; feel</string>
+    <string name="sound_effects_title">Sound effects</string>
+    <string name="sound_effects_body">Playful sounds for Zaki’s reactions.</string>
+    <string name="haptics_title">Vibration</string>
+    <string name="haptics_body">Gentle taps when you interact.</string>
+    <string name="settings_about_title">About</string>
+    <string name="settings_about_body">Version %1$s</string>
+    <string name="settings_footer">Made with care for curious kids.</string>
+</resources>

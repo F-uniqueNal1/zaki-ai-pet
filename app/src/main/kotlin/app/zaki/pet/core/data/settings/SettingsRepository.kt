@@ -1,0 +1,16 @@
+package app.zaki.pet.core.data.settings
+
+import app.zaki.pet.core.i18n.AppLanguage
+import kotlinx.coroutines.flow.Flow
+
+interface SettingsRepository {
+    val settings: Flow<UserSettings>
+
+    suspend fun setLanguage(language: AppLanguage)
+
+    suspend fun setTheme(theme: ThemePreference)
+
+    suspend fun setSoundEffectsEnabled(enabled: Boolean)
+
+    suspend fun setHapticsEnabled(enabled: Boolean)
+}

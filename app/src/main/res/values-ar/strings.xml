@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">زكي</string>
+    <string name="app_tagline">صديقك الفنّك الصغير</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_chat">المحادثة</string>
+    <string name="nav_play">العب</string>
+    <string name="nav_shop">المتجر</string>
+    <string name="cd_open_settings">فتح الإعدادات</string>
+    <string name="cd_navigate_back">العودة</string>
+
+    <!-- Home -->
+    <string name="home_greeting_morning">صباح الخير!</string>
+    <string name="home_greeting_afternoon">نهارك سعيد!</string>
+    <string name="home_greeting_evening">مساء الخير!</string>
+    <string name="home_subtitle">زكي سعيد برؤيتك!</string>
+    <string name="home_mascot_desc">زكي الثعلب الفنّك يبتسم</string>
+    <string name="home_needs_title">احتياجات زكي</string>
+    <string name="need_hunger">الجوع</string>
+    <string name="need_happiness">السعادة</string>
+    <string name="need_energy">الطاقة</string>
+    <string name="need_percent">%1$d%%</string>
+    <string name="home_cta_chat">تحدّث مع زكي</string>
+    <string name="home_cta_play">العب لعبة</string>
+    <string name="home_growth_title">يكبر زكي كل يوم</string>
+    <string name="home_growth_body">كل محادثة ولعبة تساعد زكي على النمو.</string>
+    <string name="home_stage_baby">الصغير</string>
+
+    <!-- Chat -->
+    <string name="chat_title">المحادثة</string>
+    <string name="chat_ai_chip">ذكاء اصطناعي</string>
+    <string name="chat_preview_title">المحادثة جاهزة قريبًا</string>
+    <string name="chat_preview_body">قريبًا يمكنك التحدث مع زكي بصوتك أو بلوحة المفاتيح، بالعربية أو الإنجليزية.</string>
+    <string name="chat_mascot_desc">زكي يستمع بسعادة</string>
+
+    <!-- Play -->
+    <string name="play_title">العب</string>
+    <string name="play_preview_title">لعبة الحلوى المتساقطة في الطريق</string>
+    <string name="play_preview_body">التقط الحلوى المفضلة لدى زكي لتكسب عملات تشتري بها الطعام والهدايا.</string>
+    <string name="play_mascot_desc">زكي يلعب مع نجمة</string>
+
+    <!-- Shop -->
+    <string name="shop_title">المتجر</string>
+    <string name="shop_preview_title">متجر دافئ يفتح قريبًا</string>
+    <string name="shop_preview_body">طعام وأزياء وغرف لزكي ستجدها هنا قريبًا جدًا.</string>
+    <string name="shop_mascot_desc">زكي يحلم بالحلوى</string>
+
+    <!-- Settings -->
+    <string name="settings_title">الإعدادات</string>
+    <string name="settings_language_title">اللغة</string>
+    <string name="language_system">لغة الجهاز</string>
+    <string name="language_english">English</string>
+    <string name="language_arabic">العربية</string>
+    <string name="settings_appearance_title">المظهر</string>
+    <string name="theme_system">حسب الجهاز</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="settings_sound_title">الصوت واللمس</string>
+    <string name="sound_effects_title">المؤثرات الصوتية</string>
+    <string name="sound_effects_body">أصوات مرحة لتفاعلات زكي.</string>
+    <string name="haptics_title">الاهتزاز</string>
+    <string name="haptics_body">اهتزازات خفيفة عند التفاعل.</string>
+    <string name="settings_about_title">حول التطبيق</string>
+    <string name="settings_about_body">الإصدار %1$s</string>
+    <string name="settings_footer">صُنع بحب للأطفال الفضوليين.</string>
+</resources>

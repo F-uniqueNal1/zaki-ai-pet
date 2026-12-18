@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zaki_splash_background">#FFF4E3</color>
+    <color name="zaki_window_background">#FFF9F0</color>
+    <color name="ic_launcher_background">#FFE2B8</color>
+</resources>
