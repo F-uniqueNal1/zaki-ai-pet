@@ -33,7 +33,11 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
                 theme = ThemePreference.fromStored(preferences[Keys.THEME]),
                 soundEffectsEnabled = preferences[Keys.SOUND_EFFECTS] ?: true,
                 hapticsEnabled = preferences[Keys.HAPTICS] ?: true,
-                personality = PetPersonality.fromStored(preferences[Keys.PERSONALITY])
+                personality = PetPersonality.fromStored(preferences[Keys.PERSONALITY]),
+                aiDisclosureAccepted = preferences[Keys.AI_DISCLOSURE_ACCEPTED] ?: false,
+                smartAiEnabled = preferences[Keys.SMART_AI_ENABLED] ?: true,
+                voiceEffectsEnabled = preferences[Keys.VOICE_EFFECTS_ENABLED] ?: true,
+                replySpeechEnabled = preferences[Keys.REPLY_SPEECH_ENABLED] ?: true
             )
         }
 
@@ -67,11 +71,39 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
         }
     }
 
+    override suspend fun setAiDisclosureAccepted(accepted: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.AI_DISCLOSURE_ACCEPTED] = accepted
+        }
+    }
+
+    override suspend fun setSmartAiEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.SMART_AI_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setVoiceEffectsEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.VOICE_EFFECTS_ENABLED] = enabled
+        }
+    }
+
+    override suspend fun setReplySpeechEnabled(enabled: Boolean) {
+        dataStore.edit { preferences ->
+            preferences[Keys.REPLY_SPEECH_ENABLED] = enabled
+        }
+    }
+
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val THEME = stringPreferencesKey("theme")
         val SOUND_EFFECTS = booleanPreferencesKey("sound_effects_enabled")
         val HAPTICS = booleanPreferencesKey("haptics_enabled")
         val PERSONALITY = stringPreferencesKey("personality")
+        val AI_DISCLOSURE_ACCEPTED = booleanPreferencesKey("ai_disclosure_accepted")
+        val SMART_AI_ENABLED = booleanPreferencesKey("smart_ai_enabled")
+        val VOICE_EFFECTS_ENABLED = booleanPreferencesKey("voice_effects_enabled")
+        val REPLY_SPEECH_ENABLED = booleanPreferencesKey("reply_speech_enabled")
     }
 }

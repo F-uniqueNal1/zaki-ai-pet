@@ -144,16 +144,34 @@ roadmap and are treated as release-blocking:
   unit coverage for routing/fallback, validation, guardrails, story/joke parsing, registry
   overrides, and rate limiting.
 
-### Phase 5 — Smart Chat, voice & audio
+### Phase 5 — Smart Chat, voice & audio ✅ Done
 
-- Chat screen with text and on-device speech recognition and text-to-speech; fun pitch and
-  formant DSP voice effects. Conversation history excluded from backups.
-- Smart AI enabled after first-run parental disclosure; automatic silent Classic Mode
-  fallback (pitch-shifted voice + offline jokes/stories, no error pop-ups). Daily caps.
-- Inline "Report Response" control and AI settings behind the parental gate.
-- Online AI-generated stories wired into Interactive Stories Mode with offline fallback.
-- Chat earns tokens through the Phase 2 daily-capped chat reward hook.
-- On-device SFX + haptics honoring Settings; no background music.
+**Smart Chat**
+- Chat screen with text input, on-device speech recognition (system `RecognizerIntent`; no
+  `RECORD_AUDIO` permission), spoken replies via on-device TTS, and a stage/room/outfit-aware
+  mascot stage.
+- Pure-Kotlin `VoiceEffectProcessor` (overlapping Hann-windowed pitch grains plus a peaking
+  formant biquad) and `WavPcm16Codec` feed an `AudioTrack` playback path in
+  `DeviceZakiVoicePlayer`, with automatic direct-TTS fallback. `VoiceEffectPlanner` tunes
+  pitch/formant/rate by growth stage and reply mood; disabling fun effects bypasses DSP.
+- First-run Smart AI disclosure dialog; accepting or choosing Classic Mode is persisted.
+  Parental math gate protects AI settings (Smart AI, fun voice effects, read replies aloud,
+  clear conversation); Settings shows an informational Smart AI section.
+- Room-backed conversation history (`zaki-ai.db`, schema v1 exported) with daily smart
+  reply cap (20/day), 600-character message limit, inline "Report Response" control,
+  Classic Mode reply labelling, token reward hook (`TokenSource.CHAT`, 1 token per reply,
+  daily cap 10), and silent Classic Mode fallback for disabled AI, daily cap, or any
+  network/HTTP/parse failure. Offline `ClassicChatResponder` pools cover both languages,
+  all stages and both personalities.
+- `WorkerAiGateway` calls the HTTPS-only Worker `/v1/chat` and `/v1/story` with no provider
+  keys in the app; `BuildConfig.AI_WORKER_BASE_URL` comes from `local.properties`
+  (`zaki.aiWorkerBaseUrl`) or `ZAKI_AI_WORKER_BASE_URL` and empty values keep Classic Mode.
+- `OnlineStoryProvider` wires AI-generated stories and jokes into Interactive Stories Mode
+  with stage cue normalization, newest-five title exclusion, and silent offline fallback.
+- AI conversation history is excluded from cloud backup and device transfer
+  (`zaki-ai.db` database and sidecar files plus `ai/` files).
+- On-device SFX and haptics for send, reply, and report actions honor Settings; no
+  background music or new permissions beyond `INTERNET`.
 
 ### Phase 6 — Families compliance, privacy & accessibility
 
@@ -242,3 +260,38 @@ Notes (Phase 4):
   with `*_MODEL` vars or `PROVIDER_REGISTRY_JSON` without code changes.
 - Unit tests inject a mock `fetch` and clock; real Gemini/Groq/OpenRouter calls and a live
   Cloudflare deploy could not be exercised here and remain manual launch checks.
+
+## Phase 5 verification checklist
+
+| Gate | Command / check | Status |
+| --- | --- | --- |
+| Format | `./gradlew ktlintCheck` | ✅ Passed |
+| Static analysis | `./gradlew detekt` | ✅ Passed (0 issues) |
+| Lint | `./gradlew lintDebug` | ✅ Passed (0 errors; 26 informational dependency-version warnings) |
+| Unit tests | `./gradlew testDebugUnitTest` | ✅ Passed (165 tests across 29 classes, 0 failures) |
+| Build | `./gradlew assembleDebug` | ✅ Passed |
+| Worker check | `cd server && npm run check` | ✅ Passed (typecheck + 53 Vitest tests) |
+| Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; 271 `<string>` + 18 `<plurals>` keys with matching EN/AR sets) |
+| Manual UI & device QA | Mic/STT, TTS/DSP audio, TalkBack, EN LTR / AR RTL, light/dark, 200% font scale | ⏳ UNVERIFIED until a device/emulator is available |
+| Live AI integration | `wrangler deploy` + real Worker calls from the app | ⏳ UNVERIFIED — no Cloudflare account or provider keys in this environment |
+
+Notes (Phase 5):
+
+- Chat history persists in the separate Room database `zaki-ai.db`; its v1 schema is
+  exported to `app/schemas/app.zaki.pet.feature.chat.data.ChatDatabase/1.json` and tracked
+  in git. The database, its sidecar files, and `ai/` files are excluded from backup and
+  data extraction.
+- `INTERNET` is the only permission added; speech recognition launches the system
+  `RecognizerIntent` activity instead of requesting microphone access in the app.
+- `AI_WORKER_BASE_URL` is empty by default, so the app runs fully offline in Classic Mode
+  until a Worker URL is configured (HTTPS only).
+- Phase 5 added 65 unit tests (100 → 165), covering `ClassicChatResponder`,
+  `RoomChatRepository` (smart flow, daily cap, silent fallback, report, clear, quota),
+  `ChatViewModel`, `WorkerAiGateway`, `UserSettings` Smart AI gating, `MainViewModel` AI
+  settings, `VoiceEffectPlanner`, `VoiceEffectProcessor`, `WavPcm16Codec`, `StoryCueRules`,
+  and `OnlineStoryProvider`.
+- `scripts/policy-scan.sh` was fixed to properly ignore the tracked
+  `server/.dev.vars.example` while still rejecting committed `server/.dev.vars` files.
+- On-device microphone, TTS/`AudioTrack` DSP playback, Room persistence, TalkBack, RTL,
+  light/dark, and large-font QA remain unverified until a device or emulator is available;
+  real provider calls require a deployed Worker with secrets.

@@ -19,5 +19,13 @@ data class UserSettings(
     val theme: ThemePreference = ThemePreference.SYSTEM,
     val soundEffectsEnabled: Boolean = true,
     val hapticsEnabled: Boolean = true,
-    val personality: PetPersonality = PetPersonality.FUNNY
-)
+    val personality: PetPersonality = PetPersonality.FUNNY,
+    val aiDisclosureAccepted: Boolean = false,
+    val smartAiEnabled: Boolean = true,
+    val voiceEffectsEnabled: Boolean = true,
+    val replySpeechEnabled: Boolean = true
+) {
+    /** Smart AI only runs after the family disclosure is accepted and the parent keeps it on. */
+    val smartAiActive: Boolean
+        get() = aiDisclosureAccepted && smartAiEnabled
+}

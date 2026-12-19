@@ -77,6 +77,51 @@ class MainViewModelTest {
         assertEquals(expected, viewModel.uiState.value.settings)
     }
 
+    @Test
+    fun aiDisclosureChoicePersistsAcceptanceAndSmartPreference() = runTest(dispatcher) {
+        advanceUntilIdle()
+        repository.publishStoredSettings()
+        advanceUntilIdle()
+
+        viewModel.acceptAiDisclosure(enableSmartAi = false)
+        advanceUntilIdle()
+
+        assertTrue(repository.current.aiDisclosureAccepted)
+        assertFalse(repository.current.smartAiEnabled)
+        assertFalse(repository.current.smartAiActive)
+
+        viewModel.acceptAiDisclosure(enableSmartAi = true)
+        viewModel.setVoiceEffectsEnabled(false)
+        viewModel.setReplySpeechEnabled(false)
+        viewModel.setSmartAiEnabled(false)
+        advanceUntilIdle()
+
+        assertTrue(repository.current.aiDisclosureAccepted)
+        assertFalse(repository.current.smartAiEnabled)
+        assertFalse(repository.current.smartAiActive)
+        assertFalse(repository.current.voiceEffectsEnabled)
+        assertFalse(repository.current.replySpeechEnabled)
+    }
+
+    @Test
+    fun smartAiTogglePersistsWhenDisclosureAlreadyAccepted() = runTest(dispatcher) {
+        advanceUntilIdle()
+        repository.publishStoredSettings()
+        advanceUntilIdle()
+
+        viewModel.acceptAiDisclosure(enableSmartAi = true)
+        advanceUntilIdle()
+        assertTrue(repository.current.smartAiActive)
+
+        viewModel.setSmartAiEnabled(false)
+        advanceUntilIdle()
+        assertFalse(repository.current.smartAiActive)
+
+        viewModel.setSmartAiEnabled(true)
+        advanceUntilIdle()
+        assertTrue(repository.current.smartAiActive)
+    }
+
     private class FakeSettingsRepository : SettingsRepository {
         private val state = MutableStateFlow<UserSettings?>(null)
 
@@ -109,6 +154,22 @@ class MainViewModelTest {
 
         override suspend fun setPersonality(personality: PetPersonality) {
             state.update { current -> (current ?: UserSettings()).copy(personality = personality) }
+        }
+
+        override suspend fun setAiDisclosureAccepted(accepted: Boolean) {
+            state.update { current -> (current ?: UserSettings()).copy(aiDisclosureAccepted = accepted) }
+        }
+
+        override suspend fun setSmartAiEnabled(enabled: Boolean) {
+            state.update { current -> (current ?: UserSettings()).copy(smartAiEnabled = enabled) }
+        }
+
+        override suspend fun setVoiceEffectsEnabled(enabled: Boolean) {
+            state.update { current -> (current ?: UserSettings()).copy(voiceEffectsEnabled = enabled) }
+        }
+
+        override suspend fun setReplySpeechEnabled(enabled: Boolean) {
+            state.update { current -> (current ?: UserSettings()).copy(replySpeechEnabled = enabled) }
         }
     }
 }

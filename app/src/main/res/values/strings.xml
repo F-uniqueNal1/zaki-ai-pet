@@ -109,10 +109,45 @@
 
     <!-- Chat -->
     <string name="chat_title">Chat</string>
-    <string name="chat_ai_chip">Smart AI</string>
-    <string name="chat_preview_title">Chat is almost ready</string>
-    <string name="chat_preview_body">Soon you can talk with Zaki using your voice or keyboard, in English or Arabic.</string>
     <string name="chat_mascot_desc">Zaki listening happily</string>
+    <string name="chat_ai_chip">Smart AI</string>
+    <string name="chat_classic_chip">Classic Mode</string>
+    <string name="chat_cd_ai_settings">AI settings</string>
+    <string name="chat_empty_greeting">Hi! I’m Zaki. What shall we talk about today?</string>
+    <string name="chat_suggestion_joke">Tell me a joke</string>
+    <string name="chat_suggestion_snack">What’s your favorite snack?</string>
+    <string name="chat_suggestion_story">Let’s make up a story</string>
+    <string name="chat_input_hint">Type a message…</string>
+    <string name="chat_cd_send">Send message</string>
+    <string name="chat_cd_voice_input">Speak your message</string>
+    <string name="chat_voice_listening">Listening… tap the mic again to stop.</string>
+    <string name="chat_voice_unavailable">Voice typing isn’t available right now. You can still type!</string>
+    <string name="chat_thinking">Zaki is thinking…</string>
+    <string name="chat_classic_reply_label">Classic Mode reply</string>
+    <string name="chat_report_response">Report Response</string>
+    <string name="chat_reported">Reported</string>
+    <string name="chat_report_thanks">Thanks. This reply was marked for a grown-up to check.</string>
+    <plurals name="chat_token_hint">
+        <item quantity="one">Chatting earns up to %1$d token a day.</item>
+        <item quantity="other">Chatting earns up to %1$d tokens a day.</item>
+    </plurals>
+    <string name="chat_ai_settings_title">Smart AI settings</string>
+    <string name="chat_ai_settings_body">Smart AI lets Zaki answer messages and make new stories. Only the words you type are sent to Zaki’s AI service. If it’s unavailable, Zaki quietly switches to Classic Mode on this device.</string>
+    <string name="chat_ai_settings_smart_title">Smart AI</string>
+    <string name="chat_ai_settings_smart_body">Online chat replies and new stories. Turn off for Classic Mode only.</string>
+    <string name="chat_ai_settings_voice_effects_title">Fun voice effects</string>
+    <string name="chat_ai_settings_voice_effects_body">Playful pitch and formant effects on Zaki’s spoken replies.</string>
+    <string name="chat_ai_settings_speech_title">Read replies aloud</string>
+    <string name="chat_ai_settings_speech_body">Use Zaki’s on-device voice for chat replies.</string>
+    <string name="chat_ai_quota">Smart AI replies left today: %1$d of %2$d</string>
+    <string name="chat_clear_history">Clear conversation</string>
+    <string name="chat_ai_settings_close">Done</string>
+
+    <!-- Smart AI disclosure -->
+    <string name="ai_disclosure_title">Meet Smart AI</string>
+    <string name="ai_disclosure_body">Zaki can answer your messages and invent new stories using a family-safe AI service. Only the words you type are sent — voice recordings stay on this device. If the service is unavailable, Zaki plays offline in Classic Mode. A grown-up can change this later in AI settings.</string>
+    <string name="ai_disclosure_enable">Turn on Smart AI</string>
+    <string name="ai_disclosure_classic">Use Classic Mode</string>
 
     <!-- Stories & jokes -->
     <string name="home_story_title">Story time</string>
@@ -323,6 +358,8 @@
     <string name="personality_serious_body">Calm, thoughtful and curious.</string>
     <string name="settings_about_title">About</string>
     <string name="settings_about_body">Version %1$s</string>
+    <string name="settings_ai_title">Smart AI &amp; voice</string>
+    <string name="settings_ai_body">Smart AI sends only typed words to Zaki’s AI service. Without internet or when turned off, Zaki uses Classic Mode. A grown-up can change this in AI settings from the Chat screen.</string>
     <string name="settings_footer">Made with care for curious kids.</string>
 
     <!-- Parental gate -->

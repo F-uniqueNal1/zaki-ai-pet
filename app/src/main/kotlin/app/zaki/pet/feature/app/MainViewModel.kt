@@ -44,4 +44,23 @@ class MainViewModel @Inject constructor(private val settingsRepository: Settings
     fun setPersonality(personality: PetPersonality) {
         viewModelScope.launch { settingsRepository.setPersonality(personality) }
     }
+
+    fun acceptAiDisclosure(enableSmartAi: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setSmartAiEnabled(enableSmartAi)
+            settingsRepository.setAiDisclosureAccepted(true)
+        }
+    }
+
+    fun setSmartAiEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setSmartAiEnabled(enabled) }
+    }
+
+    fun setVoiceEffectsEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setVoiceEffectsEnabled(enabled) }
+    }
+
+    fun setReplySpeechEnabled(enabled: Boolean) {
+        viewModelScope.launch { settingsRepository.setReplySpeechEnabled(enabled) }
+    }
 }

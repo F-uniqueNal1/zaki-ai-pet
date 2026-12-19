@@ -141,10 +141,49 @@
 
     <!-- Chat -->
     <string name="chat_title">المحادثة</string>
-    <string name="chat_ai_chip">ذكاء اصطناعي</string>
-    <string name="chat_preview_title">المحادثة جاهزة قريبًا</string>
-    <string name="chat_preview_body">قريبًا يمكنك التحدث مع زكي بصوتك أو بلوحة المفاتيح، بالعربية أو الإنجليزية.</string>
     <string name="chat_mascot_desc">زكي يستمع بسعادة</string>
+    <string name="chat_ai_chip">ذكاء اصطناعي</string>
+    <string name="chat_classic_chip">الوضع الكلاسيكي</string>
+    <string name="chat_cd_ai_settings">إعدادات الذكاء الاصطناعي</string>
+    <string name="chat_empty_greeting">مرحبًا! أنا زكي. عن ماذا نحب أن نتحدث اليوم؟</string>
+    <string name="chat_suggestion_joke">احكِ لي نكتة</string>
+    <string name="chat_suggestion_snack">ما وجبتك الخفيفة المفضلة؟</string>
+    <string name="chat_suggestion_story">لنؤلف قصة معًا</string>
+    <string name="chat_input_hint">اكتب رسالة…</string>
+    <string name="chat_cd_send">إرسال الرسالة</string>
+    <string name="chat_cd_voice_input">قل رسالتك بصوتك</string>
+    <string name="chat_voice_listening">أستمع إليك… اضغط الميكروفون مرة أخرى للتوقف.</string>
+    <string name="chat_voice_unavailable">الكتابة الصوتية غير متاحة الآن. ما زال بإمكانك الكتابة!</string>
+    <string name="chat_thinking">زكي يفكر…</string>
+    <string name="chat_classic_reply_label">رد الوضع الكلاسيكي</string>
+    <string name="chat_report_response">الإبلاغ عن الرد</string>
+    <string name="chat_reported">تم الإبلاغ</string>
+    <string name="chat_report_thanks">شكرًا. تم تعليم هذا الرد ليراجعه أحد الكبار.</string>
+    <plurals name="chat_token_hint">
+        <item quantity="zero">المحادثة تكسب حتى %1$d رمز يوميًا.</item>
+        <item quantity="one">المحادثة تكسب حتى %1$d رمز يوميًا.</item>
+        <item quantity="two">المحادثة تكسب حتى %1$d رمزان يوميًا.</item>
+        <item quantity="few">المحادثة تكسب حتى %1$d رموز يوميًا.</item>
+        <item quantity="many">المحادثة تكسب حتى %1$d رمزًا يوميًا.</item>
+        <item quantity="other">المحادثة تكسب حتى %1$d رمز يوميًا.</item>
+    </plurals>
+    <string name="chat_ai_settings_title">إعدادات الذكاء الاصطناعي</string>
+    <string name="chat_ai_settings_body">يتيح الذكاء الاصطناعي لزكي الرد على رسائلك وتأليف حكايات جديدة. لا تُرسل إلى خدمة الذكاء الاصطناعي إلا الكلمات التي تكتبها. وإذا لم تكن الخدمة متاحة، ينتقل زكي بهدوء إلى الوضع الكلاسيكي على هذا الجهاز.</string>
+    <string name="chat_ai_settings_smart_title">الذكاء الاصطناعي</string>
+    <string name="chat_ai_settings_smart_body">ردود محادثة وحكايات جديدة عبر الإنترنت. أوقفه لاستخدام الوضع الكلاسيكي فقط.</string>
+    <string name="chat_ai_settings_voice_effects_title">مؤثرات صوتية ممتعة</string>
+    <string name="chat_ai_settings_voice_effects_body">تأثيرات مرحّة على النبرة والصيغة الصوتية في ردود زكي المنطوقة.</string>
+    <string name="chat_ai_settings_speech_title">قراءة الردود بصوت عالٍ</string>
+    <string name="chat_ai_settings_speech_body">استخدام صوت زكي الموجود على الجهاز لقراءة ردود المحادثة.</string>
+    <string name="chat_ai_quota">ردود الذكاء الاصطناعي المتبقية اليوم: %1$d من %2$d</string>
+    <string name="chat_clear_history">مسح المحادثة</string>
+    <string name="chat_ai_settings_close">تم</string>
+
+    <!-- Smart AI disclosure -->
+    <string name="ai_disclosure_title">تعرّف على الذكاء الاصطناعي</string>
+    <string name="ai_disclosure_body">يستطيع زكي الرد على رسائلك وتأليف حكايات جديدة عبر خدمة ذكاء اصطناعي آمنة للعائلة. لا تُرسل إلا الكلمات التي تكتبها — أما التسجيلات الصوتية فتبقى على هذا الجهاز. وإذا لم تكن الخدمة متاحة، يلعب زكي دون اتصال في الوضع الكلاسيكي. يمكن لأحد الكبار تغيير ذلك لاحقًا من إعدادات الذكاء الاصطناعي.</string>
+    <string name="ai_disclosure_enable">تشغيل الذكاء الاصطناعي</string>
+    <string name="ai_disclosure_classic">استخدام الوضع الكلاسيكي</string>
 
     <!-- Stories & jokes -->
     <string name="home_story_title">وقت الحكاية</string>
@@ -391,6 +430,8 @@
     <string name="personality_serious_body">هادئ ومفكر وفضولي.</string>
     <string name="settings_about_title">حول التطبيق</string>
     <string name="settings_about_body">الإصدار %1$s</string>
+    <string name="settings_ai_title">الذكاء الاصطناعي والصوت</string>
+    <string name="settings_ai_body">يرسل الذكاء الاصطناعي الكلمات المكتوبة فقط إلى خدمة زكي. بدون إنترنت أو عند إيقافه، يستخدم زكي الوضع الكلاسيكي. يمكن لأحد الكبار تغيير ذلك من إعدادات الذكاء الاصطناعي في شاشة المحادثة.</string>
     <string name="settings_footer">صُنع بحب للأطفال الفضوليين.</string>
 
     <!-- Parental gate -->

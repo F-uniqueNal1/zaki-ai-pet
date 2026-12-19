@@ -16,4 +16,12 @@ interface SettingsRepository {
     suspend fun setHapticsEnabled(enabled: Boolean)
 
     suspend fun setPersonality(personality: PetPersonality)
+
+    suspend fun setAiDisclosureAccepted(accepted: Boolean)
+
+    suspend fun setSmartAiEnabled(enabled: Boolean)
+
+    suspend fun setVoiceEffectsEnabled(enabled: Boolean)
+
+    suspend fun setReplySpeechEnabled(enabled: Boolean)
 }

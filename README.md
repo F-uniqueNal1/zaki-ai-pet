@@ -19,7 +19,7 @@ from a baby into an adult as you feed, play with and talk to him.
 
 ## Status
 
-Phases 1–4 are complete. Phase 1 delivered the foundation, design system, and bilingual
+Phases 1–5 are complete. Phase 1 delivered the foundation, design system, and bilingual
 shell. Phase 2 delivered the Room-backed pet simulation, needs, care actions, XP growth
 (Baby → Kid → Teen → Adult), daily rewards, token economy, stage-gated shop catalog, math
 parental gate for Shop and Settings, and the billing abstraction with Free Preview token
@@ -31,10 +31,15 @@ performances, and an offline bilingual library of 8 stories and 16 jokes behind 
 `server/`: an OpenAI-compatible free-tier router (Gemini, Groq, OpenRouter) with automatic
 provider fallback, remote registry overrides, family-safe stage/personality prompts,
 English/Arabic input and output guardrails, chat and story/joke endpoints, per-client
-rate limits, validation, and Vitest coverage (53 tests). The Android app still uses the
-offline library until Phase 5 wires these endpoints in. On-device manual QA and a live
-Worker deployment remain pending hardware/accounts. Next is Phase 5: Smart Chat, voice
-and audio. See [docs/PLAN.md](docs/PLAN.md) for the full roadmap and verification tables.
+rate limits, validation, and Vitest coverage (53 tests). Phase 5 wired the Android app to
+that backend and delivered Smart Chat: text and on-device voice input/output,
+pure-Kotlin pitch and formant DSP voice effects with direct-TTS fallback, first-run Smart
+AI disclosure, parent-gated AI settings, daily-capped smart replies with silent Classic
+Mode fallback, inline response reporting, chat token rewards, online AI stories/jokes
+with offline fallback, and backup-excluded Room conversation history. On-device manual QA
+and a live Worker deployment remain pending hardware/accounts. Next is Phase 6: Families
+compliance, privacy and accessibility. See [docs/PLAN.md](docs/PLAN.md) for the full
+roadmap and verification tables.
 
 ## Requirements
 
@@ -74,6 +79,12 @@ npm run dev
 Deploy docs, endpoints, registry overrides, and secret setup are in
 [server/README.md](server/README.md).
 
+To connect the Android app to a deployed Worker, add
+`zaki.aiWorkerBaseUrl=https://<your-worker>.workers.dev` to the git-ignored
+`local.properties` (or set the `ZAKI_AI_WORKER_BASE_URL` environment variable before
+building); only HTTPS URLs are accepted. Leave it unset and the app runs in Classic Mode
+only, with no network calls.
+
 Release gate:
 
 ```bash
@@ -91,13 +102,14 @@ app/src/main/kotlin/app/zaki/pet/
   core/feedback/       settings-aware on-device SFX tone player and haptics
   core/i18n/           language model, per-app locale, greetings
   core/data/settings/  DataStore-backed user settings
+  feature/ai/          Worker HTTP gateway, AI policy, disclosure/settings dialogs
   feature/app/         app shell, navigation, bottom bar, MainViewModel
   feature/game/        pet simulation, shop catalog, token economy, billing gateway
   feature/home/        live home screen with Zaki's needs, care actions, story time
   feature/parental/    math parental gate
-  feature/chat/        chat preview (AI arrives in Phase 4)
+  feature/chat/        Smart Chat (Room history, voice STT/TTS, DSP effects, Classic Mode)
   feature/play/        Falling Treats mini-game (domain engine + Compose screen)
-  feature/stories/     Interactive Stories & jokes (domain, offline provider, player)
+  feature/stories/     Interactive Stories & jokes (domain, offline/online providers, player)
   feature/shop/        Zero-Budget Token Shop
   feature/settings/    language, theme, sound, personality and about
 server/                Cloudflare Worker AI backend (Hono, Zod, Vitest, Wrangler; Phase 4)

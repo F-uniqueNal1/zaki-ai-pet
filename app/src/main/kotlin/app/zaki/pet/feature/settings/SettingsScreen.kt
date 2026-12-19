@@ -127,6 +127,17 @@ fun SettingsScreen(
                     }
                 }
 
+                SettingsSection(title = stringResource(R.string.settings_ai_title)) {
+                    Text(
+                        text = stringResource(R.string.settings_ai_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = ZakiSpacing.md, vertical = ZakiSpacing.sm)
+                    )
+                }
+
                 SettingsSection(title = stringResource(R.string.settings_about_title)) {
                     Row(
                         modifier = Modifier

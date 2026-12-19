@@ -95,6 +95,62 @@ private fun smilePath() = ImageVector.Builder(
     }
 }.build()
 
+private fun micPath() = ImageVector.Builder(
+    name = "ZakiMic",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f
+).apply {
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = ICON_STROKE_WIDTH,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ) {
+        moveTo(12f, 3f)
+        curveTo(13.66f, 3f, 15f, 4.34f, 15f, 6f)
+        verticalLineTo(11f)
+        curveTo(15f, 12.66f, 13.66f, 14f, 12f, 14f)
+        curveTo(10.34f, 14f, 9f, 12.66f, 9f, 11f)
+        verticalLineTo(6f)
+        curveTo(9f, 4.34f, 10.34f, 3f, 12f, 3f)
+        close()
+        moveTo(5f, 11f)
+        curveTo(5f, 14.87f, 8.13f, 18f, 12f, 18f)
+        curveTo(15.87f, 18f, 19f, 14.87f, 19f, 11f)
+        moveTo(12f, 18f)
+        verticalLineTo(21f)
+        moveTo(8.5f, 21f)
+        horizontalLineTo(15.5f)
+    }
+}.build()
+
+private fun reportPath() = ImageVector.Builder(
+    name = "ZakiReport",
+    defaultWidth = 24.dp,
+    defaultHeight = 24.dp,
+    viewportWidth = 24f,
+    viewportHeight = 24f
+).apply {
+    path(
+        fill = null,
+        stroke = SolidColor(Color.Black),
+        strokeLineWidth = ICON_STROKE_WIDTH,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ) {
+        moveTo(5f, 21f)
+        verticalLineTo(4f)
+        moveTo(5f, 4f)
+        horizontalLineTo(17f)
+        lineTo(14.5f, 8f)
+        lineTo(17f, 12f)
+        horizontalLineTo(5f)
+    }
+}.build()
+
 object ZakiIcons {
     val Chat: ImageVector by lazy {
         ImageVector.Builder(
@@ -125,4 +181,8 @@ object ZakiIcons {
     val Story: ImageVector by lazy { bookPath() }
 
     val Joke: ImageVector by lazy { smilePath() }
+
+    val Mic: ImageVector by lazy { micPath() }
+
+    val Report: ImageVector by lazy { reportPath() }
 }

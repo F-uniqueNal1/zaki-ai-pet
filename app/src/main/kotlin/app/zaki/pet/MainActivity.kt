@@ -74,14 +74,20 @@ class MainActivity : AppCompatActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    ZakiApp(
-                        settings = settings,
-                        onLanguageChange = viewModel::setLanguage,
-                        onThemeChange = viewModel::setTheme,
-                        onSoundEffectsChange = viewModel::setSoundEffectsEnabled,
-                        onHapticsChange = viewModel::setHapticsEnabled,
-                        onPersonalityChange = viewModel::setPersonality
-                    )
+                    if (!uiState.isLoading) {
+                        ZakiApp(
+                            settings = settings,
+                            onLanguageChange = viewModel::setLanguage,
+                            onThemeChange = viewModel::setTheme,
+                            onSoundEffectsChange = viewModel::setSoundEffectsEnabled,
+                            onHapticsChange = viewModel::setHapticsEnabled,
+                            onPersonalityChange = viewModel::setPersonality,
+                            onAiDisclosureChoice = viewModel::acceptAiDisclosure,
+                            onSmartAiEnabledChange = viewModel::setSmartAiEnabled,
+                            onVoiceEffectsEnabledChange = viewModel::setVoiceEffectsEnabled,
+                            onReplySpeechEnabledChange = viewModel::setReplySpeechEnabled
+                        )
+                    }
                 }
             }
         }

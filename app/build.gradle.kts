@@ -19,6 +19,18 @@ val keystoreProperties = Properties().apply {
     }
 }
 
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) {
+        file.inputStream().use { load(it) }
+    }
+}
+val aiWorkerBaseUrl = (
+    localProperties.getProperty("zaki.aiWorkerBaseUrl")
+        ?: System.getenv("ZAKI_AI_WORKER_BASE_URL")
+        ?: ""
+    ).trim().trimEnd('/')
+
 android {
     namespace = "app.zaki.pet"
     compileSdk = 36
@@ -35,6 +47,10 @@ android {
         // Free Preview / Debug Mode is the default. Flip to true only after Play Console
         // in-app products exist and real-money purchases are ready for families.
         buildConfigField("boolean", "ENABLE_PLAY_BILLING", "false")
+
+        // Cloudflare Worker base URL (https). Empty means Classic Mode only until configured
+        // through local.properties (`zaki.aiWorkerBaseUrl`) or ZAKI_AI_WORKER_BASE_URL.
+        buildConfigField("String", "AI_WORKER_BASE_URL", "\"$aiWorkerBaseUrl\"")
     }
 
     androidResources {

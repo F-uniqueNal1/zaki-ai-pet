@@ -13,5 +13,5 @@ abstract class StoriesModule {
 
     @Binds
     @Singleton
-    abstract fun bindStoryProvider(provider: OfflineStoryProvider): StoryProvider
+    abstract fun bindStoryProvider(provider: OnlineStoryProvider): StoryProvider
 }

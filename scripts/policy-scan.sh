@@ -155,7 +155,7 @@ else
 fi
 
 if git rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-    if git ls-files | grep -nE '(^|/)(\.env($|\.)|keystore\.properties$|key\.properties$|.*\.(jks|keystore)$|server/\.dev\.vars($|\.))' | grep -vE '(^|/)(\.env\.example|server/\.dev\.vars\.example)$'; then
+    if git ls-files | grep -E '(^|/)(\.env($|\.)|keystore\.properties$|key\.properties$|.*\.(jks|keystore)$|server/\.dev\.vars($|\.))' | grep -vE '(^|/)(\.env\.example|server/\.dev\.vars\.example)$'; then
         fail "secret or signing file is tracked by git"
     else
         pass "no secret or signing files tracked by git"

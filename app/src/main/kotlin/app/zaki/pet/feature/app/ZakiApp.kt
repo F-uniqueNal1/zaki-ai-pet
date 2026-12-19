@@ -28,7 +28,9 @@ import app.zaki.pet.core.data.settings.ThemePreference
 import app.zaki.pet.core.data.settings.UserSettings
 import app.zaki.pet.core.i18n.AppLanguage
 import app.zaki.pet.core.model.PetPersonality
+import app.zaki.pet.feature.ai.AiDisclosureDialog
 import app.zaki.pet.feature.chat.ChatScreen
+import app.zaki.pet.feature.chat.presentation.ChatViewModel
 import app.zaki.pet.feature.game.presentation.GameViewModel
 import app.zaki.pet.feature.game.presentation.toMascotOutfit
 import app.zaki.pet.feature.game.presentation.toRoomStyle
@@ -52,7 +54,11 @@ fun ZakiApp(
     onThemeChange: (ThemePreference) -> Unit,
     onSoundEffectsChange: (Boolean) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
-    onPersonalityChange: (PetPersonality) -> Unit
+    onPersonalityChange: (PetPersonality) -> Unit,
+    onAiDisclosureChoice: (Boolean) -> Unit,
+    onSmartAiEnabledChange: (Boolean) -> Unit,
+    onVoiceEffectsEnabledChange: (Boolean) -> Unit,
+    onReplySpeechEnabledChange: (Boolean) -> Unit
 ) {
     val navController = rememberNavController()
     val gameViewModel: GameViewModel = hiltViewModel()
@@ -118,7 +124,17 @@ fun ZakiApp(
                 )
             }
             composable(TopLevelDestination.CHAT.route) {
-                ChatScreen()
+                val chatViewModel: ChatViewModel = hiltViewModel()
+                ChatScreen(
+                    settings = settings,
+                    stage = gameUiState.stage,
+                    roomStyle = gameUiState.activeRoomThemeId.toRoomStyle(),
+                    outfit = gameUiState.activeOutfitId.toMascotOutfit(),
+                    viewModel = chatViewModel,
+                    onSmartAiEnabledChange = onSmartAiEnabledChange,
+                    onVoiceEffectsEnabledChange = onVoiceEffectsEnabledChange,
+                    onReplySpeechEnabledChange = onReplySpeechEnabledChange
+                )
             }
             composable(TopLevelDestination.PLAY.route) {
                 PlayScreen(
@@ -160,6 +176,13 @@ fun ZakiApp(
                 }
             },
             onDismiss = { pendingGate = null }
+        )
+    }
+
+    if (!settings.aiDisclosureAccepted) {
+        AiDisclosureDialog(
+            onEnableSmartAi = { onAiDisclosureChoice(true) },
+            onUseClassicMode = { onAiDisclosureChoice(false) }
         )
     }
 
