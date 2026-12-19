@@ -148,6 +148,14 @@ else
     fail "targetSdk is not 36"
 fi
 
+# 12b. AppCompatActivity activities require an AppCompat-descendant theme at startup.
+if grep -q '<style name="Theme.Zaki" parent="Theme.AppCompat' app/src/main/res/values/themes.xml &&
+    grep -q '<style name="Theme.Zaki" parent="Theme.AppCompat' app/src/main/res/values-night/themes.xml; then
+    pass "AppCompat activity themes inherit from Theme.AppCompat"
+else
+    fail "Theme.Zaki must inherit from Theme.AppCompat for AppCompatActivity"
+fi
+
 # 12. Signing material is ignored and never committed.
 if grep -q 'keystore.properties' .gitignore && grep -q '\*.jks' .gitignore; then
     pass "signing material is git-ignored"

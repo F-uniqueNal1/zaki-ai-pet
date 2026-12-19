@@ -304,9 +304,9 @@ Notes (Phase 5):
 | Local release keystore | `zaki-release.jks` + `keystore.properties` generated locally, both git-ignored; certificate SHA-256 `F7:5D:70:B0:32:C4:7A:32:BA:A6:2D:69:6A:CD:59:8F:3D:49:9C:BA:2F:91:5D:8A:AF:F0:65:79:05:09:2C:FD` | ✅ Generated, not committed |
 | Release gate | `./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest assembleRelease bundleRelease` | ✅ Passed |
 | Release tests | `testReleaseUnitTest` | ✅ 165 tests across 29 classes, 0 failures |
-| Release lint | `lintRelease` | ✅ 0 errors; 9 dependency-version warnings |
-| Signed APK | `release/zaki-1.0.0-release.apk` (~2.4 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
-| Signed AAB | `release/zaki-1.0.0-release.aab` (~5.3 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
+| Release lint | `lintRelease` | ✅ 0 errors; 21 dependency-version warnings |
+| Signed APK | `release/zaki-1.0.0-release.apk` (~2.9 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
+| Signed AAB | `release/zaki-1.0.0-release.aab` (~6.3 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
 | ProGuard/R8 mapping | `release/mapping-1.0.0.txt` copied for Play deobfuscation upload; artifacts and mapping git-ignored under `release/` | ✅ Generated, not committed |
 | Checksums | `release/SHA256SUMS.txt` for APK, AAB, mapping | ✅ Generated |
 | Smart AI in artifacts | `BuildConfig.AI_WORKER_BASE_URL` is empty in these artifacts → Classic Mode only until rebuilt with a deployed Worker URL | ⚠️ Documented |
@@ -338,3 +338,11 @@ Notes (release package):
   flagged as a pre-submission gap alongside the missing in-app privacy policy link.
 - The generated release keystore and `release/` outputs exist only on the build machine and
   are git-ignored; back up the keystore and passwords before shipping.
+- Post-publish 1.0.0 startup fix (rebuilt artifacts): `Theme.Zaki` previously inherited
+  from the framework `android:Theme.Material.*` themes, which made `AppCompatActivity`
+  throw `IllegalStateException: You need to use a Theme.AppCompat theme (or descendant)
+  with this activity` as soon as Compose called `setContentView`. Both themes now inherit
+  from `Theme.AppCompat.*` (`values`: Light, `values-night`: dark) and the policy scan
+  verifies this. `app/proguard-rules.pro` also now carries explicit keep rules for Hilt,
+  Room, kotlinx.serialization, Compose runtime and DataStore, with Room and serialization
+  generated types preserved.

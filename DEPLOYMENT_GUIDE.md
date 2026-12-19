@@ -17,9 +17,9 @@ All files below were created on December 19, 2026 from commit-ready source at ve
 
 | File | Purpose | Size |
 | --- | --- | --- |
-| `release/zaki-1.0.0-release.apk` | Signed universal release APK — install on a phone, upload to Amazon Appstore and itch.io | ~2.4 MB |
-| `release/zaki-1.0.0-release.aab` | Signed Android App Bundle — upload to Google Play | ~5.3 MB |
-| `release/mapping-1.0.0.txt` | R8/ProGuard deobfuscation mapping — keep private; upload to Play Console with the AAB if prompted | ~42 MB |
+| `release/zaki-1.0.0-release.apk` | Signed universal release APK — install on a phone, upload to Amazon Appstore and itch.io | ~2.9 MB |
+| `release/zaki-1.0.0-release.aab` | Signed Android App Bundle — upload to Google Play | ~6.3 MB |
+| `release/mapping-1.0.0.txt` | R8/ProGuard deobfuscation mapping — keep private; upload to Play Console with the AAB if prompted | ~48 MB |
 | `release/SHA256SUMS.txt` | Checksums of the three files above | — |
 
 `release/`, `keystore.properties` and `zaki-release.jks` are git-ignored. They exist only
@@ -139,7 +139,7 @@ Results from this build:
 
 - `ktlintCheck`: passed
 - `detekt`: passed (0 issues)
-- `lintRelease`: 0 errors; 9 dependency-version warnings (GradleDependency / NewerVersionAvailable)
+- `lintRelease`: 0 errors; 21 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
 - `testReleaseUnitTest`: 165 tests across 29 classes, 0 failures
 - Worker `npm run check`: TypeScript strict check + 53 Vitest tests passed
 - Policy scan: passed with 0 errors
@@ -367,6 +367,7 @@ Still manual / unverified:
 | --- | --- |
 | `adb install` says signature mismatch | Uninstall the existing `app.zaki.pet` (`adb uninstall app.zaki.pet`), then install again. Debug builds use `app.zaki.pet.debug` and can coexist. |
 | Gradle hangs resolving dependencies | Ensure internet access and use the `JAVA_TOOL_OPTIONS` setting in §4; confirm `sdk.dir` in `local.properties`. |
+| App crashes immediately with "You need to use a Theme.AppCompat theme (or descendant) with this activity" | `MainActivity` extends `AppCompatActivity`, so `Theme.Zaki` in both `values/themes.xml` and `values-night/themes.xml` must inherit from a `Theme.AppCompat.*` style (applied through `Theme.Zaki.Starting`'s `postSplashScreenTheme`). The policy scan now guards this. |
 | Release build is unsigned | `keystore.properties` must exist at repo root with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the `.jks` path is resolved from repo root. |
 | Worker returns 503 / app stays in Classic Mode | Check secrets with `npx wrangler secret list`, test `/health` and `/v1/registry`, inspect logs with `npx wrangler tail`. Remember the APK must be rebuilt after setting `zaki.aiWorkerBaseUrl`. |
 | Worker deploy name conflict | Rename `name` in `server/wrangler.toml`, redeploy, and update `local.properties` + rebuild. |
