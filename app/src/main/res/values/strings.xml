@@ -132,7 +132,7 @@
         <item quantity="other">Chatting earns up to %1$d tokens a day.</item>
     </plurals>
     <string name="chat_ai_settings_title">Smart AI settings</string>
-    <string name="chat_ai_settings_body">Smart AI lets Zaki answer messages and make new stories. Only the words you type are sent to Zaki’s AI service. If it’s unavailable, Zaki quietly switches to Classic Mode on this device.</string>
+    <string name="chat_ai_settings_body">Smart AI lets Zaki answer messages and make new stories. Only the text of your messages is sent to Zaki’s AI service. If it’s unavailable, Zaki quietly switches to Classic Mode on this device.</string>
     <string name="chat_ai_settings_smart_title">Smart AI</string>
     <string name="chat_ai_settings_smart_body">Online chat replies and new stories. Turn off for Classic Mode only.</string>
     <string name="chat_ai_settings_voice_effects_title">Fun voice effects</string>
@@ -145,7 +145,7 @@
 
     <!-- Smart AI disclosure -->
     <string name="ai_disclosure_title">Meet Smart AI</string>
-    <string name="ai_disclosure_body">Zaki can answer your messages and invent new stories using a family-safe AI service. Only the words you type are sent — voice recordings stay on this device. If the service is unavailable, Zaki plays offline in Classic Mode. A grown-up can change this later in AI settings.</string>
+    <string name="ai_disclosure_body">Zaki can answer your messages and invent new stories using a family-safe AI service. Only text messages are sent — the app never records your voice. If the service is unavailable, Zaki plays offline in Classic Mode. A grown-up can change this later in AI settings.</string>
     <string name="ai_disclosure_enable">Turn on Smart AI</string>
     <string name="ai_disclosure_classic">Use Classic Mode</string>
 
@@ -359,7 +359,7 @@
     <string name="settings_about_title">About</string>
     <string name="settings_about_body">Version %1$s</string>
     <string name="settings_ai_title">Smart AI &amp; voice</string>
-    <string name="settings_ai_body">Smart AI sends only typed words to Zaki’s AI service. Without internet or when turned off, Zaki uses Classic Mode. A grown-up can change this in AI settings from the Chat screen.</string>
+    <string name="settings_ai_body">Smart AI sends only text messages to Zaki’s AI service. Without internet or when turned off, Zaki uses Classic Mode. A grown-up can change this in AI settings from the Chat screen.</string>
     <string name="settings_footer">Made with care for curious kids.</string>
 
     <!-- Parental gate -->

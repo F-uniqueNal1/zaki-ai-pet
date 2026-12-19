@@ -15,7 +15,8 @@ from a baby into an adult as you feed, play with and talk to him.
 - **Tokens & shop:** Zero-Budget Token Shop for foods, outfits, and room themes. Tokens
   come from daily rewards, playing, and chatting. Token packs run in **Free Preview Mode
   ($0)** now; Google Play Billing is implemented behind the `ENABLE_PLAY_BILLING` flag.
-- **Working title:** Zaki · **Application ID:** `app.zaki.pet` (placeholder until release)
+- **App name:** Zaki · **Arabic name:** زكي · **Application ID:** `app.zaki.pet` · **Version:** `1.0.0` (versionCode `1`)
+- **Release package:** signed APK/AAB (local `release/`), bilingual `store-listing/` copy, privacy policy, Data Safety/rating worksheet, asset guide, and [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)
 
 ## Status
 
@@ -36,10 +37,18 @@ that backend and delivered Smart Chat: text and on-device voice input/output,
 pure-Kotlin pitch and formant DSP voice effects with direct-TTS fallback, first-run Smart
 AI disclosure, parent-gated AI settings, daily-capped smart replies with silent Classic
 Mode fallback, inline response reporting, chat token rewards, online AI stories/jokes
-with offline fallback, and backup-excluded Room conversation history. On-device manual QA
-and a live Worker deployment remain pending hardware/accounts. Next is Phase 6: Families
-compliance, privacy and accessibility. See [docs/PLAN.md](docs/PLAN.md) for the full
-roadmap and verification tables.
+with offline fallback, and backup-excluded Room conversation history.
+
+The **Release & Store Readiness** package is also in place: version `1.0.0` signed release
+APK/AAB artifacts generated locally under `release/` (git-ignored), complete English and
+Arabic store listings, hosted-ready privacy policy HTML/Markdown, Data Safety/content
+rating worksheet, asset/screenshot guide, and the step-by-step
+[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md). Start with
+[store-listing/README.md](store-listing/README.md). Manual on-device QA, live Worker
+deployment, the in-app privacy policy link, developer-visible AI reporting, and store
+console declarations remain pre-submission checklist items (see
+`store-listing/data-safety-and-rating.md` §6 and `DEPLOYMENT_GUIDE.md` §8). See
+[docs/PLAN.md](docs/PLAN.md) for the full roadmap and verification tables.
 
 ## Requirements
 
@@ -85,14 +94,16 @@ To connect the Android app to a deployed Worker, add
 building); only HTTPS URLs are accepted. Leave it unset and the app runs in Classic Mode
 only, with no network calls.
 
-Release gate:
+Release gate (signed release APK and AAB when `keystore.properties` exists):
 
 ```bash
-./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest bundleRelease
+./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest assembleRelease bundleRelease
 ```
 
 The release build is minified and resource-shrunk. Signing is read from a local,
-git-ignored `keystore.properties`; without it, `bundleRelease` produces an unsigned bundle.
+git-ignored `keystore.properties` and `zaki-release.jks`; without them, release outputs
+are unsigned. Copy artifacts into the git-ignored `release/` folder as described in
+[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) §1 and §4.
 
 ## Project layout
 
@@ -113,17 +124,25 @@ app/src/main/kotlin/app/zaki/pet/
   feature/shop/        Zero-Budget Token Shop
   feature/settings/    language, theme, sound, personality and about
 server/                Cloudflare Worker AI backend (Hono, Zod, Vitest, Wrangler; Phase 4)
-store-listing/         Play Store copy and graphics (Phase 8)
+store-listing/         EN/AR store copy, privacy policy (MD + HTML), Data Safety & asset guide
 scripts/               policy and verification scripts
+DEPLOYMENT_GUIDE.md    signing, phone install, Worker deploy, policy hosting, store uploads
 ```
 
 ## Secrets and privacy
 
-- Never commit `keystore.properties`, `*.jks`, `.env`, `server/.dev.vars` or API keys.
+- Never commit `keystore.properties`, `zaki-release.jks`, `*.jks`, `.env`, `server/.dev.vars` or API keys. Release artifacts under `release/` and R8 mapping files are also git-ignored.
 - The Android app must not contain AI provider keys. They live only as Worker secrets.
-- Voice audio stays on the device. Only typed or recognised text will be sent to the AI.
+- Voice audio stays on the device. Only typed or recognised text is sent to the AI.
 - Conversation history is excluded from cloud backup by `backup_rules.xml` and
   `data_extraction_rules.xml`.
+- Privacy policy (EN/AR) is in `store-listing/privacy-policy-*.html` and
+  `store-listing/privacy-policy-*.md`; host the HTML over HTTPS before store submission.
+- Billing is disabled in 1.0.0 (`ENABLE_PLAY_BILLING = false`, preview packs at $0). The
+  bundled Play Billing library adds `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING`
+  to the merged release manifest; see `store-listing/data-safety-and-rating.md` §3 for the
+  permission and Data Safety details. `release/` is git-ignored and is regenerated by the
+  release gate.
 
 ## Fonts and licences
 

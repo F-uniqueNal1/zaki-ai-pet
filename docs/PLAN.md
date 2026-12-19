@@ -295,3 +295,46 @@ Notes (Phase 5):
 - On-device microphone, TTS/`AudioTrack` DSP playback, Room persistence, TalkBack, RTL,
   light/dark, and large-font QA remain unverified until a device or emulator is available;
   real provider calls require a deployed Worker with secrets.
+
+## Release & store readiness package (v1.0.0)
+
+| Gate / deliverable | Details | Status |
+| --- | --- | --- |
+| Version finalization | `app/build.gradle.kts`: versionName `1.0.0`, versionCode `1`; app name `Zaki` / `زكي`; package `app.zaki.pet` | ✅ Done |
+| Local release keystore | `zaki-release.jks` + `keystore.properties` generated locally, both git-ignored; certificate SHA-256 `F7:5D:70:B0:32:C4:7A:32:BA:A6:2D:69:6A:CD:59:8F:3D:49:9C:BA:2F:91:5D:8A:AF:F0:65:79:05:09:2C:FD` | ✅ Generated, not committed |
+| Release gate | `./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest assembleRelease bundleRelease` | ✅ Passed |
+| Release tests | `testReleaseUnitTest` | ✅ 165 tests across 29 classes, 0 failures |
+| Release lint | `lintRelease` | ✅ 0 errors; 9 dependency-version warnings |
+| Signed APK | `release/zaki-1.0.0-release.apk` (~2.4 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
+| Signed AAB | `release/zaki-1.0.0-release.aab` (~5.3 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
+| ProGuard/R8 mapping | `release/mapping-1.0.0.txt` copied for Play deobfuscation upload; artifacts and mapping git-ignored under `release/` | ✅ Generated, not committed |
+| Checksums | `release/SHA256SUMS.txt` for APK, AAB, mapping | ✅ Generated |
+| Smart AI in artifacts | `BuildConfig.AI_WORKER_BASE_URL` is empty in these artifacts → Classic Mode only until rebuilt with a deployed Worker URL | ⚠️ Documented |
+| Billing state | `ENABLE_PLAY_BILLING = false`; preview gateway at $0; no products or real purchases | ✅ Disabled |
+| Bilingual store listing | `store-listing/play-listing-en.md`, `play-listing-ar.md` (title/short/full within Play limits; ASO copy), `other-stores-en-ar.md` (Amazon & itch.io), `README.md` | ✅ Complete |
+| Privacy policy | `store-listing/privacy-policy-en.md` / `.html` and `privacy-policy-ar.md` / `.html`; standalone accessible HTML, LTR/RTL, no scripts/external assets, hosted-ready | ✅ Complete; host URL manual |
+| Data Safety & rating worksheet | `store-listing/data-safety-and-rating.md`: Play declarations, Data Safety table with provider sharing/ephemeral decision guidance, merged-permission audit, Families self-check, IARC notes, pre-submit gaps | ✅ Complete |
+| Asset/screenshot guide | `store-listing/ASSET_GUIDE.md`: specs for 512 icon, 1024×500 feature graphics, 1080×1920/2400 screenshots, shot list, adb capture steps, brand palette/typography, asset QA | ✅ Complete |
+| Deployment guide | `DEPLOYMENT_GUIDE.md`: artifact/checksum/signature details, phone install, Worker deploy (secrets/curl/rebuild), privacy policy hosting, Play/Amazon/itch.io upload, manual checklist, troubleshooting | ✅ Complete |
+| Worker regression | `cd server && npm run check` | ✅ Passed (strict tsc + 53 Vitest tests) |
+| Policy scan | `bash scripts/policy-scan.sh` after release changes | ✅ Passed (0 errors) |
+| Manual device QA | Install on phone, gameplay, chat, STT/TTS/DSP, TalkBack, RTL/LTR, light/dark, font scale | ⏳ UNVERIFIED — no device/emulator |
+| Live Worker / provider calls | `wrangler deploy` + real provider keys + app rebuilt with Worker URL | ⏳ UNVERIFIED — no Cloudflare account or provider keys |
+| Store assets | Real screenshots, 512 icon export, feature graphics, optional video | ⏳ Manual — generate via `ASSET_GUIDE.md` |
+| Pre-submission gaps | In-app privacy policy link, developer-visible AI report channel, policy hosting URL, support email, Families/content forms | ⏳ Documented in `store-listing/data-safety-and-rating.md` §6 and `DEPLOYMENT_GUIDE.md` §8 |
+
+Notes (release package):
+
+- Merged release manifest permissions: app declares only `INTERNET`; bundled libraries add
+  `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` (inactive Play Billing 8.3.0),
+  plus `app.zaki.pet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` from AndroidX. The privacy
+  policy, store reviewer notes, and Data Safety worksheet disclose these accurately.
+- The signed artifacts were deliberately built with no Worker URL so they are safe to
+  install/test offline; after deploying the Worker, add `zaki.aiWorkerBaseUrl` to
+  `local.properties` and rebuild per `DEPLOYMENT_GUIDE.md` §4–§5. Store copy and Data
+  Safety answers must match whichever build is uploaded.
+- `reportMessage` remains a local-only flag in 1.0.0 (as implemented in Phase 5); Google
+  Play's AI-Generated Content policy expects reports to reach developers, so this is
+  flagged as a pre-submission gap alongside the missing in-app privacy policy link.
+- The generated release keystore and `release/` outputs exist only on the build machine and
+  are git-ignored; back up the keystore and passwords before shipping.

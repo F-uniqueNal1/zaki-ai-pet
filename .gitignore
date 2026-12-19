@@ -30,3 +30,6 @@ server/.dev.vars
 .DS_Store
 Thumbs.db
 *.log
+
+# Local release artifacts
+release/

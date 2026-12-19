@@ -28,6 +28,7 @@ if grep -RInE \
     --exclude-dir=.git \
     --exclude-dir=build \
     --exclude-dir=.gradle \
+    --exclude-dir=release \
     --exclude-dir=node_modules \
     --exclude-dir=.wrangler \
     --exclude-dir=dist \
