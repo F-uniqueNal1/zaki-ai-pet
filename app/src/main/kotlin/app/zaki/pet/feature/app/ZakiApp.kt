@@ -55,6 +55,11 @@ fun ZakiApp(
     onSoundEffectsChange: (Boolean) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
     onPersonalityChange: (PetPersonality) -> Unit,
+    aiWorkerUrlState: AiWorkerUrlUiState,
+    onSaveAiWorkerUrl: (String) -> Unit,
+    onTestAiWorkerUrl: (String) -> Unit,
+    onResetAiWorkerUrl: () -> Unit,
+    onAiWorkerUrlEdited: () -> Unit,
     onAiDisclosureChoice: (Boolean) -> Unit,
     onSmartAiEnabledChange: (Boolean) -> Unit,
     onVoiceEffectsEnabledChange: (Boolean) -> Unit,
@@ -116,6 +121,8 @@ fun ZakiApp(
                 HomeScreen(
                     personality = settings.personality,
                     viewModel = gameViewModel,
+                    soundEffectsEnabled = settings.soundEffectsEnabled,
+                    hapticsEnabled = settings.hapticsEnabled,
                     onChatClick = { navigateToTopLevel(TopLevelDestination.CHAT) },
                     onPlayClick = { navigateToTopLevel(TopLevelDestination.PLAY) },
                     onTellStory = openStory,
@@ -157,6 +164,11 @@ fun ZakiApp(
                     onSoundEffectsChange = onSoundEffectsChange,
                     onHapticsChange = onHapticsChange,
                     onPersonalityChange = onPersonalityChange,
+                    aiWorkerUrlState = aiWorkerUrlState,
+                    onSaveAiWorkerUrl = onSaveAiWorkerUrl,
+                    onTestAiWorkerUrl = onTestAiWorkerUrl,
+                    onResetAiWorkerUrl = onResetAiWorkerUrl,
+                    onAiWorkerUrlEdited = onAiWorkerUrlEdited,
                     onBack = { navController.popBackStack() }
                 )
             }

@@ -44,6 +44,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -63,8 +64,10 @@ import app.zaki.pet.R
 import app.zaki.pet.core.data.settings.UserSettings
 import app.zaki.pet.core.designsystem.component.ZakiBadge
 import app.zaki.pet.core.designsystem.component.ZakiIcons
+import app.zaki.pet.core.designsystem.component.ZakiMascotInteraction
 import app.zaki.pet.core.designsystem.component.ZakiMascotOutfit
 import app.zaki.pet.core.designsystem.component.ZakiMascotPerformance
+import app.zaki.pet.core.designsystem.component.ZakiRoomEffect
 import app.zaki.pet.core.designsystem.component.ZakiRoomStage
 import app.zaki.pet.core.designsystem.component.ZakiScreenHeader
 import app.zaki.pet.core.designsystem.theme.ZakiRoomStyle
@@ -72,6 +75,7 @@ import app.zaki.pet.core.designsystem.theme.ZakiSpacing
 import app.zaki.pet.core.feedback.ZakiHapticCue
 import app.zaki.pet.core.feedback.ZakiSoundEffect
 import app.zaki.pet.core.feedback.rememberZakiFeedback
+import app.zaki.pet.core.feedback.toFeedback
 import app.zaki.pet.core.i18n.AppLanguage
 import app.zaki.pet.feature.ai.AiLanguage
 import app.zaki.pet.feature.ai.AiSettingsDialog
@@ -189,9 +193,17 @@ fun ChatScreen(
     var draft by rememberSaveable { mutableStateOf("") }
     var showGate by remember { mutableStateOf(false) }
     var showAiSettings by remember { mutableStateOf(false) }
+    var mascotSpeaking by remember { mutableStateOf(false) }
+    var roomEffect by remember { mutableStateOf(ZakiRoomEffect.NONE) }
+    var roomEffectId by remember { mutableLongStateOf(0L) }
     val listState = rememberLazyListState()
 
-    val voicePlayer = remember { DeviceZakiVoicePlayer(context) }
+    val voicePlayer = remember {
+        DeviceZakiVoicePlayer(
+            context = context,
+            onSpeakingChanged = { speaking -> mascotSpeaking = speaking }
+        )
+    }
     DisposableEffect(voicePlayer) {
         onDispose { voicePlayer.release() }
     }
@@ -274,6 +286,9 @@ fun ChatScreen(
             draft = draft,
             isListening = speech.isListening,
             noticeRes = speech.noticeRes,
+            speaking = mascotSpeaking,
+            effect = roomEffect,
+            effectId = roomEffectId,
             listState = listState,
             modifier = Modifier.weight(1f),
             onDraftChange = { value ->
@@ -287,6 +302,13 @@ fun ChatScreen(
                 feedback.haptic(ZakiHapticCue.TAP)
                 viewModel.reportMessage(message.id)
                 speech.showNotice(R.string.chat_report_thanks)
+            },
+            onMascotInteraction = { interaction ->
+                val plan = interaction.toFeedback()
+                roomEffect = plan.effect
+                roomEffectId += 1
+                feedback.sound(plan.sound)
+                feedback.haptic(plan.haptic)
             }
         )
     }
@@ -328,13 +350,17 @@ private fun ChatConversation(
     draft: String,
     isListening: Boolean,
     @StringRes noticeRes: Int?,
+    speaking: Boolean,
+    effect: ZakiRoomEffect,
+    effectId: Long,
     listState: LazyListState,
     modifier: Modifier = Modifier,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
     onSuggestion: (String) -> Unit,
     onMicClick: () -> Unit,
-    onReport: (ChatMessage) -> Unit
+    onReport: (ChatMessage) -> Unit,
+    onMascotInteraction: (ZakiMascotInteraction) -> Unit
 ) {
     val performance = mascotPerformanceFor(
         isListening = isListening,
@@ -357,6 +383,10 @@ private fun ChatConversation(
                 outfit = outfit,
                 performance = performance,
                 contentDescription = stringResource(R.string.chat_mascot_desc),
+                speaking = speaking,
+                effect = effect,
+                effectId = effectId,
+                onMascotInteraction = onMascotInteraction,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = ZakiSpacing.lg)

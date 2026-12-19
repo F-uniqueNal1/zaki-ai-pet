@@ -24,4 +24,6 @@ interface SettingsRepository {
     suspend fun setVoiceEffectsEnabled(enabled: Boolean)
 
     suspend fun setReplySpeechEnabled(enabled: Boolean)
+
+    suspend fun setCustomAiWorkerUrl(url: String?)
 }

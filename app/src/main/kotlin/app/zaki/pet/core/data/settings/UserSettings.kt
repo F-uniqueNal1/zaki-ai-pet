@@ -23,7 +23,8 @@ data class UserSettings(
     val aiDisclosureAccepted: Boolean = false,
     val smartAiEnabled: Boolean = true,
     val voiceEffectsEnabled: Boolean = true,
-    val replySpeechEnabled: Boolean = true
+    val replySpeechEnabled: Boolean = true,
+    val customAiWorkerUrl: String? = null
 ) {
     /** Smart AI only runs after the family disclosure is accepted and the parent keeps it on. */
     val smartAiActive: Boolean

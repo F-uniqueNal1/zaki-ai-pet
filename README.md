@@ -8,6 +8,11 @@ from a baby into an adult as you feed, play with and talk to him.
 - **Languages:** English (LTR) and Arabic (RTL), light and dark themes
 - **AI:** free-tier conversational AI through a Cloudflare Worker (Phase 4) with a fully
   offline Classic Mode fallback. No provider keys ever ship in the app.
+- **Companion & rooms:** expressive 2.5D fennec fox mascot with soft shading, eye tracking,
+  twitching ears, lip-sync during speech, and live reactions to taps, tickles and petting.
+  Four interactive rooms — Living Room, Kitchen (flying food and crunch effects when fed),
+  Bathroom (soap bubbles and shower splashes), and Bedroom (dim night lighting and
+  floating Zzz) — each with matching feedback SFX and haptics.
 - **Audio:** on-device speech recognition and text-to-speech, playful SFX and haptics.
   No background music.
 - **Stories & jokes:** Interactive Stories Mode and clean bilingual jokes that adapt to
@@ -37,7 +42,11 @@ that backend and delivered Smart Chat: text and on-device voice input/output,
 pure-Kotlin pitch and formant DSP voice effects with direct-TTS fallback, first-run Smart
 AI disclosure, parent-gated AI settings, daily-capped smart replies with silent Classic
 Mode fallback, inline response reporting, chat token rewards, online AI stories/jokes
-with offline fallback, and backup-excluded Room conversation history.
+with offline fallback, and backup-excluded Room conversation history. The 1.0.0 update
+adds the 2.5D animated mascot and touch interactions, interactive Living Room, Kitchen,
+Bathroom and Bedroom art/effects with matching SFX and haptics, and a parent-gated
+Settings field for saving, resetting and live-testing a custom HTTPS AI Worker URL
+without rebuilding (stored in DataStore and preferred over `BuildConfig` at runtime).
 
 The **Release & Store Readiness** package is also in place: version `1.0.0` signed release
 APK/AAB artifacts generated locally under `release/` (git-ignored), complete English and

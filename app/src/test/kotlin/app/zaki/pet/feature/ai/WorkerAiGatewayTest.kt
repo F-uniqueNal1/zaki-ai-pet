@@ -208,6 +208,32 @@ class WorkerAiGatewayTest {
         assertEquals(1, httpsTransport.calls)
     }
 
+    @Test
+    fun dynamicBaseUrlProviderIsResolvedForEveryRequest() = runTest {
+        val transport = FakeTransport(AiHttpResponse(200, """{"reply":"hi"}"""))
+        var baseUrl = "https://one.example.workers.dev/"
+        val gateway = WorkerAiGateway(transport, baseUrlProvider = { baseUrl })
+        val request = AiChatRequest("hello", AiLanguage.EN, GrowthStage.BABY, PetPersonality.FUNNY)
+
+        assertEquals("hi", gateway.chat(request)?.reply)
+        assertEquals("https://one.example.workers.dev/v1/chat", transport.lastUrl)
+
+        baseUrl = "https://two.example.workers.dev:8443"
+        assertEquals("hi", gateway.chat(request)?.reply)
+        assertEquals("https://two.example.workers.dev:8443/v1/chat", transport.lastUrl)
+        assertEquals(2, transport.calls)
+
+        baseUrl = "http://insecure.example.workers.dev"
+        assertNull(gateway.chat(request))
+        assertEquals(2, transport.calls)
+        assertNull(
+            gateway.story(
+                AiStoryRequest(AiStoryKind.STORY, AiLanguage.EN, GrowthStage.BABY, PetPersonality.FUNNY)
+            )
+        )
+        assertEquals(2, transport.calls)
+    }
+
     private class FakeTransport(var response: AiHttpResponse?) : AiHttpTransport {
         var calls = 0
         var lastUrl: String? = null

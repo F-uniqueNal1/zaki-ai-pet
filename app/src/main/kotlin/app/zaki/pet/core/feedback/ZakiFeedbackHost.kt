@@ -34,4 +34,7 @@ fun ZakiHapticCue.toHapticFeedbackType(): HapticFeedbackType = when (this) {
     ZakiHapticCue.CATCH -> HapticFeedbackType.ContextClick
     ZakiHapticCue.MISS -> HapticFeedbackType.Reject
     ZakiHapticCue.SUCCESS -> HapticFeedbackType.Confirm
+    ZakiHapticCue.FEED -> HapticFeedbackType.Confirm
+    ZakiHapticCue.TICKLE -> HapticFeedbackType.TextHandleMove
+    ZakiHapticCue.PET -> HapticFeedbackType.ContextClick
 }

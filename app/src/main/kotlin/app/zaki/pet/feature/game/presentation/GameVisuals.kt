@@ -22,8 +22,8 @@ fun String?.toMascotOutfit(): ZakiMascotOutfit = when (this) {
 }
 
 fun String.toRoomStyle(): ZakiRoomStyle = when (this) {
-    ShopCatalog.ROOM_OASIS_ID -> ZakiRoomStyle.OASIS_GARDEN
-    ShopCatalog.ROOM_STARLIGHT_ID -> ZakiRoomStyle.STARLIGHT_DEN
-    ShopCatalog.ROOM_MOON_PALACE_ID -> ZakiRoomStyle.MOON_PALACE
-    else -> ZakiRoomStyle.COZY_DUNE
+    ShopCatalog.ROOM_OASIS_ID -> ZakiRoomStyle.KITCHEN
+    ShopCatalog.ROOM_STARLIGHT_ID -> ZakiRoomStyle.BATHROOM
+    ShopCatalog.ROOM_MOON_PALACE_ID -> ZakiRoomStyle.BEDROOM
+    else -> ZakiRoomStyle.LIVING_ROOM
 }

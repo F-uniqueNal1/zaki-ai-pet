@@ -38,7 +38,7 @@ private const val ARABIC_TAG = "ar"
  * plays the result with [AudioTrack]. Any failure falls back to direct TTS with pitch/rate
  * parameters. Nothing leaves the device.
  */
-class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
+class DeviceZakiVoicePlayer(context: Context, private val onSpeakingChanged: (Boolean) -> Unit = {}) : ZakiVoicePlayer {
 
     private val appContext = context.applicationContext
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -51,6 +51,9 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
 
     @Volatile
     private var released = false
+
+    @Volatile
+    private var activeSpeechToken: String? = null
 
     private var utteranceCounter = 0
 
@@ -67,8 +70,12 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
             override fun onStart(utteranceId: String?) = Unit
 
             override fun onDone(utteranceId: String?) {
-                val pendingUtterance = utteranceId?.let { id -> pending.remove(id) } ?: return
-                scope.launch { playSynthesized(pendingUtterance) }
+                val pendingUtterance = utteranceId?.let { id -> pending.remove(id) }
+                if (pendingUtterance != null) {
+                    scope.launch { playSynthesized(pendingUtterance) }
+                } else {
+                    finishSpeaking(utteranceId)
+                }
             }
 
             @Deprecated("Deprecated in Java")
@@ -84,7 +91,10 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
 
     override fun speak(request: VoiceSpeakRequest) {
         val engine = tts
-        if (released || !engineReady || engine == null) return
+        if (released || !engineReady || engine == null) {
+            finishActiveSpeech()
+            return
+        }
         stopCurrentAudio(engine = engine, stopTts = true)
         val mood = ZakiVoiceMood.forReply(
             stage = request.stage,
@@ -98,6 +108,8 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
         )
         val id = "${request.utteranceId}_$utteranceCounter"
         utteranceCounter += 1
+        activeSpeechToken = id
+        notifySpeaking(true)
         engine.setLanguage(localeFor(request.language))
         if (!request.funEffectsEnabled || !synthesizeWithEffects(engine, request, profile, id)) {
             directSpeak(engine = engine, request = request, profile = profile, utteranceId = id)
@@ -106,11 +118,13 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
 
     override fun stop() {
         stopCurrentAudio(engine = tts, stopTts = true)
+        finishActiveSpeech()
     }
 
     override fun release() {
         if (released) return
         released = true
+        activeSpeechToken = null
         pending.clear()
         engineReady = false
         stopCurrentAudio(engine = tts, stopTts = true)
@@ -118,6 +132,7 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
         tts = null
         scope.cancel()
         mainHandler.removeCallbacksAndMessages(null)
+        notifySpeaking(false)
         runCatching {
             voiceCacheDir.listFiles()
                 ?.filter { file -> file.name.startsWith(VOICE_FILE_PREFIX) }
@@ -137,7 +152,7 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
             engine.setPitch(DEFAULT_TTS_PITCH)
             engine.setSpeechRate(profile.rateFactor.coerceIn(MIN_TTS_RATE, MAX_TTS_RATE))
         }
-        pending[id] = PendingUtterance(request = request, profile = profile, file = file)
+        pending[id] = PendingUtterance(token = id, request = request, profile = profile, file = file)
         val result = runCatching { engine.synthesizeToFile(request.text, Bundle(), file, id) }
             .getOrDefault(TextToSpeech.ERROR)
         val success = result == TextToSpeech.SUCCESS
@@ -162,8 +177,10 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
                         engine = engine,
                         request = pendingUtterance.request,
                         profile = pendingUtterance.profile,
-                        utteranceId = pendingUtterance.request.utteranceId
+                        utteranceId = pendingUtterance.token
                     )
+                } else {
+                    finishSpeaking(pendingUtterance.token)
                 }
             }
             return
@@ -174,6 +191,7 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
             profile = pendingUtterance.profile
         )
         playPcm(samples = processed, sampleRate = audio.sampleRate)
+        finishSpeaking(pendingUtterance.token)
     }
 
     private fun playPcm(samples: ShortArray, sampleRate: Int) {
@@ -261,7 +279,11 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
     }
 
     private fun handleSynthesisError(utteranceId: String?) {
-        val pendingUtterance = utteranceId?.let { id -> pending.remove(id) } ?: return
+        val pendingUtterance = utteranceId?.let { id -> pending.remove(id) }
+        if (pendingUtterance == null) {
+            finishSpeaking(utteranceId)
+            return
+        }
         runCatching { pendingUtterance.file.delete() }
         mainHandler.post {
             val engine = tts
@@ -270,9 +292,33 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
                     engine = engine,
                     request = pendingUtterance.request,
                     profile = pendingUtterance.profile,
-                    utteranceId = pendingUtterance.request.utteranceId
+                    utteranceId = pendingUtterance.token
                 )
+            } else {
+                finishSpeaking(pendingUtterance.token)
             }
+        }
+    }
+
+    private fun finishActiveSpeech() {
+        val hadActiveSpeech = activeSpeechToken != null
+        activeSpeechToken = null
+        if (hadActiveSpeech) {
+            notifySpeaking(false)
+        }
+    }
+
+    private fun finishSpeaking(token: String?) {
+        if (token == null || activeSpeechToken != token) return
+        activeSpeechToken = null
+        notifySpeaking(false)
+    }
+
+    private fun notifySpeaking(speaking: Boolean) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            onSpeakingChanged(speaking)
+        } else {
+            mainHandler.post { onSpeakingChanged(speaking) }
         }
     }
 
@@ -292,5 +338,10 @@ class DeviceZakiVoicePlayer(context: Context) : ZakiVoicePlayer {
         AiLanguage.EN -> Locale.forLanguageTag(ENGLISH_TAG)
     }
 
-    private data class PendingUtterance(val request: VoiceSpeakRequest, val profile: VoiceEffectProfile, val file: File)
+    private data class PendingUtterance(
+        val token: String,
+        val request: VoiceSpeakRequest,
+        val profile: VoiceEffectProfile,
+        val file: File
+    )
 }

@@ -327,14 +327,14 @@
     <string name="item_outfit_cape_desc">A midnight cape that sparkles with courage.</string>
     <string name="item_outfit_robe_name">Royal Robe</string>
     <string name="item_outfit_robe_desc">A plum robe with golden trim for the grown-up Zaki.</string>
-    <string name="item_room_cozy_name">Cozy Dune</string>
-    <string name="item_room_cozy_desc">A warm sandy nook to rest at home.</string>
-    <string name="item_room_oasis_name">Oasis Garden</string>
-    <string name="item_room_oasis_desc">Cool green palms and soft golden light.</string>
-    <string name="item_room_starlight_name">Starlight Den</string>
-    <string name="item_room_starlight_desc">A dreamy purple den under twinkling stars.</string>
-    <string name="item_room_moon_name">Moon Palace</string>
-    <string name="item_room_moon_desc">A golden palace under the crescent moon.</string>
+    <string name="item_room_cozy_name">Living Room</string>
+    <string name="item_room_cozy_desc">A sunny couch, soft rug, and a crackling fireplace for family time.</string>
+    <string name="item_room_oasis_name">Kitchen</string>
+    <string name="item_room_oasis_desc">A cozy kitchen with warm treats and a bubbling pot.</string>
+    <string name="item_room_starlight_name">Bathroom</string>
+    <string name="item_room_starlight_desc">A bubbly bathroom with a shower splash and a fluffy towel.</string>
+    <string name="item_room_moon_name">Bedroom</string>
+    <string name="item_room_moon_desc">A quiet moonlit bedroom with soft pillows and sweet dreams.</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -359,7 +359,24 @@
     <string name="settings_about_title">About</string>
     <string name="settings_about_body">Version %1$s</string>
     <string name="settings_ai_title">Smart AI &amp; voice</string>
-    <string name="settings_ai_body">Smart AI sends only text messages to Zaki’s AI service. Without internet or when turned off, Zaki uses Classic Mode. A grown-up can change this in AI settings from the Chat screen.</string>
+    <string name="settings_ai_body">Smart AI sends only text messages to Zaki’s AI service. Without internet or when turned off, Zaki uses Classic Mode. A grown-up can change this in AI settings from the Chat screen or point Zaki at a private AI Worker below.</string>
+
+    <string name="settings_ai_worker_title">Custom AI Worker URL</string>
+    <string name="settings_ai_worker_body">Paste the HTTPS address of your own Zaki AI Worker, then save and test it. Leave the field empty to use the built-in service.</string>
+    <string name="settings_ai_worker_label">Worker URL</string>
+    <string name="settings_ai_worker_placeholder">https://your-worker.workers.dev</string>
+    <string name="settings_ai_worker_current_custom">Using your own Worker: %1$s</string>
+    <string name="settings_ai_worker_current_default">Using the built-in AI service.</string>
+    <string name="settings_ai_worker_save">Save URL</string>
+    <string name="settings_ai_worker_test">Test Smart AI</string>
+    <string name="settings_ai_worker_reset">Use built-in service</string>
+    <string name="settings_ai_worker_invalid">Enter a valid HTTPS address, like https://your-worker.workers.dev (letters, numbers, dots, and hyphens only).</string>
+    <string name="settings_ai_worker_saved">Worker URL saved. Smart AI will use it right away.</string>
+    <string name="settings_ai_worker_reset_done">Switched back to the built-in AI service.</string>
+    <string name="settings_ai_worker_testing">Testing Smart AI…</string>
+    <string name="settings_ai_worker_test_ok">Smart AI replied!</string>
+    <string name="settings_ai_worker_test_ok_details">Smart AI replied! Provider: %1$s · Model: %2$s</string>
+    <string name="settings_ai_worker_test_failed">Smart AI didn’t answer. Check the Worker URL, that it is deployed, and your internet connection. Zaki stays in Classic Mode when Smart AI is unavailable.</string>
     <string name="settings_footer">Made with care for curious kids.</string>
 
     <!-- Parental gate -->

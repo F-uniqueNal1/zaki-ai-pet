@@ -5,14 +5,26 @@ enum class ZakiSoundEffect {
     PAGE,
     CATCH,
     MISS,
-    REWARD
+    REWARD,
+    FEED,
+    CRUNCH,
+    PLAY,
+    POKE,
+    TICKLE,
+    PET,
+    BUBBLE,
+    SPLASH,
+    NIGHT
 }
 
 enum class ZakiHapticCue {
     TAP,
     CATCH,
     MISS,
-    SUCCESS
+    SUCCESS,
+    FEED,
+    TICKLE,
+    PET
 }
 
 interface ZakiTonePlayer {

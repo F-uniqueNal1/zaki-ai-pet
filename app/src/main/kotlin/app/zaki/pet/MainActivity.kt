@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val aiWorkerUrlState by viewModel.aiWorkerUrlUiState.collectAsStateWithLifecycle()
             val settings = uiState.settings
 
             LaunchedEffect(settings.language) {
@@ -82,6 +83,11 @@ class MainActivity : AppCompatActivity() {
                             onSoundEffectsChange = viewModel::setSoundEffectsEnabled,
                             onHapticsChange = viewModel::setHapticsEnabled,
                             onPersonalityChange = viewModel::setPersonality,
+                            aiWorkerUrlState = aiWorkerUrlState,
+                            onSaveAiWorkerUrl = viewModel::saveCustomAiWorkerUrl,
+                            onTestAiWorkerUrl = viewModel::testCustomAiWorkerUrl,
+                            onResetAiWorkerUrl = viewModel::resetCustomAiWorkerUrl,
+                            onAiWorkerUrlEdited = viewModel::clearAiWorkerUrlStatus,
                             onAiDisclosureChoice = viewModel::acceptAiDisclosure,
                             onSmartAiEnabledChange = viewModel::setSmartAiEnabled,
                             onVoiceEffectsEnabledChange = viewModel::setVoiceEffectsEnabled,

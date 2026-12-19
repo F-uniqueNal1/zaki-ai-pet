@@ -37,7 +37,8 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
                 aiDisclosureAccepted = preferences[Keys.AI_DISCLOSURE_ACCEPTED] ?: false,
                 smartAiEnabled = preferences[Keys.SMART_AI_ENABLED] ?: true,
                 voiceEffectsEnabled = preferences[Keys.VOICE_EFFECTS_ENABLED] ?: true,
-                replySpeechEnabled = preferences[Keys.REPLY_SPEECH_ENABLED] ?: true
+                replySpeechEnabled = preferences[Keys.REPLY_SPEECH_ENABLED] ?: true,
+                customAiWorkerUrl = preferences[Keys.CUSTOM_AI_WORKER_URL]?.takeIf { url -> url.isNotBlank() }
             )
         }
 
@@ -95,6 +96,16 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
         }
     }
 
+    override suspend fun setCustomAiWorkerUrl(url: String?) {
+        dataStore.edit { preferences ->
+            if (url.isNullOrBlank()) {
+                preferences.remove(Keys.CUSTOM_AI_WORKER_URL)
+            } else {
+                preferences[Keys.CUSTOM_AI_WORKER_URL] = url.trim()
+            }
+        }
+    }
+
     private object Keys {
         val LANGUAGE = stringPreferencesKey("language")
         val THEME = stringPreferencesKey("theme")
@@ -105,5 +116,6 @@ class DataStoreSettingsRepository @Inject constructor(private val dataStore: Dat
         val SMART_AI_ENABLED = booleanPreferencesKey("smart_ai_enabled")
         val VOICE_EFFECTS_ENABLED = booleanPreferencesKey("voice_effects_enabled")
         val REPLY_SPEECH_ENABLED = booleanPreferencesKey("reply_speech_enabled")
+        val CUSTOM_AI_WORKER_URL = stringPreferencesKey("custom_ai_worker_url")
     }
 }

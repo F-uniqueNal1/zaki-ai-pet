@@ -1,6 +1,7 @@
 package app.zaki.pet.feature.ai
 
 import android.content.Context
+import app.zaki.pet.BuildConfig
 import app.zaki.pet.core.data.settings.SettingsRepository
 import app.zaki.pet.core.i18n.AppLanguage
 import dagger.Binds
@@ -60,9 +61,13 @@ abstract class AiModule {
 
         @Provides
         @Singleton
-        fun provideAiGateway(transport: AiHttpTransport): AiGateway = WorkerAiGateway(
-            transport = transport,
-            baseUrl = app.zaki.pet.BuildConfig.AI_WORKER_BASE_URL
-        )
+        fun provideAiGateway(transport: AiHttpTransport, settingsRepository: SettingsRepository): AiGateway =
+            WorkerAiGateway(
+                transport = transport,
+                baseUrlProvider = {
+                    val customUrl = settingsRepository.settings.first().customAiWorkerUrl
+                    customUrl ?: BuildConfig.AI_WORKER_BASE_URL
+                }
+            )
     }
 }

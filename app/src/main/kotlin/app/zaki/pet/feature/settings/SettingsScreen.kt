@@ -18,28 +18,48 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import app.zaki.pet.BuildConfig
 import app.zaki.pet.R
 import app.zaki.pet.core.data.settings.ThemePreference
 import app.zaki.pet.core.data.settings.UserSettings
 import app.zaki.pet.core.designsystem.component.ZakiMascot
+import app.zaki.pet.core.designsystem.component.ZakiPrimaryButton
 import app.zaki.pet.core.designsystem.component.ZakiScreenHeader
+import app.zaki.pet.core.designsystem.component.ZakiSecondaryButton
 import app.zaki.pet.core.designsystem.theme.ZakiSpacing
 import app.zaki.pet.core.i18n.AppLanguage
 import app.zaki.pet.core.model.PetPersonality
+import app.zaki.pet.feature.app.AiWorkerUrlStatus
+import app.zaki.pet.feature.app.AiWorkerUrlUiState
+
+private val StatusIndicatorSize = 18.dp
+private val StatusIndicatorStroke = 2.dp
 
 @Composable
 fun SettingsScreen(
@@ -49,8 +69,17 @@ fun SettingsScreen(
     onSoundEffectsChange: (Boolean) -> Unit,
     onHapticsChange: (Boolean) -> Unit,
     onPersonalityChange: (PetPersonality) -> Unit,
+    aiWorkerUrlState: AiWorkerUrlUiState,
+    onSaveAiWorkerUrl: (String) -> Unit,
+    onTestAiWorkerUrl: (String) -> Unit,
+    onResetAiWorkerUrl: () -> Unit,
+    onAiWorkerUrlEdited: () -> Unit,
     onBack: () -> Unit
 ) {
+    var workerUrl by rememberSaveable(settings.customAiWorkerUrl) {
+        mutableStateOf(settings.customAiWorkerUrl.orEmpty())
+    }
+    val isTestingWorker = aiWorkerUrlState.status == AiWorkerUrlStatus.TESTING
     Column(modifier = Modifier.fillMaxSize()) {
         ZakiScreenHeader(
             title = stringResource(R.string.settings_title),
@@ -138,6 +167,76 @@ fun SettingsScreen(
                     )
                 }
 
+                SettingsSection(title = stringResource(R.string.settings_ai_worker_title)) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = ZakiSpacing.md, vertical = ZakiSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_ai_worker_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = settings.customAiWorkerUrl?.let { url ->
+                                stringResource(R.string.settings_ai_worker_current_custom, url)
+                            } ?: stringResource(R.string.settings_ai_worker_current_default),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (settings.customAiWorkerUrl != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                        )
+                        OutlinedTextField(
+                            value = workerUrl,
+                            onValueChange = { value ->
+                                workerUrl = value
+                                if (aiWorkerUrlState.status != AiWorkerUrlStatus.IDLE) {
+                                    onAiWorkerUrlEdited()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !isTestingWorker,
+                            label = {
+                                Text(text = stringResource(R.string.settings_ai_worker_label))
+                            },
+                            placeholder = {
+                                Text(text = stringResource(R.string.settings_ai_worker_placeholder))
+                            },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Uri,
+                                imeAction = ImeAction.Done
+                            ),
+                            textStyle = MaterialTheme.typography.bodyLarge.copy(
+                                textDirection = TextDirection.Ltr
+                            )
+                        )
+                        AiWorkerStatusMessage(state = aiWorkerUrlState)
+                        ZakiSecondaryButton(
+                            text = stringResource(R.string.settings_ai_worker_save),
+                            onClick = { onSaveAiWorkerUrl(workerUrl) },
+                            enabled = !isTestingWorker,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        ZakiPrimaryButton(
+                            text = stringResource(R.string.settings_ai_worker_test),
+                            onClick = { onTestAiWorkerUrl(workerUrl) },
+                            enabled = !isTestingWorker,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        ZakiSecondaryButton(
+                            text = stringResource(R.string.settings_ai_worker_reset),
+                            onClick = onResetAiWorkerUrl,
+                            enabled = !isTestingWorker && settings.customAiWorkerUrl != null,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
                 SettingsSection(title = stringResource(R.string.settings_about_title)) {
                     Row(
                         modifier = Modifier
@@ -187,6 +286,59 @@ fun SettingsScreen(
             }
         }
     }
+}
+
+@Composable
+private fun AiWorkerStatusMessage(state: AiWorkerUrlUiState) {
+    val message = aiWorkerStatusText(state) ?: return
+    val messageColor = aiWorkerStatusColor(state.status)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+    ) {
+        if (state.status == AiWorkerUrlStatus.TESTING) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(StatusIndicatorSize),
+                color = messageColor,
+                strokeWidth = StatusIndicatorStroke
+            )
+        }
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodySmall,
+            color = messageColor,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun aiWorkerStatusText(state: AiWorkerUrlUiState): String? = when (state.status) {
+    AiWorkerUrlStatus.IDLE -> null
+    AiWorkerUrlStatus.SAVED -> stringResource(R.string.settings_ai_worker_saved)
+    AiWorkerUrlStatus.RESET -> stringResource(R.string.settings_ai_worker_reset_done)
+    AiWorkerUrlStatus.INVALID -> stringResource(R.string.settings_ai_worker_invalid)
+    AiWorkerUrlStatus.TESTING -> stringResource(R.string.settings_ai_worker_testing)
+    AiWorkerUrlStatus.SUCCESS -> aiWorkerSuccessText(state)
+    AiWorkerUrlStatus.FAILURE -> stringResource(R.string.settings_ai_worker_test_failed)
+}
+
+@Composable
+private fun aiWorkerSuccessText(state: AiWorkerUrlUiState): String =
+    if (state.provider.isNotBlank() && state.model.isNotBlank()) {
+        stringResource(R.string.settings_ai_worker_test_ok_details, state.provider, state.model)
+    } else {
+        stringResource(R.string.settings_ai_worker_test_ok)
+    }
+
+@Composable
+private fun aiWorkerStatusColor(status: AiWorkerUrlStatus) = when (status) {
+    AiWorkerUrlStatus.INVALID, AiWorkerUrlStatus.FAILURE -> MaterialTheme.colorScheme.error
+    AiWorkerUrlStatus.TESTING -> MaterialTheme.colorScheme.onSurfaceVariant
+    else -> MaterialTheme.colorScheme.primary
 }
 
 @Composable

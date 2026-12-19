@@ -399,14 +399,14 @@
     <string name="item_outfit_cape_desc">عباءة ليلية تلمع بالشجاعة.</string>
     <string name="item_outfit_robe_name">الرداء الملكي</string>
     <string name="item_outfit_robe_desc">رداء برقوقي بحواف ذهبية لزكي الكبير.</string>
-    <string name="item_room_cozy_name">كثيب دافئ</string>
-    <string name="item_room_cozy_desc">زاوية رملية دافئة للراحة في المنزل.</string>
-    <string name="item_room_oasis_name">حديقة الواحة</string>
-    <string name="item_room_oasis_desc">نخيل أخضر منعش وضوء ذهبي ناعم.</string>
-    <string name="item_room_starlight_name">عرين ضوء النجوم</string>
-    <string name="item_room_starlight_desc">عرين بنفسجي حالم تحت النجوم المتلألئة.</string>
-    <string name="item_room_moon_name">قصر القمر</string>
-    <string name="item_room_moon_desc">قصر ذهبي تحت الهلال.</string>
+    <string name="item_room_cozy_name">غرفة المعيشة</string>
+    <string name="item_room_cozy_desc">أريكة مشمسة وسجادة ناعمة ومدفأة دافئة لجلسات العائلة.</string>
+    <string name="item_room_oasis_name">المطبخ</string>
+    <string name="item_room_oasis_desc">مطبخ دافئ بالحلويات اللذيذة وقدر يتصاعد منه البخار.</string>
+    <string name="item_room_starlight_name">الحمام</string>
+    <string name="item_room_starlight_desc">حمّام مليء بالفقاعات ورشّات الدش ومنشفة ناعمة.</string>
+    <string name="item_room_moon_name">غرفة النوم</string>
+    <string name="item_room_moon_desc">غرفة نوم هادئة تحت ضوء القمر بوسائد ناعمة وأحلام حلوة.</string>
 
     <!-- Settings -->
     <string name="settings_title">الإعدادات</string>
@@ -431,7 +431,24 @@
     <string name="settings_about_title">حول التطبيق</string>
     <string name="settings_about_body">الإصدار %1$s</string>
     <string name="settings_ai_title">الذكاء الاصطناعي والصوت</string>
-    <string name="settings_ai_body">يرسل الذكاء الاصطناعي الرسائل النصية فقط إلى خدمة زكي. بدون إنترنت أو عند إيقافه، يستخدم زكي الوضع الكلاسيكي. يمكن لأحد الكبار تغيير ذلك من إعدادات الذكاء الاصطناعي في شاشة المحادثة.</string>
+    <string name="settings_ai_body">يرسل الذكاء الاصطناعي الرسائل النصية فقط إلى خدمة زكي. بدون إنترنت أو عند إيقافه، يستخدم زكي الوضع الكلاسيكي. يمكن لأحد الكبار تغيير ذلك من إعدادات الذكاء الاصطناعي في شاشة المحادثة أو توجيه زكي إلى عامل ذكاء اصطناعي خاص أدناه.</string>
+
+    <string name="settings_ai_worker_title">عنوان URL لعامل الذكاء الاصطناعي المخصص</string>
+    <string name="settings_ai_worker_body">الصق عنوان HTTPS لعامل زكي الخاص بك، ثم احفظه واختبره. اترك الحقل فارغًا لاستخدام الخدمة المدمجة.</string>
+    <string name="settings_ai_worker_label">عنوان URL للعامل</string>
+    <string name="settings_ai_worker_placeholder">https://your-worker.workers.dev</string>
+    <string name="settings_ai_worker_current_custom">يُستخدم العامل الخاص بك: %1$s</string>
+    <string name="settings_ai_worker_current_default">تُستخدم خدمة الذكاء الاصطناعي المدمجة.</string>
+    <string name="settings_ai_worker_save">حفظ العنوان</string>
+    <string name="settings_ai_worker_test">اختبار الذكاء الاصطناعي</string>
+    <string name="settings_ai_worker_reset">استخدام الخدمة المدمجة</string>
+    <string name="settings_ai_worker_invalid">أدخل عنوان HTTPS صالحًا مثل https://your-worker.workers.dev (حروف وأرقام ونقاط وشرطات فقط).</string>
+    <string name="settings_ai_worker_saved">تم حفظ عنوان العامل. سيستخدمه الذكاء الاصطناعي فورًا.</string>
+    <string name="settings_ai_worker_reset_done">تمت العودة إلى خدمة الذكاء الاصطناعي المدمجة.</string>
+    <string name="settings_ai_worker_testing">جارٍ اختبار الذكاء الاصطناعي…</string>
+    <string name="settings_ai_worker_test_ok">ردّ الذكاء الاصطناعي بنجاح!</string>
+    <string name="settings_ai_worker_test_ok_details">ردّ الذكاء الاصطناعي بنجاح! المزوّد: %1$s · النموذج: %2$s</string>
+    <string name="settings_ai_worker_test_failed">لم يردّ الذكاء الاصطناعي. تحقق من عنوان العامل ومن نشره ومن اتصالك بالإنترنت. سيبقى زكي في الوضع الكلاسيكي عند تعذّر الذكاء الاصطناعي.</string>
     <string name="settings_footer">صُنع بحب للأطفال الفضوليين.</string>
 
     <!-- Parental gate -->

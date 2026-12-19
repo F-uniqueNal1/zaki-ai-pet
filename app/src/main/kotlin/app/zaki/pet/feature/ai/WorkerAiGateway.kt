@@ -6,7 +6,6 @@ import kotlinx.serialization.json.Json
 private const val CHAT_PATH = "/v1/chat"
 private const val STORY_PATH = "/v1/story"
 private const val HTTP_OK = 200
-private const val HTTPS_PREFIX = "https://"
 private const val MAX_EXCLUDE_TITLES = 5
 
 @Serializable
@@ -41,38 +40,36 @@ private data class StoryResponseDto(
  * provider keys; any error, timeout, non-200, or unexpected body becomes `null` so callers
  * silently drop into Classic Mode.
  */
-class WorkerAiGateway(private val transport: AiHttpTransport, baseUrl: String) : AiGateway {
+class WorkerAiGateway(private val transport: AiHttpTransport, private val baseUrlProvider: suspend () -> String) :
+    AiGateway {
 
-    private val normalizedBaseUrl = baseUrl.trim().trimEnd('/')
+    constructor(transport: AiHttpTransport, baseUrl: String) : this(transport, { baseUrl })
+
     private val json = Json {
         ignoreUnknownKeys = true
         encodeDefaults = false
     }
 
     override suspend fun chat(request: AiChatRequest): AiChatResponse? {
+        val baseUrl = currentBaseUrl()
         val message = request.message.trim()
-        val configured = isConfigured() && message.isNotEmpty()
+        if (baseUrl == null || message.isEmpty()) return null
         val payload = ChatRequestDto(
             message = message,
             language = request.language.apiCode,
             stage = request.stage.name,
             personality = request.personality.name
         )
-        return if (configured) {
-            parseChatResponse(postChat(payload))
-        } else {
-            null
-        }
+        return parseChatResponse(postChat(baseUrl, payload))
     }
 
     override suspend fun story(request: AiStoryRequest): AiStoryResponse? {
+        val baseUrl = currentBaseUrl() ?: return null
         val payload = buildStoryRequest(request)
-        return if (isConfigured()) {
-            parseStory(postStory(payload))
-        } else {
-            null
-        }
+        return parseStory(postStory(baseUrl, payload))
     }
+
+    private suspend fun currentBaseUrl(): String? = normalizeAiWorkerUrl(baseUrlProvider())
 
     private fun buildStoryRequest(request: AiStoryRequest): StoryRequestDto {
         val eligibleTitles = request.kind == AiStoryKind.STORY
@@ -94,9 +91,9 @@ class WorkerAiGateway(private val transport: AiHttpTransport, baseUrl: String) :
         )
     }
 
-    private suspend fun postChat(payload: ChatRequestDto): ChatResponseDto? {
+    private suspend fun postChat(baseUrl: String, payload: ChatRequestDto): ChatResponseDto? {
         val body = json.encodeToString(ChatRequestDto.serializer(), payload)
-        val response = transport.postJson(normalizedBaseUrl + CHAT_PATH, body)
+        val response = transport.postJson(baseUrl + CHAT_PATH, body)
         return if (response == null || response.statusCode != HTTP_OK) {
             null
         } else {
@@ -104,9 +101,9 @@ class WorkerAiGateway(private val transport: AiHttpTransport, baseUrl: String) :
         }
     }
 
-    private suspend fun postStory(payload: StoryRequestDto): StoryResponseDto? {
+    private suspend fun postStory(baseUrl: String, payload: StoryRequestDto): StoryResponseDto? {
         val body = json.encodeToString(StoryRequestDto.serializer(), payload)
-        val response = transport.postJson(normalizedBaseUrl + STORY_PATH, body)
+        val response = transport.postJson(baseUrl + STORY_PATH, body)
         return if (response == null || response.statusCode != HTTP_OK) {
             null
         } else {
@@ -162,8 +159,6 @@ class WorkerAiGateway(private val transport: AiHttpTransport, baseUrl: String) :
             )
         }
     }
-
-    private fun isConfigured(): Boolean = normalizedBaseUrl.startsWith(HTTPS_PREFIX)
 
     private inline fun <T> decode(block: () -> T): T? = try {
         block()

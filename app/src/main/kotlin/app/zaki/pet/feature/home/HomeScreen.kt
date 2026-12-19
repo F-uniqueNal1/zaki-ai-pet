@@ -35,7 +35,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,13 +59,20 @@ import app.zaki.pet.core.designsystem.component.ZakiBadge
 import app.zaki.pet.core.designsystem.component.ZakiIcons
 import app.zaki.pet.core.designsystem.component.ZakiPrimaryButton
 import app.zaki.pet.core.designsystem.component.ZakiProgressBar
+import app.zaki.pet.core.designsystem.component.ZakiRoomEffect
 import app.zaki.pet.core.designsystem.component.ZakiRoomStage
 import app.zaki.pet.core.designsystem.component.ZakiSecondaryButton
 import app.zaki.pet.core.designsystem.component.ZakiTokenPill
 import app.zaki.pet.core.designsystem.theme.ZakiSpacing
 import app.zaki.pet.core.designsystem.theme.extendedColors
+import app.zaki.pet.core.feedback.ZakiHapticCue
+import app.zaki.pet.core.feedback.ZakiSoundEffect
+import app.zaki.pet.core.feedback.rememberZakiFeedback
+import app.zaki.pet.core.feedback.toFeedback
 import app.zaki.pet.core.i18n.greetingForHour
 import app.zaki.pet.core.model.PetPersonality
+import app.zaki.pet.feature.game.domain.CareAction
+import app.zaki.pet.feature.game.presentation.GameMessage
 import app.zaki.pet.feature.game.presentation.GameUiState
 import app.zaki.pet.feature.game.presentation.GameViewModel
 import app.zaki.pet.feature.game.presentation.gameMessageText
@@ -72,6 +83,8 @@ import app.zaki.pet.feature.game.presentation.toMascotStage
 import app.zaki.pet.feature.game.presentation.toRoomStyle
 import java.time.LocalTime
 import kotlin.math.roundToInt
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 private const val PERCENT_MAX = 100f
 
@@ -79,6 +92,8 @@ private const val PERCENT_MAX = 100f
 fun HomeScreen(
     personality: PetPersonality,
     viewModel: GameViewModel,
+    soundEffectsEnabled: Boolean,
+    hapticsEnabled: Boolean,
     onChatClick: () -> Unit,
     onPlayClick: () -> Unit,
     onTellStory: () -> Unit,
@@ -89,11 +104,53 @@ fun HomeScreen(
     val greetingRes = remember { greetingForHour(LocalTime.now().hour) }
     val extendedColors = MaterialTheme.extendedColors
     val snackbarHostState = remember { SnackbarHostState() }
+    val feedback = rememberZakiFeedback(soundEffectsEnabled, hapticsEnabled)
+    val scope = rememberCoroutineScope()
+    val roomStyle = uiState.activeRoomThemeId.toRoomStyle()
+    var roomEffect by remember { mutableStateOf(ZakiRoomEffect.NONE) }
+    var roomEffectId by remember { mutableLongStateOf(0L) }
     val messageEvent = uiState.message
     val messageText = messageEvent?.let { event -> gameMessageText(event.message) }
+    val triggerCareFeedback: (CareAction) -> Unit = { action ->
+        val plan = homeCareFeedback(action = action, roomStyle = roomStyle)
+        roomEffect = plan.effect
+        roomEffectId += 1
+        val effectId = roomEffectId
+        feedback.sound(plan.sound)
+        feedback.haptic(plan.haptic)
+        val followUpSound = plan.followUpSound
+        if (followUpSound != null) {
+            scope.launch {
+                delay(plan.followUpDelayMillis)
+                if (effectId == roomEffectId) {
+                    feedback.sound(followUpSound)
+                }
+            }
+        }
+    }
     LaunchedEffect(messageEvent?.id) {
         if (messageText != null) {
             snackbarHostState.showSnackbar(message = messageText, withDismissAction = true)
+        }
+    }
+    LaunchedEffect(messageEvent?.id) {
+        when (val message = messageEvent?.message) {
+            is GameMessage.CareApplied -> triggerCareFeedback(message.action)
+            is GameMessage.CareBlocked -> {
+                feedback.sound(ZakiSoundEffect.MISS)
+                feedback.haptic(ZakiHapticCue.MISS)
+            }
+            is GameMessage.DailyClaimed -> {
+                roomEffect = ZakiRoomEffect.PET
+                roomEffectId += 1
+                feedback.sound(ZakiSoundEffect.REWARD)
+                feedback.haptic(ZakiHapticCue.SUCCESS)
+            }
+            is GameMessage.DailyAlreadyClaimed -> {
+                feedback.sound(ZakiSoundEffect.MISS)
+                feedback.haptic(ZakiHapticCue.MISS)
+            }
+            else -> Unit
         }
     }
 
@@ -149,7 +206,7 @@ fun HomeScreen(
 
                 item {
                     ZakiRoomStage(
-                        roomStyle = uiState.activeRoomThemeId.toRoomStyle(),
+                        roomStyle = roomStyle,
                         stage = uiState.stage.toMascotStage(),
                         outfit = uiState.activeOutfitId.toMascotOutfit(),
                         contentDescription = stringResource(
@@ -157,6 +214,15 @@ fun HomeScreen(
                             stageLabel,
                             roomName
                         ),
+                        effect = roomEffect,
+                        effectId = roomEffectId,
+                        onMascotInteraction = { interaction ->
+                            val plan = interaction.toFeedback()
+                            roomEffect = plan.effect
+                            roomEffectId += 1
+                            feedback.sound(plan.sound)
+                            feedback.haptic(plan.haptic)
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(300.dp)

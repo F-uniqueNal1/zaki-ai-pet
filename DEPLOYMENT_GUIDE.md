@@ -47,8 +47,9 @@ enroll in Play App Signing and treat this keystore as your upload key.
   minSdk 26 (Android 8.0), targetSdk 36.
 - Release minification and resource shrinking are enabled (R8).
 - **Smart AI URL is empty in these artifacts** (built without `zaki.aiWorkerBaseUrl`).
-  The installed release runs fully offline in **Classic Mode** until you deploy the
-  Worker and rebuild with its HTTPS URL (§5).
+  The installed release runs fully offline in **Classic Mode** until you either deploy the
+  Worker and paste its HTTPS URL in parent-gated Settings → Custom AI Worker URL (§5) or
+  rebuild with its URL baked in.
 - **Billing is in Free Preview Mode** (`ENABLE_PLAY_BILLING = false`); token packs cost
   $0 and no real purchase flow starts.
 - App manifest declares only `INTERNET`. Bundled libraries add `ACCESS_NETWORK_STATE` and
@@ -139,8 +140,8 @@ Results from this build:
 
 - `ktlintCheck`: passed
 - `detekt`: passed (0 issues)
-- `lintRelease`: 0 errors; 21 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
-- `testReleaseUnitTest`: 165 tests across 29 classes, 0 failures
+- `lintRelease`: 0 errors; 24 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
+- `testReleaseUnitTest`: 181 tests across 33 classes, 0 failures
 - Worker `npm run check`: TypeScript strict check + 53 Vitest tests passed
 - Policy scan: passed with 0 errors
 - `apksigner verify` and `jarsigner -verify`: passed
@@ -210,17 +211,20 @@ API key from Google Gemini, Groq or OpenRouter.
    ```
    Expect JSON with a reply and provider name; 503 means provider keys/models were not
    accepted — check secrets and `npx wrangler tail`.
-6. Make the app use it:
-   - Add to the git-ignored `local.properties`:
+6. Make the app use it — either:
+   - **On the phone (recommended, no rebuild):** open Settings behind the parental gate,
+     enter the HTTPS Worker URL in **Custom AI Worker URL**, tap **Save URL**, then
+     **Test Smart AI**. The app persists it in DataStore, uses it immediately, and shows
+     the provider/model from the live reply or a clear error message. **Use built-in
+     service** clears the override.
+   - **At build time:** add to the git-ignored `local.properties`:
      ```properties
      zaki.aiWorkerBaseUrl=https://zaki-ai.<your-subdomain>.workers.dev
      ```
      (or export `ZAKI_AI_WORKER_BASE_URL=...` before building). The URL must start with
-     `https://`; empty keeps Classic Mode only.
-   - Rebuild the release APK/AAB with the commands in §4. The URL is compiled into
-     `BuildConfig.AI_WORKER_BASE_URL`; editing `local.properties` alone does not update
-     the already-built APK/AAB.
-   - Reinstall the new APK on your phone, accept the parental AI disclosure, send a test
+     `https://`; empty keeps Classic Mode only. Rebuilding is only needed for this
+     baked-in default. A custom URL saved in Settings overrides it at runtime.
+   - Reinstall/relaunch the app, accept the parental AI disclosure, send a test
      message, and test turning Smart AI off in parent-gated AI settings.
 
 Notes:
@@ -316,7 +320,7 @@ on the official Zaki store listing").
 ## 8. Manual QA and pre-submission checklist
 
 Verified automatically in this environment: release build/signing, APK/AAB verification,
-release lint (0 errors), Detekt/ktlint, 165 release unit tests, Worker typecheck + 53
+release lint (0 errors), Detekt/ktlint, 181 release unit tests, Worker typecheck + 53
 tests, policy scan, privacy policy HTML validity (manual check recommended), asset/copy
 format checks.
 

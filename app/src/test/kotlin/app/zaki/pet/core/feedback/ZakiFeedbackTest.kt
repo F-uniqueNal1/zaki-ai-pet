@@ -49,5 +49,27 @@ class ZakiFeedbackTest {
         assertEquals(HapticFeedbackType.ContextClick, ZakiHapticCue.CATCH.toHapticFeedbackType())
         assertEquals(HapticFeedbackType.Reject, ZakiHapticCue.MISS.toHapticFeedbackType())
         assertEquals(HapticFeedbackType.Confirm, ZakiHapticCue.SUCCESS.toHapticFeedbackType())
+        assertEquals(HapticFeedbackType.Confirm, ZakiHapticCue.FEED.toHapticFeedbackType())
+        assertEquals(HapticFeedbackType.TextHandleMove, ZakiHapticCue.TICKLE.toHapticFeedbackType())
+        assertEquals(HapticFeedbackType.ContextClick, ZakiHapticCue.PET.toHapticFeedbackType())
+    }
+
+    @Test
+    fun everySoundEffectIsCoveredByTheFeedbackFacade() {
+        val tones = mutableListOf<ZakiSoundEffect>()
+        val feedback = ZakiFeedback(
+            isSoundEnabled = { true },
+            isHapticsEnabled = { true },
+            tonePlayer = object : ZakiTonePlayer {
+                override fun play(effect: ZakiSoundEffect) {
+                    tones += effect
+                }
+            },
+            hapticPerformer = {}
+        )
+
+        ZakiSoundEffect.entries.forEach(feedback::sound)
+
+        assertEquals(ZakiSoundEffect.entries, tones)
     }
 }

@@ -5,6 +5,13 @@ import app.zaki.pet.core.data.settings.ThemePreference
 import app.zaki.pet.core.data.settings.UserSettings
 import app.zaki.pet.core.i18n.AppLanguage
 import app.zaki.pet.core.model.PetPersonality
+import app.zaki.pet.feature.ai.AiChatRequest
+import app.zaki.pet.feature.ai.AiChatResponse
+import app.zaki.pet.feature.ai.AiGateway
+import app.zaki.pet.feature.ai.AiLanguage
+import app.zaki.pet.feature.ai.AiStoryRequest
+import app.zaki.pet.feature.ai.AiStoryResponse
+import app.zaki.pet.feature.game.domain.GrowthStage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -28,13 +35,15 @@ class MainViewModelTest {
 
     private val dispatcher = StandardTestDispatcher()
     private lateinit var repository: FakeSettingsRepository
+    private lateinit var aiGateway: FakeAiGateway
     private lateinit var viewModel: MainViewModel
 
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
         repository = FakeSettingsRepository()
-        viewModel = MainViewModel(repository)
+        aiGateway = FakeAiGateway()
+        viewModel = MainViewModel(repository, aiGateway)
     }
 
     @After
@@ -122,6 +131,101 @@ class MainViewModelTest {
         assertTrue(repository.current.smartAiActive)
     }
 
+    @Test
+    fun savingWorkerUrlNormalizesBeforePersistingAndResetRestoresDefault() = runTest(dispatcher) {
+        advanceUntilIdle()
+        assertEquals(AiWorkerUrlStatus.IDLE, viewModel.aiWorkerUrlUiState.value.status)
+
+        viewModel.saveCustomAiWorkerUrl("  Worker.Example.Dev/  ")
+        advanceUntilIdle()
+
+        assertEquals("https://worker.example.dev", repository.current.customAiWorkerUrl)
+        assertEquals(AiWorkerUrlStatus.SAVED, viewModel.aiWorkerUrlUiState.value.status)
+
+        viewModel.resetCustomAiWorkerUrl()
+        advanceUntilIdle()
+
+        assertEquals(null, repository.current.customAiWorkerUrl)
+        assertEquals(AiWorkerUrlStatus.RESET, viewModel.aiWorkerUrlUiState.value.status)
+
+        viewModel.clearAiWorkerUrlStatus()
+        assertEquals(AiWorkerUrlStatus.IDLE, viewModel.aiWorkerUrlUiState.value.status)
+    }
+
+    @Test
+    fun invalidWorkerUrlShowsErrorWithoutReplacingStoredUrl() = runTest(dispatcher) {
+        advanceUntilIdle()
+        viewModel.saveCustomAiWorkerUrl("https://good.workers.dev")
+        advanceUntilIdle()
+
+        viewModel.saveCustomAiWorkerUrl("http://insecure.workers.dev")
+        advanceUntilIdle()
+
+        assertEquals(AiWorkerUrlStatus.INVALID, viewModel.aiWorkerUrlUiState.value.status)
+        assertEquals("https://good.workers.dev", repository.current.customAiWorkerUrl)
+
+        viewModel.testCustomAiWorkerUrl("https://bad path.workers.dev")
+        advanceUntilIdle()
+
+        assertEquals(AiWorkerUrlStatus.INVALID, viewModel.aiWorkerUrlUiState.value.status)
+        assertTrue(aiGateway.chatRequests.isEmpty())
+    }
+
+    @Test
+    fun testingWorkerUrlPersistsItAndShowsProviderAndModelOnSuccess() = runTest(dispatcher) {
+        repository.publishStoredSettings()
+        viewModel.setLanguage(AppLanguage.ARABIC)
+        advanceUntilIdle()
+        aiGateway.chatResponse = AiChatResponse(
+            reply = "مرحبا!",
+            provider = "groq",
+            model = "llama-3"
+        )
+
+        viewModel.testCustomAiWorkerUrl("Worker.Example.Dev/")
+        advanceUntilIdle()
+
+        assertEquals("https://worker.example.dev", repository.current.customAiWorkerUrl)
+        val request = aiGateway.chatRequests.single()
+        assertTrue(request.message.isNotBlank())
+        assertEquals(AiLanguage.AR, request.language)
+        assertEquals(GrowthStage.BABY, request.stage)
+        assertEquals(PetPersonality.FUNNY, request.personality)
+        val state = viewModel.aiWorkerUrlUiState.value
+        assertEquals(AiWorkerUrlStatus.SUCCESS, state.status)
+        assertEquals("groq", state.provider)
+        assertEquals("llama-3", state.model)
+    }
+
+    @Test
+    fun failedWorkerUrlTestShowsFailureAndKeepsClassicFallbackSafe() = runTest(dispatcher) {
+        repository.publishStoredSettings()
+        advanceUntilIdle()
+        aiGateway.chatResponse = null
+
+        viewModel.testCustomAiWorkerUrl("https://worker.example.dev")
+        advanceUntilIdle()
+
+        assertEquals("https://worker.example.dev", repository.current.customAiWorkerUrl)
+        assertEquals(1, aiGateway.chatRequests.size)
+        val state = viewModel.aiWorkerUrlUiState.value
+        assertEquals(AiWorkerUrlStatus.FAILURE, state.status)
+        assertEquals("", state.provider)
+        assertEquals("", state.model)
+    }
+
+    private class FakeAiGateway : AiGateway {
+        var chatResponse: AiChatResponse? = null
+        val chatRequests = mutableListOf<AiChatRequest>()
+
+        override suspend fun chat(request: AiChatRequest): AiChatResponse? {
+            chatRequests += request
+            return chatResponse
+        }
+
+        override suspend fun story(request: AiStoryRequest): AiStoryResponse? = null
+    }
+
     private class FakeSettingsRepository : SettingsRepository {
         private val state = MutableStateFlow<UserSettings?>(null)
 
@@ -170,6 +274,10 @@ class MainViewModelTest {
 
         override suspend fun setReplySpeechEnabled(enabled: Boolean) {
             state.update { current -> (current ?: UserSettings()).copy(replySpeechEnabled = enabled) }
+        }
+
+        override suspend fun setCustomAiWorkerUrl(url: String?) {
+            state.update { current -> (current ?: UserSettings()).copy(customAiWorkerUrl = url) }
         }
     }
 }

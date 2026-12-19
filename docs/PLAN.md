@@ -268,7 +268,7 @@ Notes (Phase 4):
 | Format | `./gradlew ktlintCheck` | ✅ Passed |
 | Static analysis | `./gradlew detekt` | ✅ Passed (0 issues) |
 | Lint | `./gradlew lintDebug` | ✅ Passed (0 errors; 26 informational dependency-version warnings) |
-| Unit tests | `./gradlew testDebugUnitTest` | ✅ Passed (165 tests across 29 classes, 0 failures) |
+| Unit tests | `./gradlew testDebugUnitTest` | ✅ Passed (181 tests across 33 classes, 0 failures) |
 | Build | `./gradlew assembleDebug` | ✅ Passed |
 | Worker check | `cd server && npm run check` | ✅ Passed (typecheck + 53 Vitest tests) |
 | Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; 271 `<string>` + 18 `<plurals>` keys with matching EN/AR sets) |
@@ -303,8 +303,8 @@ Notes (Phase 5):
 | Version finalization | `app/build.gradle.kts`: versionName `1.0.0`, versionCode `1`; app name `Zaki` / `زكي`; package `app.zaki.pet` | ✅ Done |
 | Local release keystore | `zaki-release.jks` + `keystore.properties` generated locally, both git-ignored; certificate SHA-256 `F7:5D:70:B0:32:C4:7A:32:BA:A6:2D:69:6A:CD:59:8F:3D:49:9C:BA:2F:91:5D:8A:AF:F0:65:79:05:09:2C:FD` | ✅ Generated, not committed |
 | Release gate | `./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest assembleRelease bundleRelease` | ✅ Passed |
-| Release tests | `testReleaseUnitTest` | ✅ 165 tests across 29 classes, 0 failures |
-| Release lint | `lintRelease` | ✅ 0 errors; 21 dependency-version warnings |
+| Release tests | `testReleaseUnitTest` | ✅ 181 tests across 33 classes, 0 failures |
+| Release lint | `lintRelease` | ✅ 0 errors; 24 dependency-version warnings |
 | Signed APK | `release/zaki-1.0.0-release.apk` (~2.9 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
 | Signed AAB | `release/zaki-1.0.0-release.aab` (~6.3 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
 | ProGuard/R8 mapping | `release/mapping-1.0.0.txt` copied for Play deobfuscation upload; artifacts and mapping git-ignored under `release/` | ✅ Generated, not committed |
@@ -331,8 +331,9 @@ Notes (release package):
   policy, store reviewer notes, and Data Safety worksheet disclose these accurately.
 - The signed artifacts were deliberately built with no Worker URL so they are safe to
   install/test offline; after deploying the Worker, add `zaki.aiWorkerBaseUrl` to
-  `local.properties` and rebuild per `DEPLOYMENT_GUIDE.md` §4–§5. Store copy and Data
-  Safety answers must match whichever build is uploaded.
+  `local.properties` and rebuild per `DEPLOYMENT_GUIDE.md` §4–§5, or paste the HTTPS URL
+  in parent-gated Settings → Custom AI Worker URL. Store copy and Data Safety answers must
+  match whichever build is uploaded.
 - `reportMessage` remains a local-only flag in 1.0.0 (as implemented in Phase 5); Google
   Play's AI-Generated Content policy expects reports to reach developers, so this is
   flagged as a pre-submission gap alongside the missing in-app privacy policy link.
@@ -346,3 +347,31 @@ Notes (release package):
   verifies this. `app/proguard-rules.pro` also now carries explicit keep rules for Hilt,
   Room, kotlinx.serialization, Compose runtime and DataStore, with Room and serialization
   generated types preserved.
+
+
+## Post-release 1.0.0 update — companion, rooms & AI Worker URL
+
+- **2.5D mascot & interactions:** layered soft shading/highlights on the fennec fox mascot,
+  eyes that follow touch/cursor, ear twitches, expressive eyebrows, animated mouth with
+  lip-sync during spoken replies, and squash-and-stretch reactions to poke, tickle, pet
+  and tap interactions.
+- **Interactive rooms (same shop IDs, prices, unlock stages and economy):** Living Room
+  (sunny couch, rug, animated fireplace embers), Kitchen (warm cabinets, stove; feeding
+  animates flying food and crunching with delayed munch SFX), Bathroom (mirror, vanity, tub;
+  playing spawns soap bubbles and shower splashes), and Bedroom (moonlit window with
+  twinkling stars, dim night lighting and floating Zzz). Legacy room IDs are mapped in
+  `GameVisuals` so existing saves keep their unlocks.
+- **Feedback:** expanded `ZakiSoundEffect` and `ZakiHapticCue` mappings for room play,
+  feed/crunch, bubble/splash, night/rest, open/page/catch/miss/reward and mascot
+  interactions through `DeviceZakiTonePlayer`, `ZakiFeedbackHost` and `HomeRoomFeedback`.
+- **Parent-gated AI Worker URL:** Settings can validate (HTTPS-only canonicalized origin),
+  save, reset and live-test a custom AI Worker URL persisted in DataStore. `AiModule` and
+  `WorkerAiGateway` resolve the saved URL or `BuildConfig.AI_WORKER_BASE_URL` per request;
+  the Test Smart AI action sends a real test chat and reports provider/model or a clear
+  failure status. No provider keys are stored in the app.
+- **Verification:** `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, 181 debug and 181
+  release unit tests (33 classes, 0 failures), `assembleDebug`, `assembleRelease`,
+  `bundleRelease`, and `scripts/policy-scan.sh` (0 errors) all passed; APK v2 and AAB
+  signatures reverified. Manual on-device visual/TTS/TalkBack/RTL QA and live Worker deploy
+  with real provider keys remain unverified until a device and Cloudflare account are
+  available.
