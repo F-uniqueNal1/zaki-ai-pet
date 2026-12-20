@@ -100,11 +100,17 @@ internal val cheerSparkles = listOf(
 )
 
 private const val DESIGN_SIZE = 108f
+private const val CAMERA_DISTANCE_DP = 12f
+private const val MAX_BOUNCE_DP = 9f
 private const val TICKLE_TRAVEL_PX = 36f
 private const val TAP_TRAVEL_PX = 22f
 private const val LONG_PRESS_MILLIS = 520L
 private const val GAZE_RESET_DELAY_MILLIS = 1_500L
 private const val REACTION_HOLD_MILLIS = 1_350L
+private const val BODY_TILT_DEGREES = 2.6f
+private const val HEAD_TILT_DEGREES = 6.5f
+private const val MAX_ROTATION_X = 8f
+private const val MAX_ROTATION_Y = 12f
 
 private data class MascotMotionSpec(
     val bounceDp: Float,
@@ -137,7 +143,9 @@ private data class MascotScene(
     val ears: MascotEars,
     val reaction: MascotReaction,
     val showHalo: Boolean,
-    val haloColor: Color
+    val haloColor: Color,
+    val tilt: Offset,
+    val shadowLift: Float
 )
 
 @Composable
@@ -150,6 +158,7 @@ fun ZakiMascot(
     outfit: ZakiMascotOutfit = ZakiMascotOutfit.NONE,
     performance: ZakiMascotPerformance = ZakiMascotPerformance.CALM,
     speaking: Boolean = false,
+    mouthOpenOverride: Float? = null,
     onInteraction: (ZakiMascotInteraction) -> Unit = {}
 ) {
     val motion = rememberMascotMotionOrNull(animated = animated, performance = performance)
@@ -169,6 +178,9 @@ fun ZakiMascot(
         ),
         label = "zaki-gaze"
     )
+    val density = LocalDensity.current
+    val cameraDistancePx = with(density) { CAMERA_DISTANCE_DP.dp.toPx() }
+    val maxBouncePx = with(density) { MAX_BOUNCE_DP.dp.toPx() }
     val currentOnInteraction by rememberUpdatedState(onInteraction)
     val triggerInteraction: (ZakiMascotInteraction) -> Unit = { interaction ->
         reaction = interaction.toMascotReaction()
@@ -188,7 +200,8 @@ fun ZakiMascot(
         onReset = { gazeTarget = Offset.Zero }
     )
     val mood = resolveMascotMood(performance = performance, reaction = reaction)
-    val mouthOpen = resolveMouthOpen(mood = mood, speech = speechMotion?.value ?: 0f)
+    val mouthOpen = mouthOpenOverride?.coerceIn(0f, 1f)
+        ?: resolveMouthOpen(mood = mood, speech = speechMotion?.value ?: 0f)
     val scene = MascotScene(
         stage = stage,
         outfit = outfit,
@@ -201,12 +214,20 @@ fun ZakiMascot(
         ),
         reaction = reaction,
         showHalo = showHalo,
-        haloColor = MaterialTheme.colorScheme.primaryContainer
+        haloColor = MaterialTheme.colorScheme.primaryContainer,
+        tilt = gaze,
+        shadowLift = ((motion?.bounce?.value ?: 0f) / maxBouncePx).coerceIn(0f, 1f)
     )
     Canvas(
         modifier = modifier
             .aspectRatio(1f)
-            .mascotTransform(motion = motion, squashX = squashX, squashY = squashY)
+            .mascotTransform(
+                motion = motion,
+                squashX = squashX,
+                squashY = squashY,
+                tilt = gaze,
+                cameraDistancePx = cameraDistancePx
+            )
             .mascotTouchInputs(
                 animated = animated,
                 onGaze = { position, canvasSize -> gazeTarget = normalizedGaze(position, canvasSize) },
@@ -282,13 +303,18 @@ private fun MascotGazeRelease(releaseTick: Int, onReset: () -> Unit) {
 private fun Modifier.mascotTransform(
     motion: MascotMotion?,
     squashX: Animatable<Float, *>,
-    squashY: Animatable<Float, *>
+    squashY: Animatable<Float, *>,
+    tilt: Offset,
+    cameraDistancePx: Float
 ): Modifier = graphicsLayer {
     val breath = motion?.breath?.value ?: 1f
     scaleX = (1f + (breath - 1f) * 0.4f) * squashX.value
     scaleY = breath * squashY.value
     translationY = -(motion?.bounce?.value ?: 0f)
     rotationZ = motion?.sway?.value ?: 0f
+    rotationX = -tilt.y * MAX_ROTATION_X
+    rotationY = tilt.x * MAX_ROTATION_Y
+    cameraDistance = cameraDistancePx
     transformOrigin = TransformOrigin(0.5f, 0.9f)
 }
 
@@ -372,16 +398,30 @@ private fun DrawScope.drawMascotScene(scene: MascotScene) {
     if (scene.showHalo) {
         drawMascotHalo(haloColor = scene.haloColor)
     }
-    drawGroundShadow()
-    drawEars(stage = scene.stage, earPerk = scene.ears.perk, twitch = scene.ears.twitch)
-    drawBody(stage = scene.stage)
-    drawHead(stage = scene.stage)
-    drawCheekFluffIfNeeded(stage = scene.stage)
-    drawMuzzle()
-    drawEyes(gaze = scene.eyes.gaze, blink = scene.eyes.blink, mood = scene.mood)
-    drawEyebrows(mood = scene.mood)
-    drawNoseAndMouth(mood = scene.mood, mouthOpen = scene.mouthOpen)
-    drawOutfit(outfit = scene.outfit)
+    drawGroundShadow3D(
+        tiltX = scene.tilt.x,
+        lift = scene.shadowLift,
+        mood = scene.mood
+    )
+    val bodyTilt = scene.tilt.x * BODY_TILT_DEGREES
+    val headTilt = scene.tilt.x * HEAD_TILT_DEGREES
+    withTransform({ rotate(degrees = bodyTilt, pivot = Offset(54f, 92f)) }) {
+        drawBody(stage = scene.stage)
+    }
+    drawNeckAmbientOcclusion()
+    withTransform({ rotate(degrees = headTilt, pivot = Offset(54f, 84f)) }) {
+        drawEars(stage = scene.stage, earPerk = scene.ears.perk, twitch = scene.ears.twitch)
+        drawHead(stage = scene.stage)
+        drawHeadRimLight()
+        drawCheekFluffIfNeeded(stage = scene.stage)
+        drawMuzzle()
+        drawEyes(gaze = scene.eyes.gaze, blink = scene.eyes.blink, mood = scene.mood)
+        drawEyebrows(mood = scene.mood)
+        drawNoseAndMouth(mood = scene.mood, mouthOpen = scene.mouthOpen)
+    }
+    withTransform({ rotate(degrees = bodyTilt, pivot = Offset(54f, 92f)) }) {
+        drawOutfit(outfit = scene.outfit)
+    }
     drawMoodEffects(mood = scene.mood, reaction = scene.reaction)
 }
 

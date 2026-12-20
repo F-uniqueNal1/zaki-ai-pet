@@ -105,7 +105,7 @@ pair. Recommended 8-shot story per language:
 | 1 | Home — pet care | Zaki (Baby or Kid stage) in a cozy themed room with hunger/happiness/energy visible and a topped-up treat button | Hero shot; instantly communicates virtual pet care |
 | 2 | Feeding / growth | Care actions or growth-stage celebration/timeline (Baby → Kid → Teen → Adult) | Shows progression and long-term goals |
 | 3 | Shop / outfits & rooms | Token balance, unlocked outfit or room theme, and a Free Preview token pack clearly marked $0 | Shows customization and honest free-preview monetization |
-| 4 | Falling Treats gameplay | Mid-game with falling treats and score/controls visible | Shows active mini-game fun |
+| 4 | Zaki 3D Treat Dash gameplay | Mid-run with perspective lanes, 3D treats/coins/obstacles and score/combo HUD visible | Shows active 3D mini-game fun |
 | 5 | Story time | An interactive story page with Zaki and page indicator, or the story/joke chooser | Shows bilingual story content and offline value |
 | 6 | Chat — Classic Mode | Thoughtful user message + Zaki reply with voice/speak controls visible | Shows chat works even without Smart AI |
 | 7 | Parent controls / AI disclosure | The first-run AI disclosure dialog or parent-gated AI settings showing Smart AI, voice effects and spoken replies toggles | Builds parent trust; avoid showing the math answer |

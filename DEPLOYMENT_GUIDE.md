@@ -12,14 +12,14 @@ and itch.io.
 
 ## 1. What was generated
 
-All files below were created on December 19, 2026 from commit-ready source at version
+All files below were created on December 20, 2026 from source at version
 `1.0.0` / versionCode `1`, package `app.zaki.pet`.
 
 | File | Purpose | Size |
 | --- | --- | --- |
-| `release/zaki-1.0.0-release.apk` | Signed universal release APK — install on a phone, upload to Amazon Appstore and itch.io | ~2.9 MB |
-| `release/zaki-1.0.0-release.aab` | Signed Android App Bundle — upload to Google Play | ~6.3 MB |
-| `release/mapping-1.0.0.txt` | R8/ProGuard deobfuscation mapping — keep private; upload to Play Console with the AAB if prompted | ~48 MB |
+| `release/zaki-1.0.0-release.apk` | Signed universal release APK — install on a phone, upload to Amazon Appstore and itch.io | ~3.0 MB |
+| `release/zaki-1.0.0-release.aab` | Signed Android App Bundle — upload to Google Play | ~6.4 MB |
+| `release/mapping-1.0.0.txt` | R8/ProGuard deobfuscation mapping — keep private; upload to Play Console with the AAB if prompted | ~50 MB |
 | `release/SHA256SUMS.txt` | Checksums of the three files above | — |
 
 `release/`, `keystore.properties` and `zaki-release.jks` are git-ignored. They exist only
@@ -140,10 +140,10 @@ Results from this build:
 
 - `ktlintCheck`: passed
 - `detekt`: passed (0 issues)
-- `lintRelease`: 0 errors; 24 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
-- `testReleaseUnitTest`: 181 tests across 33 classes, 0 failures
+- `lintRelease`: 0 errors; 25 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
+- `testReleaseUnitTest`: 198 tests across 35 classes, 0 failures
 - Worker `npm run check`: TypeScript strict check + 53 Vitest tests passed
-- Policy scan: passed with 0 errors
+- Policy scan: passed with 0 errors (294 `<string>` + 18 `<plurals>` keys matching EN/AR)
 - `apksigner verify` and `jarsigner -verify`: passed
 
 To rebuild after changes (for example, after adding your Worker URL):
@@ -320,17 +320,17 @@ on the official Zaki store listing").
 ## 8. Manual QA and pre-submission checklist
 
 Verified automatically in this environment: release build/signing, APK/AAB verification,
-release lint (0 errors), Detekt/ktlint, 181 release unit tests, Worker typecheck + 53
+release lint (0 errors), Detekt/ktlint, 198 release unit tests, Worker typecheck + 53
 tests, policy scan, privacy policy HTML validity (manual check recommended), asset/copy
 format checks.
 
 Still manual / unverified:
 
 - [ ] **Install and manual device QA** on your physical phone (or emulator): first-run
-      disclosure, parental gate, home care loop, growth stages, Falling Treats, Token
-      Shop preview ($0), stories/jokes, chat Classic Mode, voice typing, TTS and voice
-      effects audio, TalkBack, English/RTL Arabic layouts, light/dark, 200% font scale,
-      no crashes.
+      disclosure, parental gate, home care loop, growth stages, 3D depth/parallax feel,
+      Zaki 3D Treat Dash (swipe lanes, jump, duck, combos, rewards), Token Shop preview
+      ($0), stories/jokes, chat Classic Mode, voice typing, TTS and voice effects audio,
+      TalkBack, English/RTL Arabic layouts, light/dark, 200% font scale, no crashes.
 - [ ] **Live Smart AI:** deploy Worker (§5), rebuild with the URL, verify real replies
       and Classic Mode fallback (airplane mode / disable Smart AI / exceed daily cap).
 - [ ] **Host privacy policy** (§6) and add a **Privacy Policy link inside the app**

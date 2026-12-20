@@ -4,8 +4,10 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -17,11 +19,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import app.zaki.pet.core.designsystem.theme.ZakiRoomStyle
@@ -50,6 +58,12 @@ fun ZakiRoomStage(
     val palette = roomPalettes[roomStyle] ?: roomPalettes.getValue(ZakiRoomStyle.LIVING_ROOM)
     val decoration = MaterialTheme.colorScheme.onSurface
     val accent = MaterialTheme.extendedColors.star
+    var parallaxTarget by remember { mutableStateOf(0f) }
+    val parallax by animateFloatAsState(
+        targetValue = parallaxTarget,
+        animationSpec = spring(),
+        label = "zaki-room-parallax"
+    )
     val ambientState: State<Float>? = if (animated) {
         val transition = rememberInfiniteTransition(label = "zaki-room-ambient")
         transition.animateFloat(
@@ -76,6 +90,11 @@ fun ZakiRoomStage(
             )
         }
     }
+    val mouthOpenOverride = if (effect == ZakiRoomEffect.FEED && animated) {
+        feedMouthOpen(effectProgress.value)
+    } else {
+        null
+    }
 
     Box(
         modifier = modifier
@@ -85,24 +104,36 @@ fun ZakiRoomStage(
                     colors = listOf(palette.gradientStart, palette.gradientEnd)
                 )
             )
+            .roomParallaxTracker(onParallax = { value -> parallaxTarget = value })
             .semantics { this.contentDescription = contentDescription }
     ) {
         Canvas(modifier = Modifier.matchParentSize()) {
             val phase = ambientState?.value ?: STATIC_AMBIENT_PHASE
-            drawZakiRoomBackdrop(
+            val layerShift = parallax * size.width
+            withTransform({ translate(left = -layerShift * 0.012f, top = 0f) }) {
+                drawZakiRoomBackdrop(
+                    roomStyle = roomStyle,
+                    palette = palette,
+                    decoration = decoration,
+                    accent = accent,
+                    phase = phase
+                )
+            }
+            drawZakiRoomPerspectiveFloor(
                 roomStyle = roomStyle,
                 palette = palette,
-                decoration = decoration,
-                accent = accent,
-                phase = phase
+                phase = phase,
+                parallax = parallax
             )
-            drawZakiRoomFurniture(
-                roomStyle = roomStyle,
-                palette = palette,
-                decoration = decoration,
-                accent = accent,
-                phase = phase
-            )
+            withTransform({ translate(left = -layerShift * 0.020f, top = 0f) }) {
+                drawZakiRoomFurniture(
+                    roomStyle = roomStyle,
+                    palette = palette,
+                    decoration = decoration,
+                    accent = accent,
+                    phase = phase
+                )
+            }
         }
         ZakiMascot(
             contentDescription = null,
@@ -116,16 +147,20 @@ fun ZakiRoomStage(
             outfit = outfit,
             performance = performance,
             speaking = speaking,
+            mouthOpenOverride = mouthOpenOverride,
             onInteraction = onMascotInteraction
         )
         Canvas(modifier = Modifier.matchParentSize()) {
             val phase = ambientState?.value ?: STATIC_AMBIENT_PHASE
-            drawZakiRoomForeground(
-                roomStyle = roomStyle,
-                palette = palette,
-                accent = accent,
-                phase = phase
-            )
+            val layerShift = parallax * size.width
+            withTransform({ translate(left = layerShift * 0.028f, top = 0f) }) {
+                drawZakiRoomForeground(
+                    roomStyle = roomStyle,
+                    palette = palette,
+                    accent = accent,
+                    phase = phase
+                )
+            }
             if (effect != ZakiRoomEffect.NONE) {
                 drawZakiRoomEffect(
                     roomStyle = roomStyle,
@@ -137,5 +172,21 @@ fun ZakiRoomStage(
             }
         }
         overlay()
+    }
+}
+
+private fun Modifier.roomParallaxTracker(onParallax: (Float) -> Unit): Modifier = pointerInput(Unit) {
+    awaitPointerEventScope {
+        while (true) {
+            val event = awaitPointerEvent()
+            val change = event.changes.lastOrNull() ?: continue
+            if (size.width > 0) {
+                val normalized = ((change.position.x / size.width) * 2f - 1f).coerceIn(-1f, 1f)
+                onParallax(normalized)
+            }
+            if (event.type == PointerEventType.Release) {
+                onParallax(0f)
+            }
+        }
     }
 }

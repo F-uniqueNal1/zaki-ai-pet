@@ -8,11 +8,16 @@ from a baby into an adult as you feed, play with and talk to him.
 - **Languages:** English (LTR) and Arabic (RTL), light and dark themes
 - **AI:** free-tier conversational AI through a Cloudflare Worker (Phase 4) with a fully
   offline Classic Mode fallback. No provider keys ever ship in the app.
-- **Companion & rooms:** expressive 2.5D fennec fox mascot with soft shading, eye tracking,
-  twitching ears, lip-sync during speech, and live reactions to taps, tickles and petting.
-  Four interactive rooms — Living Room, Kitchen (flying food and crunch effects when fed),
-  Bathroom (soap bubbles and shower splashes), and Bedroom (dim night lighting and
-  floating Zzz) — each with matching feedback SFX and haptics.
+- **Companion & rooms:** expressive 3D-perspective fennec fox mascot with real camera tilt,
+  volumetric shading, a dynamic ground shadow, blinking eyes with touch/cursor gaze
+  tracking, lip-sync during speech, and squash-and-stretch reactions to taps, tickles and
+  petting. Four interactive 3D-depth rooms — Living Room, Kitchen (3D parabolic flying food,
+  perspective-scaled crumbs and chewing when fed), Bathroom (3D soap bubbles, shower drops
+  and splashes), and Bedroom (night lighting, moonlight and floating Zzz) — with perspective
+  floors, parallax depth and matching feedback SFX and haptics.
+- **Mini-game:** “Zaki 3D Treat Dash” — a 3-lane, 3D-perspective runner/catcher. Swipe to
+  change lanes, jump low obstacles and duck high bars while perspective-scaled, 3D-shaded
+  treats and coins rush toward Zaki; build combos and earn capped virtual tokens.
 - **Audio:** on-device speech recognition and text-to-speech, playful SFX and haptics.
   No background music.
 - **Stories & jokes:** Interactive Stories Mode and clean bilingual jokes that adapt to
@@ -29,7 +34,7 @@ Phases 1–5 are complete. Phase 1 delivered the foundation, design system, and 
 shell. Phase 2 delivered the Room-backed pet simulation, needs, care actions, XP growth
 (Baby → Kid → Teen → Adult), daily rewards, token economy, stage-gated shop catalog, math
 parental gate for Shop and Settings, and the billing abstraction with Free Preview token
-packs at $0. Phase 3 delivered the Falling Treats drag-and-catch mini-game with
+packs at $0. Phase 3 delivered the original Falling Treats drag-and-catch mini-game with
 stage-scaled difficulty and capped token rewards, plus Interactive Stories Mode: "Tell a
 Story" and "Tell a Joke" actions, a full-screen story player, expressive mascot
 performances, and an offline bilingual library of 8 stories and 16 jokes behind a
@@ -43,10 +48,12 @@ pure-Kotlin pitch and formant DSP voice effects with direct-TTS fallback, first-
 AI disclosure, parent-gated AI settings, daily-capped smart replies with silent Classic
 Mode fallback, inline response reporting, chat token rewards, online AI stories/jokes
 with offline fallback, and backup-excluded Room conversation history. The 1.0.0 update
-adds the 2.5D animated mascot and touch interactions, interactive Living Room, Kitchen,
-Bathroom and Bedroom art/effects with matching SFX and haptics, and a parent-gated
-Settings field for saving, resetting and live-testing a custom HTTPS AI Worker URL
-without rebuilding (stored in DataStore and preferred over `BuildConfig` at runtime).
+upgrades Zaki to a touch-tilted 3D-perspective mascot and adds interactive 3D-depth Living
+Room, Kitchen, Bathroom and Bedroom scenes with matching SFX and haptics, plus “Zaki 3D
+Treat Dash”: a three-lane 3D runner/catcher with jump, duck, obstacles, coins, combos and
+capped token rewards. It also adds a parent-gated Settings field for saving, resetting and
+live-testing a custom HTTPS AI Worker URL without rebuilding (stored in DataStore and
+preferred over `BuildConfig` at runtime).
 
 The **Release & Store Readiness** package is also in place: version `1.0.0` signed release
 APK/AAB artifacts generated locally under `release/` (git-ignored), complete English and
@@ -128,7 +135,7 @@ app/src/main/kotlin/app/zaki/pet/
   feature/home/        live home screen with Zaki's needs, care actions, story time
   feature/parental/    math parental gate
   feature/chat/        Smart Chat (Room history, voice STT/TTS, DSP effects, Classic Mode)
-  feature/play/        Falling Treats mini-game (domain engine + Compose screen)
+  feature/play/        Zaki 3D Treat Dash mini-game (3D lane-runner engine + Compose screen)
   feature/stories/     Interactive Stories & jokes (domain, offline/online providers, player)
   feature/shop/        Zero-Budget Token Shop
   feature/settings/    language, theme, sound, personality and about

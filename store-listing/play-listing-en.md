@@ -9,7 +9,7 @@ each limit.
 | --- | --- | --- |
 | App name | 30 | `Zaki: Talking Pet Fox` (21) |
 | Short description | 80 | `Adopt Zaki the fennec fox! Feed, play, tell stories & chat offline.` (67) |
-| Full description | 4,000 | See below (2,868 characters) |
+| Full description | 4,000 | See below (2,944 characters) |
 | Release notes | 500 | See below |
 | App category | — | Games > Simulation |
 | Tags | up to 5 | Virtual pet, Casual, Educational, Family, Animals (choose from current console list) |
@@ -44,7 +44,7 @@ CARE FOR YOUR FENNEC FRIEND
 • Dress him in explorer outfits and decorate his home with desert, oasis, starlight and moon-palace room themes.
 
 PLAY, COLLECT AND DISCOVER
-• Falling Treats: a quick drag-and-catch mini-game with stage-based difficulty. Catch treats to earn tokens.
+• Zaki 3D Treat Dash: a 3D-perspective lane-runner mini-game with stage-based difficulty. Swipe to change lanes, jump or duck, collect treats and coins, and build combos to earn tokens.
 • Token Shop: earn tokens from daily gifts, caring for Zaki, the mini-game and chatting. Unlock foods, outfits and room themes. Token packs are in Free Preview Mode at $0 — no real payment is taken and no account is needed.
 • Story time: choose "Tell me a story" or "Tell me a joke" and enjoy Interactive Stories with expressive animations, plus built-in offline stories and jokes in English and Arabic.
 
@@ -57,7 +57,7 @@ TALK WITH ZAKI
 BUILT FOR FAMILIES
 • Full English and Arabic with right-to-left layouts.
 • Light and dark themes.
-• Offline-first: pet care, Falling Treats, the Token Shop, offline stories and Classic Mode chat work without internet.
+• Offline-first: pet care, Zaki 3D Treat Dash, the Token Shop, offline stories and Classic Mode chat work without internet.
 • No ads, no app analytics or tracking, no account sign-up and no background music.
 • The app itself requests only Internet access, used for optional Smart AI.
 • Conversation history stays in a separate local database that is excluded from cloud backup and device transfer.
@@ -70,7 +70,7 @@ Parent note: Smart AI stays off until a grown-up reads and accepts the first-run
 ## Release notes — What's new (500 character limit)
 
 ```text
-First release of Zaki! Adopt a bilingual fennec fox virtual pet, feed and play with him, explore Interactive Stories & Jokes, play Falling Treats, and chat with on-device voice effects. Optional Smart AI and new stories are protected by a parent disclosure and parental gate, with a silent Classic Mode fallback when offline. No ads, no account.
+First release of Zaki! Adopt a bilingual fennec fox virtual pet, feed and play with him, explore Interactive Stories & Jokes, play Zaki 3D Treat Dash, and chat with on-device voice effects. Optional Smart AI and new stories are protected by a parent disclosure and parental gate, with a silent Classic Mode fallback when offline. No ads, no account.
 ```
 
 ## ASO keyword strategy
@@ -83,7 +83,7 @@ Use the terms naturally (avoid keyword stuffing).
 | --- | --- | --- |
 | Primary | fennec fox, virtual pet, talking pet, pet game, kids game | App name, short description, opening paragraph, tags |
 | Care & growth | feed pet, take care of pet, pet grows, baby to adult, pet shop, outfits, room themes | Care section and Play/Shop section |
-| Play & stories | mini game, drag and catch, falling treats, stories for kids, jokes for kids, interactive stories | Play, Collect and Discover section |
+| Play & stories | mini game, 3D runner, treat dash, jump and duck, stories for kids, jokes for kids, interactive stories | Play, Collect and Discover section |
 | Family & offline | offline game, no ads, no wifi game, family friendly, bilingual, Arabic for kids | Built for Families section |
 | Optional AI | talking AI friend, smart chat, safe AI for kids, parent controls, voice effects, text to speech | Talk with Zaki section and parent note |
 

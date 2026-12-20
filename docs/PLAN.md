@@ -83,22 +83,33 @@ roadmap and are treated as release-blocking:
 - `./gradlew ktlintCheck detekt lintDebug testDebugUnitTest assembleDebug` + policy scan.
 - Manual UI QA on emulator/device (EN LTR, AR RTL, light/dark) recorded when available.
 
-### Phase 3 — Play & Stories (Interactive Stories Mode + Falling Treats) ✅ Done
+### Phase 3 — Play & Stories (Interactive Stories Mode + Zaki 3D Treat Dash) ✅ Done
 
-**Falling Treats mini-game**
-- 45-second drag-and-catch round rendered on Compose Canvas (no tilt or permissions):
-  drag or tap along the bottom of the arena to move the woven basket.
+**Zaki 3D Treat Dash mini-game (upgraded from Falling Treats)**
+- 45-second, 3D-perspective lane-runner round rendered on Compose Canvas (no tilt or
+  permissions). Zaki runs in one of three perspective lanes on a vanishing-point track
+  with parallax sky and dunes; swipe left/right to change lanes, swipe up to jump low
+  obstacles, swipe down to duck under high bars, or tap a lane to move there.
+- Perspective-scaled, 3D-shaded treats, coins, low barriers and high bars rush from the
+  horizon toward Zaki with depth sorting, ground shadows and near/far rendering layers.
+  The player Zaki is assembled from the stage/outfit-aware mascot primitives with run,
+  jump, duck, lane-lean and combo-aura animation; a pure `TreatDashEngine` drives the
+  simulation independently of the legacy `FallingTreatsEngine`.
 - Stage-scaled difficulty and unlocked treats: berries (+1 token, Baby), crunchy crickets
-  (+2, Kid), figs (+2, Teen), and pomegranates (+3, Adult), with increasing fall speed,
-  spawn rate, and speed ramp plus stage-specific lives and basket width.
-- Live HUD (score, hearts/lives, round time bar), READY overlay with mascot, instructions
-  and treat legend, and FINISHED overlay showing caught treats and the token reward.
+  (+2, Kid), figs (+2, Teen), and pomegranates (+3, Adult), with increasing approach
+  speed, spawn rate, speed ramp, obstacle chance and stage-specific lives.
+- Chained treat and coin catches build a combo whose multiplier rises every 5 catches;
+  missed treats and obstacle hits reset the combo, and hitting an obstacle also costs a
+  life. The round ends at time-up or when lives run out.
+- Live HUD (score, combo, hearts/lives, round time bar), READY overlay with mascot,
+  instructions and treat legend, and FINISHED overlay showing caught treats, best combo,
+  the token reward and time-up/out-of-lives messaging.
 - Round score is submitted through the existing daily-capped
   `GameRepository.earnTokens(TokenSource.MINI_GAME, amount)` hook; the result overlay
   reports granted, partially capped (daily cap), daily-cap reached, balance-limit, and
   zero-catch outcomes.
-- Settings-aware SFX and haptics through `ZakiFeedback`; a round pauses while the story
-  player is open.
+- Settings-aware SFX and haptics through `ZakiFeedback` (catch, miss, reward, obstacle
+  hit, jump/duck/lane feedback); a round pauses while the story player is open.
 
 **Interactive Stories Mode alongside Jokes**
 - "Tell a Story" and "Tell a Joke" actions on Home and Play. The full-screen story player
@@ -114,8 +125,9 @@ roadmap and are treated as release-blocking:
   `BuiltIn` / `Generated` content models, so Phase 4/5 AI stories and jokes can plug in
   with silent offline fallback.
 - Unit tests cover story/joke library coverage, selection rules and cycle reset, the
-  stories view model, Falling Treats config/engine/scoring/finishes, feedback gating, and
-  mini-game reward mapping.
+  stories view model, Zaki 3D Treat Dash config/engine/scoring/finishes, feedback gating,
+  and mini-game reward mapping. The original Falling Treats engine and tests remain for
+  compatibility.
 
 ### Phase 4 — AI backend (Cloudflare Worker) ✅ Done
 
@@ -267,11 +279,11 @@ Notes (Phase 4):
 | --- | --- | --- |
 | Format | `./gradlew ktlintCheck` | ✅ Passed |
 | Static analysis | `./gradlew detekt` | ✅ Passed (0 issues) |
-| Lint | `./gradlew lintDebug` | ✅ Passed (0 errors; 26 informational dependency-version warnings) |
-| Unit tests | `./gradlew testDebugUnitTest` | ✅ Passed (181 tests across 33 classes, 0 failures) |
+| Lint | `./gradlew lintDebug` | ✅ Passed (0 errors; 24 informational dependency-version warnings) |
+| Unit tests | `./gradlew testDebugUnitTest` | ✅ Passed (198 tests across 35 classes, 0 failures) |
 | Build | `./gradlew assembleDebug` | ✅ Passed |
 | Worker check | `cd server && npm run check` | ✅ Passed (typecheck + 53 Vitest tests) |
-| Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; 271 `<string>` + 18 `<plurals>` keys with matching EN/AR sets) |
+| Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; 294 `<string>` + 18 `<plurals>` keys with matching EN/AR sets) |
 | Manual UI & device QA | Mic/STT, TTS/DSP audio, TalkBack, EN LTR / AR RTL, light/dark, 200% font scale | ⏳ UNVERIFIED until a device/emulator is available |
 | Live AI integration | `wrangler deploy` + real Worker calls from the app | ⏳ UNVERIFIED — no Cloudflare account or provider keys in this environment |
 
@@ -303,10 +315,10 @@ Notes (Phase 5):
 | Version finalization | `app/build.gradle.kts`: versionName `1.0.0`, versionCode `1`; app name `Zaki` / `زكي`; package `app.zaki.pet` | ✅ Done |
 | Local release keystore | `zaki-release.jks` + `keystore.properties` generated locally, both git-ignored; certificate SHA-256 `F7:5D:70:B0:32:C4:7A:32:BA:A6:2D:69:6A:CD:59:8F:3D:49:9C:BA:2F:91:5D:8A:AF:F0:65:79:05:09:2C:FD` | ✅ Generated, not committed |
 | Release gate | `./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest assembleRelease bundleRelease` | ✅ Passed |
-| Release tests | `testReleaseUnitTest` | ✅ 181 tests across 33 classes, 0 failures |
-| Release lint | `lintRelease` | ✅ 0 errors; 24 dependency-version warnings |
-| Signed APK | `release/zaki-1.0.0-release.apk` (~2.9 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
-| Signed AAB | `release/zaki-1.0.0-release.aab` (~6.3 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
+| Release tests | `testReleaseUnitTest` | ✅ 198 tests across 35 classes, 0 failures |
+| Release lint | `lintRelease` | ✅ 0 errors; 25 dependency-version warnings |
+| Signed APK | `release/zaki-1.0.0-release.apk` (~3.0 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
+| Signed AAB | `release/zaki-1.0.0-release.aab` (~6.4 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
 | ProGuard/R8 mapping | `release/mapping-1.0.0.txt` copied for Play deobfuscation upload; artifacts and mapping git-ignored under `release/` | ✅ Generated, not committed |
 | Checksums | `release/SHA256SUMS.txt` for APK, AAB, mapping | ✅ Generated |
 | Smart AI in artifacts | `BuildConfig.AI_WORKER_BASE_URL` is empty in these artifacts → Classic Mode only until rebuilt with a deployed Worker URL | ⚠️ Documented |
@@ -349,18 +361,31 @@ Notes (release package):
   generated types preserved.
 
 
-## Post-release 1.0.0 update — companion, rooms & AI Worker URL
+## Post-release 1.0.0 update — 3D companion, Treat Dash, 3D rooms & AI Worker URL
 
-- **2.5D mascot & interactions:** layered soft shading/highlights on the fennec fox mascot,
-  eyes that follow touch/cursor, ear twitches, expressive eyebrows, animated mouth with
-  lip-sync during spoken replies, and squash-and-stretch reactions to poke, tickle, pet
-  and tap interactions.
-- **Interactive rooms (same shop IDs, prices, unlock stages and economy):** Living Room
-  (sunny couch, rug, animated fireplace embers), Kitchen (warm cabinets, stove; feeding
-  animates flying food and crunching with delayed munch SFX), Bathroom (mirror, vanity, tub;
-  playing spawns soap bubbles and shower splashes), and Bedroom (moonlit window with
-  twinkling stars, dim night lighting and floating Zzz). Legacy room IDs are mapped in
+- **3D-perspective mascot & interactions:** `ZakiMascot` applies a real camera
+  (`graphicsLayer` `cameraDistance` plus touch/cursor-driven `rotationX`/`rotationY`),
+  layered head/body tilt, volumetric shading (highlights, neck ambient occlusion, head rim
+  light), a dynamic ground shadow, blinking eyes with pupil tracking, lip-sync during
+  spoken replies, an animated mouth with an override hook for feeding, and
+  squash-and-stretch reactions to poke, tickle, pet and tap interactions.
+- **3D-depth interactive rooms (same shop IDs, prices, unlock stages and economy):**
+  perspective vanishing-point floor and lane lines, pointer-driven parallax backdrop and
+  foreground layers, and room-specific 3D effects. Kitchen feeding launches 3D-shaded food
+  on a parabolic trajectory toward Zaki's mouth with perspective shrinking, open-mouth
+  anticipation, chewing/crunching, gravity crumbs, sparkles and delayed crunch SFX.
+  Bathroom play spawns 3D-shaded soap bubbles, shower drops, ripples and splashes.
+  Living Room keeps animated fireplace embers; Bedroom adds night lighting, moonbeam,
+  moon glow, twinkling stars and floating 3D Zzz. Legacy room IDs remain mapped in
   `GameVisuals` so existing saves keep their unlocks.
+- **Zaki 3D Treat Dash:** replaced the drag-and-catch Falling Treats UI with a 3-lane,
+  3D-perspective runner/catcher. Swipe left/right to switch lanes, swipe up to jump low
+  obstacles and swipe down to duck high bars; perspective-scaled, 3D-shaded treats, coins,
+  low/high obstacles and a stage/outfit-aware runner Zaki are depth-sorted across far and
+  near layers. Speed ramps through the round, combos multiply treat/coin score every five
+  catches, obstacle hits cost lives, and round rewards use the existing daily-capped token
+  hook. Tap-to-lane and accessibility custom actions remain available; the legacy
+  `FallingTreatsEngine` and its tests are retained for compatibility.
 - **Feedback:** expanded `ZakiSoundEffect` and `ZakiHapticCue` mappings for room play,
   feed/crunch, bubble/splash, night/rest, open/page/catch/miss/reward and mascot
   interactions through `DeviceZakiTonePlayer`, `ZakiFeedbackHost` and `HomeRoomFeedback`.
@@ -368,10 +393,11 @@ Notes (release package):
   save, reset and live-test a custom AI Worker URL persisted in DataStore. `AiModule` and
   `WorkerAiGateway` resolve the saved URL or `BuildConfig.AI_WORKER_BASE_URL` per request;
   the Test Smart AI action sends a real test chat and reports provider/model or a clear
-  failure status. No provider keys are stored in the app.
-- **Verification:** `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, 181 debug and 181
-  release unit tests (33 classes, 0 failures), `assembleDebug`, `assembleRelease`,
-  `bundleRelease`, and `scripts/policy-scan.sh` (0 errors) all passed; APK v2 and AAB
-  signatures reverified. Manual on-device visual/TTS/TalkBack/RTL QA and live Worker deploy
-  with real provider keys remain unverified until a device and Cloudflare account are
-  available.
+  failure status. No provider keys are stored in the app. The signed artifacts are built
+  with an empty `AI_WORKER_BASE_URL` (Classic Mode default; custom URL saved on-device).
+- **Verification:** `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, 198 debug and 198
+  release unit tests (35 classes, 0 failures), `assembleDebug`, `assembleRelease`,
+  `bundleRelease`, and `scripts/policy-scan.sh` (0 errors; 294 `<string>` + 18 `<plurals>`
+  keys matched across EN/AR) all passed; APK v2 and AAB signatures reverified. Manual
+  on-device visual/TTS/TalkBack/RTL QA and live Worker deploy with real provider keys
+  remain unverified until a device and Cloudflare account are available.

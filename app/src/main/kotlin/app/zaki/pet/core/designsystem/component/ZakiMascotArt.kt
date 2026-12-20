@@ -28,7 +28,6 @@ import app.zaki.pet.core.designsystem.theme.ZakiFurMid
 import app.zaki.pet.core.designsystem.theme.ZakiFurOutline
 import app.zaki.pet.core.designsystem.theme.ZakiFurShade
 import app.zaki.pet.core.designsystem.theme.ZakiGold
-import app.zaki.pet.core.designsystem.theme.ZakiGroundShadow
 import app.zaki.pet.core.designsystem.theme.ZakiHeartPink
 import app.zaki.pet.core.designsystem.theme.ZakiLeaf
 import app.zaki.pet.core.designsystem.theme.ZakiLeafShade
@@ -55,14 +54,6 @@ internal fun DrawScope.drawMascotHalo(haloColor: Color) {
         ),
         radius = 52f,
         center = Offset(54f, 56f)
-    )
-}
-
-internal fun DrawScope.drawGroundShadow() {
-    drawOval(
-        color = ZakiGroundShadow.copy(alpha = 0.18f),
-        topLeft = Offset(26f, 100f),
-        size = Size(56f, 8f)
     )
 }
 

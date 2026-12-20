@@ -265,9 +265,9 @@
 
     <!-- Play -->
     <string name="play_title">العب</string>
-    <string name="play_treats_title">الحلوى المتساقطة</string>
-    <string name="play_mascot_desc">زكي جاهز للعب الحلوى المتساقطة</string>
-    <string name="play_ready_instructions">اسحب على طول أسفل الشاشة لالتقاط الحلوى المفضلة لدى زكي قبل أن تسقط من أمامه.</string>
+    <string name="play_treats_title">انطلاقة حلوى زكي ثلاثية الأبعاد</string>
+    <string name="play_mascot_desc">زكي جاهز لانطلاقة الحلوى ثلاثية الأبعاد</string>
+    <string name="play_ready_instructions">اسحب يمينًا أو يسارًا لتغيير المسار، واسحب لأعلى للقفز فوق العوائق المنخفضة، ولأسفل للانحناء تحت العوائق المرتفعة. اجمع الحلوى والعملات وهي تندفع نحوك!</string>
     <string name="play_legend_title">الحلوى في هذه الجولة</string>
     <plurals name="play_legend_item">
         <item quantity="zero">%1$s · +%2$d رمز</item>
@@ -296,7 +296,14 @@
         <item quantity="many">تبقى %1$d ثانية</item>
         <item quantity="other">تبقى %1$d ثانية</item>
     </plurals>
-    <string name="cd_play_arena">ساحة لعبة الحلوى المتساقطة. اسحب جانبيًا لتحريك السلة.</string>
+    <string name="cd_play_arena">ساحة انطلاقة الحلوى ثلاثية الأبعاد مع زكي. اسحب يمينًا أو يسارًا لتغيير المسار، ولأعلى للقفز، ولأسفل للانحناء.</string>
+    <string name="cd_play_move_left">انتقل إلى المسار الأيسر</string>
+    <string name="cd_play_move_right">انتقل إلى المسار الأيمن</string>
+    <string name="cd_play_jump">اقفز فوق العوائق المنخفضة</string>
+    <string name="cd_play_duck">انحنِ تحت العوائق المرتفعة</string>
+    <string name="play_hud_combo">تسلسل %1$d</string>
+    <string name="cd_play_combo">التسلسل: %1$d، المضاعف ×%2$d</string>
+    <string name="play_result_best_combo">أفضل تسلسل: %1$d</string>
     <string name="play_result_time_title">انتهى الوقت!</string>
     <string name="play_result_lives_title">نفدت الأرواح!</string>
     <plurals name="play_result_caught">

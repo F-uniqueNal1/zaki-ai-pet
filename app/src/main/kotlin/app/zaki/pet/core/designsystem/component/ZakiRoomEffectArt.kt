@@ -3,7 +3,6 @@ package app.zaki.pet.core.designsystem.component
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import app.zaki.pet.core.designsystem.theme.ZakiBlush
@@ -16,15 +15,16 @@ import app.zaki.pet.core.designsystem.theme.ZakiLeaf
 import app.zaki.pet.core.designsystem.theme.ZakiRoomPalette
 import app.zaki.pet.core.designsystem.theme.ZakiRoomStyle
 import app.zaki.pet.core.designsystem.theme.ZakiSparkleCream
-import app.zaki.pet.core.designsystem.theme.ZakiWaterDeep
-import app.zaki.pet.core.designsystem.theme.ZakiWaterDrop
 import app.zaki.pet.core.designsystem.theme.ZakiZzzGold
 import kotlin.math.cos
+import kotlin.math.pow
 import kotlin.math.sin
 
 private const val HALF = 0.5f
 private const val FULL = 1f
 private const val TAU = 6.2831855f
+private const val FEED_FLIGHT_END = 0.64f
+private const val DEG_TO_RAD = 0.017453292f
 
 internal fun DrawScope.drawZakiRoomEffect(
     roomStyle: ZakiRoomStyle,
@@ -112,7 +112,7 @@ private fun DrawScope.drawKitchenRoomEffect(palette: ZakiRoomPalette, effect: Za
     val side = minOf(width, height)
     when (effect) {
         ZakiRoomEffect.FEED -> {
-            drawFeedFlight(t = t)
+            drawKitchenFeeding3D(palette = palette, t = t, phase = phase)
             drawKitchenSteam(palette = palette, phase = t * 0.8f)
         }
         ZakiRoomEffect.PLAY -> {
@@ -165,16 +165,16 @@ private fun DrawScope.drawBathroomRoomEffect(palette: ZakiRoomPalette, effect: Z
     val height = size.height
     when (effect) {
         ZakiRoomEffect.PLAY -> {
-            drawSoapBubbles(t = t, phase = phase, originY = height * 0.74f, count = 11)
-            drawShowerSplash(palette = palette, t = t)
+            drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.76f, count = 12)
+            drawShowerSplash3D(palette = palette, t = t)
         }
         ZakiRoomEffect.REST -> {
-            drawShowerSplash(palette = palette, t = t)
-            drawSoapBubbles(t = t, phase = phase, originY = height * 0.72f, count = 7)
+            drawShowerSplash3D(palette = palette, t = t)
+            drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.74f, count = 8)
         }
-        ZakiRoomEffect.FEED -> drawSoapBubbles(t = t, phase = phase, originY = height * 0.72f, count = 9)
+        ZakiRoomEffect.FEED -> drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.74f, count = 10)
         ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET -> {
-            drawSoapBubbles(t = t, phase = phase, originY = height * 0.68f, count = 6)
+            drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.70f, count = 7)
         }
         ZakiRoomEffect.NONE -> Unit
     }
@@ -207,65 +207,151 @@ private fun DrawScope.drawBedroomRoomEffect(effect: ZakiRoomEffect, t: Float, ph
     }
 }
 
-private fun DrawScope.drawFeedFlight(t: Float) {
+private fun DrawScope.drawKitchenFeeding3D(palette: ZakiRoomPalette, t: Float, phase: Float) {
     val width = size.width
     val height = size.height
     val side = minOf(width, height)
     val mouth = mascotMouth()
-    val start = Offset(width * 0.86f, height * 0.88f)
-    val control = Offset(width * 0.72f, height * 0.26f)
-    val flightT = (t / 0.66f).coerceIn(0f, FULL)
-    if (t < 0.68f) {
+    val start = Offset(width * 0.80f, height * 0.90f)
+    val control = Offset(width * 0.58f, height * 0.16f)
+    val flightT = (t / FEED_FLIGHT_END).coerceIn(0f, FULL)
+    if (t < FEED_FLIGHT_END) {
         val position = quadraticPoint(start, control, mouth, flightT)
-        drawTreat(center = position, radius = side * 0.044f * (1f - 0.25f * flightT), isCookie = false)
-        val trailAlpha = (1f - flightT) * 0.6f
-        for (index in 1..3) {
-            val trailT = (flightT - index * 0.07f).coerceAtLeast(0f)
+        val depthScale = 1f - 0.64f * flightT.pow(1.25f)
+        val radius = side * 0.064f * depthScale
+        val groundShadow = Offset(position.x + radius * 0.12f, position.y + radius * 1.5f)
+        drawOval(
+            color = ZakiCrumbDark.copy(alpha = 0.16f + 0.14f * flightT),
+            topLeft = Offset(groundShadow.x - radius * 0.82f, groundShadow.y - radius * 0.20f),
+            size = Size(radius * 1.64f, radius * 0.40f)
+        )
+        drawFeedingFood3D(
+            center = position,
+            radius = radius,
+            rotation = flightT * 540f,
+            palette = palette
+        )
+        for (index in 1..4) {
+            val trailT = (flightT - index * 0.06f).coerceAtLeast(0f)
+            val trailPos = quadraticPoint(start, control, mouth, trailT)
+            val trailRadius = side * 0.016f * (1f - index * 0.18f) * depthScale
             drawCircle(
-                color = ZakiCrumbLight.copy(alpha = trailAlpha * (1f - index * 0.25f)),
-                radius = side * 0.012f / index,
-                center = quadraticPoint(start, control, mouth, trailT)
+                color = ZakiCrumbLight.copy(alpha = (FULL - flightT) * 0.42f / index),
+                radius = trailRadius,
+                center = trailPos
             )
         }
     } else {
-        drawCrunchBurst(mouth = mouth, localT = ((t - 0.68f) / 0.32f).coerceIn(0f, FULL))
+        val localT = ((t - FEED_FLIGHT_END) / (FULL - FEED_FLIGHT_END)).coerceIn(0f, FULL)
+        val alpha = (FULL - localT * 0.88f).coerceIn(0f, FULL)
+        drawOval(
+            color = ZakiCrumbLight.copy(alpha = alpha * 0.24f),
+            topLeft = Offset(mouth.x - side * 0.05f, mouth.y - side * 0.03f),
+            size = Size(side * 0.10f, side * 0.07f)
+        )
+        for (index in 0 until 11) {
+            val angle = (index * 33f + 12f) * DEG_TO_RAD
+            val speed = 0.055f + (index % 4) * 0.022f
+            val travel = side * speed * localT * 1.9f
+            val arc = -side * (0.020f + (index % 3) * 0.010f) * localT
+            val gravity = side * 0.145f * localT * localT
+            val crumbCenter = mouth + Offset(cos(angle) * travel, arc + sin(angle) * travel * 0.55f + gravity)
+            val crumbRadius = side * (0.016f - (index % 3) * 0.002f) * (1f - localT * 0.45f)
+            drawCrumb3D(center = crumbCenter, radius = crumbRadius, alpha = alpha)
+        }
+        drawChewSparkles(
+            center = mouth + Offset(0f, -side * 0.015f),
+            radius = side * (0.055f + localT * 0.075f),
+            alpha = (FULL - localT) * 0.85f
+        )
+        drawSoftGlow(
+            center = mouth,
+            radius = side * 0.16f,
+            alpha = (FULL - localT) * 0.26f
+        )
+    }
+    drawRisingHearts(
+        t = t,
+        phase = phase,
+        count = 4,
+        baseY = height * 0.66f,
+        spread = 0.26f
+    )
+}
+
+private fun DrawScope.drawSoapBubbles3D(t: Float, phase: Float, originY: Float, count: Int) {
+    val width = size.width
+    val height = size.height
+    val side = minOf(width, height)
+    for (index in 0 until count) {
+        val delay = index * 0.035f
+        val local = ((t - delay) / (FULL - delay)).coerceIn(0f, FULL)
+        if (local <= 0f) continue
+        val lane = (index * 0.173f) % 0.78f + 0.11f
+        val drift = sineWave(phase + t, offset = index * 0.19f, cycles = 2f) * side * 0.035f
+        val x = (width * lane + drift).coerceIn(side * 0.04f, width - side * 0.04f)
+        val y = originY - local * height * 0.52f
+        val depth = 0.42f + (index % 4) * 0.19f
+        val radius = side * (0.016f + (index % 3) * 0.009f + local * 0.010f) * depth
+        drawSoapBubble3D(
+            center = Offset(x, y),
+            radius = radius,
+            alpha = ((FULL - local * 0.72f) * (0.55f + depth * 0.45f)).coerceIn(0.1f, FULL),
+            drift = sineWave(phase, offset = index * 0.23f, cycles = 2f)
+        )
     }
 }
 
-private fun DrawScope.drawCrunchBurst(mouth: Offset, localT: Float) {
-    val side = minOf(size.width, size.height)
-    val alpha = (FULL - localT).coerceIn(0f, FULL)
-    val radius = side * (0.03f + localT * 0.10f)
+private fun DrawScope.drawShowerSplash3D(palette: ZakiRoomPalette, t: Float) {
+    val width = size.width
+    val height = size.height
+    val side = minOf(width, height)
+    val headX = width * 0.815f
+    val headY = height * 0.20f
     for (index in 0 until 8) {
-        val angle = index * TAU / 8f + localT * 0.4f
-        val direction = Offset(cos(angle), sin(angle))
-        val crumbCenter = mouth + direction * radius
-        if (index % 2 == 0) {
-            drawCircle(
-                color = ZakiCrumbLight.copy(alpha = alpha),
-                radius = side * 0.020f * (1f - localT * 0.5f),
-                center = crumbCenter
-            )
-            drawCircle(
-                color = ZakiCrumbDark.copy(alpha = alpha * 0.8f),
-                radius = side * 0.009f,
-                center = crumbCenter + direction * side * 0.012f
-            )
-        } else {
-            drawLine(
-                color = ZakiCrumbLight.copy(alpha = alpha),
-                start = mouth + direction * side * 0.04f,
-                end = mouth + direction * radius,
-                strokeWidth = side * 0.012f,
-                cap = StrokeCap.Round
-            )
-        }
+        val local = (t * 1.35f - index * 0.032f).coerceIn(0f, FULL)
+        if (local <= 0f) continue
+        val depth = 0.5f + (index % 3) * 0.24f
+        val dropX =
+            headX + (index - 3.5f) * side * 0.026f +
+                sineWave(t, offset = index * 0.11f, cycles = 2f) * side * 0.012f
+        val dropY = headY + local * height * 0.64f
+        drawShowerDrop3D(
+            x = dropX,
+            y = dropY,
+            radius = side * 0.011f * depth,
+            alpha = ((FULL - local) * 0.92f).coerceIn(0f, 0.92f),
+            depth = depth
+        )
     }
-    drawCircle(
-        color = ZakiSparkleCream.copy(alpha = alpha * 0.55f),
-        radius = side * 0.022f,
-        center = mouth
+    val rippleRadius = side * (0.05f + 0.21f * t)
+    drawOval(
+        color = palette.water.copy(alpha = (FULL - t) * 0.24f),
+        topLeft = Offset(width * 0.52f - rippleRadius * 1.2f, height * 0.82f - rippleRadius * 0.30f),
+        size = Size(rippleRadius * 2.4f, rippleRadius * 0.60f)
     )
+    drawShowerRipple3D(
+        center = Offset(width * 0.52f, height * 0.82f),
+        radius = rippleRadius,
+        alpha = ((FULL - t) * 0.80f).coerceIn(0f, 0.80f)
+    )
+    drawShowerRipple3D(
+        center = Offset(width * 0.52f, height * 0.82f),
+        radius = rippleRadius * 0.62f,
+        alpha = ((FULL - t) * 0.55f).coerceIn(0f, 0.55f)
+    )
+    for (index in 0 until 6) {
+        val angle = (-0.9f + index * 0.36f) * TAU / 4f
+        val splashRadius = side * t * 0.21f
+        val depth = 0.55f + (index % 3) * 0.22f
+        drawShowerDrop3D(
+            x = width * 0.52f + cos(angle) * splashRadius,
+            y = height * 0.80f + sin(angle) * splashRadius * 0.55f,
+            radius = side * 0.008f * depth,
+            alpha = ((FULL - t) * 0.8f).coerceIn(0f, 0.8f),
+            depth = depth
+        )
+    }
 }
 
 private fun DrawScope.drawTreat(center: Offset, radius: Float, isCookie: Boolean) {
@@ -318,71 +404,6 @@ private fun DrawScope.drawTreat(center: Offset, radius: Float, isCookie: Boolean
                 radius * 0.8f,
                 radius * 0.34f
             )
-        )
-    }
-}
-
-private fun DrawScope.drawSoapBubbles(t: Float, phase: Float, originY: Float, count: Int) {
-    val width = size.width
-    val height = size.height
-    val side = minOf(width, height)
-    for (index in 0 until count) {
-        val delay = index * 0.045f
-        val local = ((t - delay) / (FULL - delay)).coerceIn(0f, FULL)
-        if (local <= 0f) continue
-        val lane = (index * 0.173f) % 0.78f + 0.11f
-        val drift = sineWave(phase + t, offset = index * 0.19f, cycles = 2f) * side * 0.035f
-        val x = (width * lane + drift).coerceIn(side * 0.03f, width - side * 0.03f)
-        val y = originY - local * height * 0.50f
-        val radius = side * (0.014f + (index % 3) * 0.010f + local * 0.010f)
-        drawBubble(
-            center = Offset(x, y),
-            radius = radius,
-            alpha = (1f - local * 0.7f).coerceIn(0.1f, 1f)
-        )
-    }
-}
-
-private fun DrawScope.drawShowerSplash(palette: ZakiRoomPalette, t: Float) {
-    val width = size.width
-    val height = size.height
-    val side = minOf(width, height)
-    val headX = width * 0.815f
-    val headY = height * 0.20f
-    for (index in 0 until 7) {
-        val local = (t * 1.35f - index * 0.035f).coerceIn(0f, FULL)
-        if (local <= 0f) continue
-        val dropX =
-            headX + (index - 3) * side * 0.026f + sineWave(t, offset = index * 0.11f, cycles = 2f) * side * 0.012f
-        val dropY = headY + local * height * 0.62f
-        val alpha = ((1f - local) * 0.9f).coerceIn(0f, 0.9f)
-        drawLine(
-            color = ZakiWaterDrop.copy(alpha = alpha),
-            start = Offset(dropX, dropY - side * 0.042f),
-            end = Offset(dropX, dropY),
-            strokeWidth = side * 0.014f,
-            cap = StrokeCap.Round
-        )
-        drawCircle(color = ZakiWaterDeep.copy(alpha = alpha), radius = side * 0.012f, center = Offset(dropX, dropY))
-    }
-    val rippleRadius = side * (0.05f + 0.20f * t)
-    drawOval(
-        color = palette.water.copy(alpha = (FULL - t) * 0.65f),
-        topLeft = Offset(width * 0.52f - rippleRadius, height * 0.82f - rippleRadius * 0.22f),
-        size = Size(rippleRadius * 2f, rippleRadius * 0.44f),
-        style = Stroke(width = side * 0.012f)
-    )
-    for (index in 0 until 5) {
-        val angle = (-0.9f + index * 0.45f) * TAU / 4f
-        val splashRadius = side * t * 0.20f
-        val center = Offset(
-            x = width * 0.52f + cos(angle) * splashRadius,
-            y = height * 0.80f + sin(angle) * splashRadius * 0.55f
-        )
-        drawCircle(
-            color = ZakiWaterDrop.copy(alpha = (FULL - t) * 0.85f),
-            radius = side * 0.016f,
-            center = center
         )
     }
 }

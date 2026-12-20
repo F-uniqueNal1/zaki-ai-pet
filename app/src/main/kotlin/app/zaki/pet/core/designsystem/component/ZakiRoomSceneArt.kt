@@ -261,6 +261,28 @@ private fun DrawScope.drawBedroomBackdrop(palette: ZakiRoomPalette, decoration: 
     val height = size.height
     val side = minOf(width, height)
     val floorTop = height * 0.78f
+    drawBedroomNightBase(
+        palette = palette,
+        accent = accent,
+        phase = phase,
+        floorTop = floorTop
+    )
+    drawBedroomMoonlight(
+        accent = accent,
+        floorTop = floorTop
+    )
+    drawRect(
+        color = decoration.copy(alpha = 0.03f),
+        topLeft = Offset(0f, 0f),
+        size = Size(width, height)
+    )
+}
+
+@Suppress("MagicNumber")
+private fun DrawScope.drawBedroomNightBase(palette: ZakiRoomPalette, accent: Color, phase: Float, floorTop: Float) {
+    val width = size.width
+    val height = size.height
+    val side = minOf(width, height)
     drawRect(
         brush = Brush.verticalGradient(
             colors = listOf(ZakiRoomNightSoft.copy(alpha = 0.45f), palette.gradientStart.copy(alpha = 0.1f)),
@@ -310,10 +332,58 @@ private fun DrawScope.drawBedroomBackdrop(palette: ZakiRoomPalette, decoration: 
         size = Size(width * 0.38f, side * 0.09f),
         style = Stroke(width = 1.2f)
     )
+}
+
+@Suppress("MagicNumber")
+private fun DrawScope.drawBedroomMoonlight(accent: Color, floorTop: Float) {
+    val width = size.width
+    val height = size.height
+    val side = minOf(width, height)
     drawRect(
-        color = decoration.copy(alpha = 0.04f),
-        topLeft = Offset(0f, 0f),
+        brush = Brush.verticalGradient(
+            colors = listOf(
+                ZakiRoomNight.copy(alpha = 0.30f),
+                ZakiRoomNight.copy(alpha = 0.06f),
+                ZakiRoomNight.copy(alpha = 0.18f)
+            ),
+            startY = 0f,
+            endY = height
+        ),
         size = Size(width, height)
+    )
+    val moonBeam = Path().apply {
+        moveTo(width * 0.80f, 0f)
+        lineTo(width * 0.96f, 0f)
+        lineTo(width * 0.66f, floorTop + side * 0.10f)
+        lineTo(width * 0.40f, floorTop + side * 0.10f)
+        close()
+    }
+    drawPath(
+        path = moonBeam,
+        brush = Brush.verticalGradient(
+            colors = listOf(ZakiSparkleCream.copy(alpha = 0.16f), ZakiSparkleCream.copy(alpha = 0.02f)),
+            startY = 0f,
+            endY = floorTop + side * 0.10f
+        )
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(accent.copy(alpha = 0.20f), accent.copy(alpha = 0f)),
+            center = Offset(width * 0.86f, height * 0.16f),
+            radius = side * 0.20f
+        ),
+        radius = side * 0.20f,
+        center = Offset(width * 0.86f, height * 0.16f)
+    )
+    drawCircle(
+        color = ZakiSparkleCream.copy(alpha = 0.72f),
+        radius = side * 0.036f,
+        center = Offset(width * 0.86f, height * 0.16f)
+    )
+    drawCircle(
+        color = ZakiRoomNightSoft.copy(alpha = 0.86f),
+        radius = side * 0.030f,
+        center = Offset(width * 0.875f, height * 0.152f)
     )
 }
 
@@ -343,8 +413,8 @@ internal fun DrawScope.drawZakiRoomForeground(
         ZakiRoomStyle.KITCHEN -> drawKitchenSteam(palette = palette, phase = phase)
         ZakiRoomStyle.BATHROOM -> drawBathroomBubbles(palette = palette, phase = phase)
         ZakiRoomStyle.BEDROOM -> {
-            drawRect(color = ZakiRoomNight.copy(alpha = 0.20f), size = size)
-            drawBedroomAmbientZzz(phase = phase)
+            drawRect(color = ZakiRoomNight.copy(alpha = 0.12f), size = size)
+            drawBedroomAmbientZzz(palette = palette, phase = phase)
         }
     }
 }
@@ -397,43 +467,91 @@ private fun DrawScope.drawBathroomBubbles(palette: ZakiRoomPalette, phase: Float
     val width = size.width
     val height = size.height
     val side = minOf(width, height)
-    for (index in 0 until 8) {
+    drawOval(
+        brush = Brush.radialGradient(
+            colors = listOf(palette.water.copy(alpha = 0.28f), palette.water.copy(alpha = 0f)),
+            center = Offset(width * 0.76f, height * 0.70f),
+            radius = side * 0.34f
+        ),
+        topLeft = Offset(width * 0.42f, height * 0.56f),
+        size = Size(width * 0.68f, side * 0.30f)
+    )
+    for (index in 0 until 9) {
         val rise = (phase + index * 0.13f) % 1f
-        val bubbleX =
-            width * (0.66f + index * 0.035f) + sineWave(phase, offset = index * 0.21f, cycles = 3f) * side * 0.022f
-        val bubbleY = height * 0.68f - rise * height * 0.34f
-        val radius = side * (0.012f + (index % 3) * 0.008f)
+        val depth = 0.42f + (index % 4) * 0.19f
+        val drift = sineWave(phase, offset = index * 0.21f, cycles = 3f)
+        val bubbleX = width * (0.62f + index * 0.036f) + drift * side * 0.030f * depth
+        val bubbleY = height * 0.72f - rise * height * 0.40f
+        val radius = side * (0.010f + (index % 3) * 0.007f) * (0.6f + depth * 0.8f)
         if (bubbleX < width + radius) {
-            drawBubble(
+            drawSoapBubble3D(
                 center = Offset(bubbleX.coerceAtMost(width - radius), bubbleY),
                 radius = radius,
-                alpha = (1f - rise * 0.55f).coerceIn(0.2f, 1f)
+                alpha = ((1f - rise * 0.50f) * (0.55f + depth * 0.45f)).coerceIn(0.18f, 1f),
+                drift = drift * depth
             )
         }
     }
     drawOval(
-        color = palette.water.copy(alpha = 0.35f + 0.15f * sineWave(phase, cycles = 2f)),
-        topLeft = Offset(width * 0.70f, height * 0.64f),
-        size = Size(width * 0.18f, side * 0.025f)
+        brush = Brush.radialGradient(
+            colors = listOf(palette.water.copy(alpha = 0.55f), palette.water.copy(alpha = 0f)),
+            center = Offset(width * 0.80f, height * 0.66f),
+            radius = side * 0.14f
+        ),
+        topLeft = Offset(width * 0.64f, height * 0.60f),
+        size = Size(width * 0.30f, side * 0.07f)
     )
 }
 
-private fun DrawScope.drawBedroomAmbientZzz(phase: Float) {
+private fun DrawScope.drawBedroomAmbientZzz(palette: ZakiRoomPalette, phase: Float) {
     val width = size.width
     val height = size.height
     val side = minOf(width, height)
-    for (index in 0 until 2) {
-        val drift = (phase * 0.7f + index * 0.45f) % 1f
-        val alpha = 0.36f * (1f - drift * 0.6f) * (0.6f + 0.4f * sineWave(phase, offset = index * 0.3f, cycles = 2f))
+    drawRect(
+        brush = Brush.horizontalGradient(
+            colors = listOf(
+                ZakiRoomNight.copy(alpha = 0.32f),
+                ZakiRoomNight.copy(alpha = 0.06f),
+                ZakiRoomNight.copy(alpha = 0.26f)
+            )
+        ),
+        size = Size(width, height)
+    )
+    drawCircle(
+        brush = Brush.radialGradient(
+            colors = listOf(palette.glow.copy(alpha = 0.22f), palette.glow.copy(alpha = 0f)),
+            center = Offset(width * 0.24f, height * 0.36f),
+            radius = side * 0.30f
+        ),
+        radius = side * 0.30f,
+        center = Offset(width * 0.24f, height * 0.36f)
+    )
+    for (index in 0 until 4) {
+        val drift = (phase * 0.7f + index * 0.34f) % 1f
+        val depth = 0.55f + index * 0.15f
+        val bob = sineWave(phase, offset = index * 0.3f, cycles = 2f) * side * 0.012f
+        val alpha = 0.50f * (1f - drift * 0.62f) * (0.65f + 0.35f * sineWave(phase, offset = index * 0.3f, cycles = 2f))
         val center = Offset(
-            x = width * 0.68f + drift * side * 0.10f + index * side * 0.045f,
-            y = height * 0.34f - drift * side * 0.10f - index * side * 0.035f
+            x = width * 0.66f + drift * side * 0.12f * depth + index * side * 0.038f,
+            y = height * 0.36f - drift * side * 0.12f * depth - index * side * 0.030f + bob
+        )
+        val glyphSize = side * (0.046f + index * 0.015f) * depth
+        drawZLetter(
+            center = center + Offset(glyphSize * 0.10f, glyphSize * 0.12f),
+            glyphSize = glyphSize,
+            color = ZakiRoomNight,
+            alpha = (alpha * 0.55f).coerceIn(0.05f, 0.5f)
         )
         drawZLetter(
             center = center,
-            glyphSize = side * (0.060f + index * 0.020f),
+            glyphSize = glyphSize,
             color = ZakiZzzGold,
-            alpha = alpha.coerceIn(0.05f, 0.6f)
+            alpha = alpha.coerceIn(0.08f, 0.72f)
+        )
+        drawCircle(
+            color = ZakiSparkleCream.copy(alpha = alpha * 0.45f),
+            radius = glyphSize * 0.12f,
+            center = center + Offset(-glyphSize * 0.55f, -glyphSize * 0.42f)
         )
     }
 }
