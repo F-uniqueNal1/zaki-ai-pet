@@ -184,7 +184,7 @@
 
       <section aria-labelledby="camera">
         <h2 id="camera">4. Camera and photos</h2>
-        <p>Photo Booth is optional. When you open it, Android asks for camera permission if it has not already been granted. If you decline, the rest of the app still works and you can enable the permission later in Android Settings.</p>
+        <p>Photo Booth is optional. When you first take a photo, Android asks for camera permission if it has not already been granted. If you decline, the rest of the app still works and you can enable the permission later in Android Settings.</p>
         <ul>
           <li><strong>How capture works:</strong> Zaki opens your device’s camera app to take the picture. The app receives only the photo you approve for the Zaki frame; it does not browse or read your existing gallery or photo library.</li>
           <li><strong>Where photos are stored:</strong> the captured image and a temporary JPEG created for sharing are stored in the app’s private cache under <code>shared_photos/</code>. They are not uploaded to the developer, Zaki’s AI service, or any analytics service.</li>
@@ -198,7 +198,7 @@
         <p>The app’s own manifest declares:</p>
         <ul>
           <li><code>android.permission.INTERNET</code> — used to contact Zaki’s AI service over HTTPS when Smart AI is active. Cleartext HTTP traffic is disabled.</li>
-          <li><code>android.permission.CAMERA</code> — requested only when you open Photo Booth, to take a photo with the device camera. The app does not access the camera in the background.</li>
+          <li><code>android.permission.CAMERA</code> — requested only when you take a photo in Photo Booth, to capture it with the device camera. The app does not access the camera in the background.</li>
         </ul>
         <p>Android libraries bundled into the release package add these permissions to the merged manifest:</p>
         <ul>

@@ -34,7 +34,7 @@ Adopt Zaki, a bilingual fennec fox virtual pet! Feed, play, explore 3D rooms, so
 - **Privacy policy URL:** hosted HTTPS URL of `privacy-policy-en.html`
 - **Permissions explanation (if prompted):** the app manifest declares `INTERNET`, used
   to contact Zaki's AI service when Smart AI is enabled, and `CAMERA`, requested only when
-  the user opens Photo Booth. Photos stay in the app private cache and are shared only
+  the user takes a photo in Photo Booth. Photos stay in the app private cache and are shared only
   through the user-initiated Android share sheet. The merged release manifest also
   contains `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` from the bundled
   (inactive) Play Billing library.

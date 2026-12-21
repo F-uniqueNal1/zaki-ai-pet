@@ -100,8 +100,8 @@ and is saved in your local chat history as described above.
 
 ## 4. Camera and photos
 
-Photo Booth is optional. When you open it, Android asks for camera permission if it has
-not already been granted. If you decline, the rest of the app still works and you can
+Photo Booth is optional. When you first take a photo, Android asks for camera permission
+if it has not already been granted. If you decline, the rest of the app still works and you can
 enable the permission later in Android Settings.
 
 - **How capture works:** Zaki opens your device's camera app to take the picture. The app
@@ -122,8 +122,8 @@ The app's own manifest declares:
 
 - `android.permission.INTERNET` — used to contact Zaki's AI service over HTTPS when Smart
   AI is active. Cleartext HTTP traffic is disabled.
-- `android.permission.CAMERA` — requested only when you open Photo Booth, to take a photo
-  with the device camera. The app does not access the camera in the background.
+- `android.permission.CAMERA` — requested only when you take a photo in Photo Booth, to
+  capture it with the device camera. The app does not access the camera in the background.
 
 Android libraries bundled into the release package add these permissions to the merged
 manifest:

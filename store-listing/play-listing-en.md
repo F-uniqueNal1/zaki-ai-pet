@@ -64,7 +64,7 @@ BUILT FOR FAMILIES
 • Light and dark themes.
 • Offline-first: pet care, the rooms, Zaki 3D Treat Dash, riddles, the Token Shop, offline stories and Classic Mode chat work without internet.
 • No ads, no app analytics or tracking, no account sign-up and no background music.
-• Internet access is used only for optional Smart AI. Camera access is requested only when you open Photo Booth; photos stay in the app's private storage and leave the device only when you choose to share them.
+• Internet access is used only for optional Smart AI. Camera access is requested only when you take a photo in Photo Booth; photos stay in the app's private storage and leave the device only when you choose to share them.
 • Conversation history stays in a separate local database that is excluded from cloud backup and device transfer.
 
 Zaki is waiting in his warm desert den. Start your friendship today!
@@ -108,7 +108,7 @@ or "educational curriculum" — none of these are verified claims.
 - Voice typing uses the Android system speech-recognition activity. The app does not
   request microphone permission and does not record or store audio.
 - The app's own manifest declares `INTERNET` and `CAMERA`. Internet is used only for
-  optional Smart AI. Camera access is requested only when the user opens Photo Booth;
+  optional Smart AI. Camera access is requested only when the user takes a photo in Photo Booth;
   captures and temporary share copies stay in the app's private cache and are shared only
   through the user-initiated Android share sheet. The app does not read the existing photo
   gallery and does not upload photos to the developer or AI service.
