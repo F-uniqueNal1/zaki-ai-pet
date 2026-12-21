@@ -18,4 +18,9 @@ enum class TopLevelDestination(val route: String, @param:StringRes val labelRes:
 
 object AppRoutes {
     const val SETTINGS = "settings"
+    const val RIDDLES = "riddles"
+    const val SPIN = "spin"
+    const val PHOTO_BOOTH = "photo_booth"
+    const val TROPHIES = "trophies"
+    const val PRIVACY = "privacy"
 }

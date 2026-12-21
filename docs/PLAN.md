@@ -185,7 +185,7 @@ roadmap and are treated as release-blocking:
 - On-device SFX and haptics for send, reply, and report actions honor Settings; no
   background music or new permissions beyond `INTERNET`.
 
-### Phase 6 — Families compliance, privacy & accessibility
+### Phase 6 — Families compliance, privacy & accessibility (in-app policy ✅; manual accessibility QA pending)
 
 - First-launch AI disclosure, privacy policy screen (in-app + hosted), Data Safety inputs,
   Families Policy self-check, content rating questionnaire notes, parental gate audit.
@@ -315,10 +315,10 @@ Notes (Phase 5):
 | Version finalization | `app/build.gradle.kts`: versionName `1.0.0`, versionCode `1`; app name `Zaki` / `زكي`; package `app.zaki.pet` | ✅ Done |
 | Local release keystore | `zaki-release.jks` + `keystore.properties` generated locally, both git-ignored; certificate SHA-256 `F7:5D:70:B0:32:C4:7A:32:BA:A6:2D:69:6A:CD:59:8F:3D:49:9C:BA:2F:91:5D:8A:AF:F0:65:79:05:09:2C:FD` | ✅ Generated, not committed |
 | Release gate | `./gradlew clean ktlintCheck detekt lintRelease testReleaseUnitTest assembleRelease bundleRelease` | ✅ Passed |
-| Release tests | `testReleaseUnitTest` | ✅ 198 tests across 35 classes, 0 failures |
+| Release tests | `testReleaseUnitTest` | ✅ 246 tests across 45 classes, 0 failures |
 | Release lint | `lintRelease` | ✅ 0 errors; 25 dependency-version warnings |
-| Signed APK | `release/zaki-1.0.0-release.apk` (~3.0 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
-| Signed AAB | `release/zaki-1.0.0-release.aab` (~6.4 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
+| Signed APK | `release/zaki-1.0.0-release.apk` (~3.2 MB), APK Signature Scheme v2 verified with `apksigner`; `aapt2` confirms `app.zaki.pet` 1.0.0 (code 1), minSdk 26, targetSdk 36 | ✅ Built & verified |
+| Signed AAB | `release/zaki-1.0.0-release.aab` (~6.9 MB), JAR-signed and verified with `jarsigner` | ✅ Built & verified |
 | ProGuard/R8 mapping | `release/mapping-1.0.0.txt` copied for Play deobfuscation upload; artifacts and mapping git-ignored under `release/` | ✅ Generated, not committed |
 | Checksums | `release/SHA256SUMS.txt` for APK, AAB, mapping | ✅ Generated |
 | Smart AI in artifacts | `BuildConfig.AI_WORKER_BASE_URL` is empty in these artifacts → Classic Mode only until rebuilt with a deployed Worker URL | ⚠️ Documented |
@@ -328,16 +328,16 @@ Notes (Phase 5):
 | Data Safety & rating worksheet | `store-listing/data-safety-and-rating.md`: Play declarations, Data Safety table with provider sharing/ephemeral decision guidance, merged-permission audit, Families self-check, IARC notes, pre-submit gaps | ✅ Complete |
 | Asset/screenshot guide | `store-listing/ASSET_GUIDE.md`: specs for 512 icon, 1024×500 feature graphics, 1080×1920/2400 screenshots, shot list, adb capture steps, brand palette/typography, asset QA | ✅ Complete |
 | Deployment guide | `DEPLOYMENT_GUIDE.md`: artifact/checksum/signature details, phone install, Worker deploy (secrets/curl/rebuild), privacy policy hosting, Play/Amazon/itch.io upload, manual checklist, troubleshooting | ✅ Complete |
-| Worker regression | `cd server && npm run check` | ✅ Passed (strict tsc + 53 Vitest tests) |
+| Worker regression | `cd server && npm run check` | ✅ Passed (strict tsc + 57 Vitest tests across 8 files) |
 | Policy scan | `bash scripts/policy-scan.sh` after release changes | ✅ Passed (0 errors) |
 | Manual device QA | Install on phone, gameplay, chat, STT/TTS/DSP, TalkBack, RTL/LTR, light/dark, font scale | ⏳ UNVERIFIED — no device/emulator |
 | Live Worker / provider calls | `wrangler deploy` + real provider keys + app rebuilt with Worker URL | ⏳ UNVERIFIED — no Cloudflare account or provider keys |
 | Store assets | Real screenshots, 512 icon export, feature graphics, optional video | ⏳ Manual — generate via `ASSET_GUIDE.md` |
-| Pre-submission gaps | In-app privacy policy link, developer-visible AI report channel, policy hosting URL, support email, Families/content forms | ⏳ Documented in `store-listing/data-safety-and-rating.md` §6 and `DEPLOYMENT_GUIDE.md` §8 |
+| Pre-submission gaps | Developer-visible AI report channel, policy hosting URL, support email, Families/content forms | ⏳ Documented in `store-listing/data-safety-and-rating.md` §6 and `DEPLOYMENT_GUIDE.md` §8. The in-app Privacy Policy screen is now implemented. |
 
 Notes (release package):
 
-- Merged release manifest permissions: app declares only `INTERNET`; bundled libraries add
+- Merged release manifest permissions: app declares `INTERNET` and `CAMERA` (camera marked not required); bundled libraries add
   `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` (inactive Play Billing 8.3.0),
   plus `app.zaki.pet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` from AndroidX. The privacy
   policy, store reviewer notes, and Data Safety worksheet disclose these accurately.
@@ -347,8 +347,9 @@ Notes (release package):
   in parent-gated Settings → Custom AI Worker URL. Store copy and Data Safety answers must
   match whichever build is uploaded.
 - `reportMessage` remains a local-only flag in 1.0.0 (as implemented in Phase 5); Google
-  Play's AI-Generated Content policy expects reports to reach developers, so this is
-  flagged as a pre-submission gap alongside the missing in-app privacy policy link.
+  Play's AI-Generated Content policy expects reports to reach developers, so this remains
+  a pre-submission gap. The former in-app privacy policy gap is resolved by the new
+  parent-gated Privacy Policy screen.
 - The generated release keystore and `release/` outputs exist only on the build machine and
   are git-ignored; back up the keystore and passwords before shipping.
 - Post-publish 1.0.0 startup fix (rebuilt artifacts): `Theme.Zaki` previously inherited
@@ -395,9 +396,78 @@ Notes (release package):
   the Test Smart AI action sends a real test chat and reports provider/model or a clear
   failure status. No provider keys are stored in the app. The signed artifacts are built
   with an empty `AI_WORKER_BASE_URL` (Classic Mode default; custom URL saved on-device).
-- **Verification:** `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, 198 debug and 198
-  release unit tests (35 classes, 0 failures), `assembleDebug`, `assembleRelease`,
-  `bundleRelease`, and `scripts/policy-scan.sh` (0 errors; 294 `<string>` + 18 `<plurals>`
+- **Verification:** `ktlintCheck`, `detekt`, `lintDebug`, `lintRelease`, 246 debug and 246
+  release unit tests (45 classes, 0 failures), `assembleDebug`, `assembleRelease`,
+  `bundleRelease`, and `scripts/policy-scan.sh` (0 errors; 428 `<string>` + 18 `<plurals>`
   keys matched across EN/AR) all passed; APK v2 and AAB signatures reverified. Manual
   on-device visual/TTS/TalkBack/RTL QA and live Worker deploy with real provider keys
   remain unverified until a device and Cloudflare account are available.
+
+
+## Post-release 1.0.0 update — interactive rooms, companion, challenges, photos & market
+
+This update builds on the shipped 1.0.0 foundation without changing the package ID,
+version, economy or existing save compatibility.
+
+### Mascot, companion and rooms
+
+- **Multi-zone mascot interactions:** head tap triggers a dizzy spin with orbiting stars;
+  belly rub/tickle triggers giggles; foot poke makes Zaki jump; ear tap twitches the ear;
+  drag/swipe swings him with squash-and-stretch physics, cartoon SFX and haptics.
+- **Tiny Pet Companion:** an animated companion sits beside Zaki, reacts when tapped and
+  evolves through four size/appearance tiers with the growth stage.
+- **Four interactive 3D rooms:** Living Room basketball hoop and drum kit with achievements;
+  Kitchen parabolic food toss into an opening mouth with chewing and crumbs; Bathroom
+  soap bubbles, shower drops and splash art; Bedroom night-lamp toggle, moonlight, snoring
+  Zzz, nap action and energy recovery. Day/night variants and pointer parallax are kept.
+- **Feedback:** expanded SFX/haptic cues for room toys, feed/crunch, bubbles/splash,
+  night/rest, mascot reactions and reward moments.
+
+### Daily play, photos and market
+
+- **Daily Spin-the-Wheel:** one free spin per day, eight token segments, balance-limit and
+  already-spun handling, persisted `lastSpinEpochDay`.
+- **7-Day Login Streak:** daily reward card integrated with the existing streak cycle and
+  a week-streak achievement.
+- **Riddles & Trivia:** offline bilingual question libraries plus optional Smart AI
+  generation through the Worker, answer validation, token rewards (`TokenSource.RIDDLE`,
+  daily cap 40) and Riddle Solver / Trivia Master trophies.
+- **Photo Booth:** full-resolution camera capture through `ActivityResultContracts.TakePicture`
+  and a non-exported `FileProvider`, sampled decode capped at 1600 px, framed Zaki preview,
+  native `Intent.ACTION_SEND` share sheet, Photo Star trophy, camera permission handling
+  and no gallery access.
+- **Achievement Trophies:** 12 achievements covering feeding, outfits, room themes,
+  Treat Dash, riddles, trivia, spin, 7-day streak, photos, basketball, drums and growth.
+- **Market upgrade:** Food / Outfits / Room Themes / Token Packs tabs, a daily special
+  with a 30% discount and struck original price, live 3D try-on preview, and $0
+  Free-Preview packs behind the parental gate.
+- **Safety/privacy:** in-app Privacy Policy screen, camera/photos disclosure, and expanded
+  Worker anti-bullying guardrails across chat, stories, jokes, riddles and trivia.
+
+### Persistence and compatibility
+
+- Room `GameDatabase` bumped to version 2 with `MIGRATION_1_2` adding
+  `pet_state.lastSpinEpochDay` and the `unlocked_achievements` table. Existing saves keep
+  their pet, tokens, items, outfits and rooms.
+- `GameSnapshot` carries `lastSpinEpochDay` and `unlockedAchievementIds`; legacy room IDs
+  still map through `GameVisuals.toRoomStyle()`.
+
+### Verification
+
+| Gate | Command / check | Status |
+| --- | --- | --- |
+| Format | `./gradlew ktlintCheck --offline` | ✅ Passed |
+| Static analysis | `./gradlew detekt --offline` | ✅ Passed (0 issues) |
+| Unit tests | `./gradlew testDebugUnitTest --offline` | ✅ Passed (246 tests across 45 classes, 0 failures) |
+| Worker check | `cd server && npm run check` | ✅ Passed (strict TypeScript + 57 Vitest tests across 8 files) |
+| Policy scan | `bash scripts/policy-scan.sh` | ✅ Passed (0 errors; EN/AR string and plural key parity) |
+| Android lint/build | `bash scripts/verify.sh` | ✅ Passed (debug lint/build) |
+| Release build/signing | `assembleRelease` + `bundleRelease`, APK v2 / AAB JAR signature verification | ✅ Rebuilt and verified locally |
+| Manual device QA | Touch feel, camera capture/share, TTS/DSP, TalkBack, RTL/LTR, light/dark, 200% font scale | ⏳ UNVERIFIED — no device/emulator |
+| Live Worker/provider | Deploy with real Cloudflare account and provider keys; real chat/story/riddle calls | ⏳ UNVERIFIED — no Cloudflare account or provider keys |
+| Store assets | Real screenshots, 512 icon export, feature graphics, optional video | ⏳ Manual via `store-listing/ASSET_GUIDE.md` |
+
+Remaining pre-submission gaps are tracked in
+`store-listing/data-safety-and-rating.md` §6 and `DEPLOYMENT_GUIDE.md` §8: hosted privacy
+policy URL, support email/legal developer name, developer-visible AI report channel,
+real store graphics/screenshots, Families/content declarations and manual device QA.

@@ -14,7 +14,8 @@ enum class ZakiSoundEffect {
     PET,
     BUBBLE,
     SPLASH,
-    NIGHT
+    NIGHT,
+    SWING
 }
 
 enum class ZakiHapticCue {

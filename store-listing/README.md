@@ -16,10 +16,24 @@ asset production guide for **Zaki: Talking Pet Fox** (`app.zaki.pet`).
 | Price | Free |
 | Ads | None |
 | Real-money billing | None in this release (`ENABLE_PLAY_BILLING = false`; token packs are a $0 preview). The Play Billing library is bundled but inactive. |
-| Permissions | App manifest: `INTERNET` only, used for optional Smart AI. Merged release manifest also includes library permissions `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING`, plus an internal AndroidX signature permission. |
+| Permissions | App manifest: `INTERNET` for optional Smart AI and `CAMERA` only for the optional Photo Booth. Merged release manifest also includes library permissions `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING`, plus an internal AndroidX signature permission. |
 | Suggested category | Games > Simulation (alternative positioning: Educational) |
 | Suggested content rating | Everyone / PEGI 3 / ESRB E (confirm via IARC questionnaire) |
 | Distribution artifacts | Signed APK for direct install, Amazon Appstore and itch.io; signed AAB for Google Play |
+
+## 1.0.0 feature highlights
+
+- Four interactive 3D rooms: Living Room basketball hoop and drum kit, Kitchen food toss
+  with chewing and crumbs, Bathroom soap bubbles and shower splashes, and Bedroom night
+  lamp, snoring Zzz and energy recovery.
+- Tiny Pet Companion that reacts to taps and evolves with Zaki's growth stage.
+- Multi-zone mascot interactions: dizzy head tap, belly-rub giggles, foot-poke jump, ear
+  twitch and drag/swipe swing.
+- Daily Spin-the-Wheel, 7-day login streak, AI/offline Riddles & Trivia, Photo Booth with
+  native sharing, and Achievement Trophies.
+- Market daily special, live 3D try-on preview, and categorized Free-Preview Token Packs.
+- In-app Privacy Policy screen, camera/photos disclosure, and expanded anti-bullying
+  guardrails in the Worker.
 
 ## Files in this package
 
@@ -53,7 +67,12 @@ must be entered in the store console (or edited before hosting the policy):
    names for this release package. Changing either requires a rebuild and a new upload.
 5. **Store screenshots and graphics** — capture/export them using `ASSET_GUIDE.md`
    (screenshots are the only store asset that cannot be produced without a device or
-   emulator).
+   emulator). Include the interactive rooms, companion, riddles/spin, Photo Booth and an
+   Arabic RTL shot.
+6. **Camera/photos declaration** — the app requests `CAMERA` only for Photo Booth; photos
+   stay in the app private cache and leave the device only through the user-initiated
+   Android share sheet. Keep the Data Safety and privacy-policy answers consistent with
+   that behavior.
 
 ## Release checklist
 
@@ -70,8 +89,9 @@ must be entered in the store console (or edited before hosting the policy):
 - [ ] Google Play Data Safety and IARC content-rating forms completed from
       `data-safety-and-rating.md`.
 - [ ] Target audience / Families declarations reviewed for your store account.
-- [ ] In-app Privacy Policy link and developer-visible AI report handling reviewed
-      (see `data-safety-and-rating.md` §6; both are pre-submission gaps in 1.0.0).
+- [x] In-app Privacy Policy screen added behind the parental gate in Settings.
+- [ ] Developer-visible AI report handling reviewed (see `data-safety-and-rating.md` §6;
+      Report Response is still local-only in 1.0.0).
 - [ ] Internal testing track or direct APK install tested on a physical phone.
 
 ## Copy-paste tips

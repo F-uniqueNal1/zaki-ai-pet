@@ -7,7 +7,9 @@ data class GameSnapshot(
     val tokens: Int,
     val ownedItemIds: Set<String>,
     val lastDailyClaimEpochDay: Long?,
-    val dailyStreak: Int
+    val dailyStreak: Int,
+    val lastSpinEpochDay: Long? = null,
+    val unlockedAchievementIds: Set<String> = emptySet()
 ) {
     val stage: GrowthStage
         get() = pet.stage
@@ -23,10 +25,13 @@ data class GameSnapshot(
             ?: ShopCatalog.rooms.first { room -> room.id == ShopCatalog.DEFAULT_ROOM_ID }
 
     fun owns(itemId: String): Boolean = itemId in ownedItemIds
+
+    fun hasAchievement(achievement: Achievement): Boolean = achievement.id in unlockedAchievementIds
 }
 
 sealed interface PurchaseItemOutcome {
-    data class Purchased(val item: ShopItem, val remainingTokens: Int) : PurchaseItemOutcome
+    data class Purchased(val item: ShopItem, val remainingTokens: Int, val pricePaid: Int = item.price) :
+        PurchaseItemOutcome
     data class AlreadyOwned(val itemId: String) : PurchaseItemOutcome
     data class StageLocked(val itemId: String, val requiredStage: GrowthStage) : PurchaseItemOutcome
     data class InsufficientTokens(val itemId: String, val shortfall: Int) : PurchaseItemOutcome
@@ -62,4 +67,10 @@ interface GameRepository {
     suspend fun creditTokenPack(packId: String): TokenPackCreditOutcome
 
     suspend fun earnTokens(source: TokenSource, requestedAmount: Int): TokenAward
+
+    suspend fun spinWheel(todayEpochDay: Long): SpinOutcome = SpinOutcome.AlreadySpun(
+        nextSpinEpochDay = todayEpochDay + 1
+    )
+
+    suspend fun unlockAchievement(achievement: Achievement): Boolean = false
 }

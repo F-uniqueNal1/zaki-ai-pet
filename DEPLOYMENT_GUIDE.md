@@ -12,14 +12,14 @@ and itch.io.
 
 ## 1. What was generated
 
-All files below were created on December 20, 2026 from source at version
+All files below were rebuilt on December 21, 2026 from source at version
 `1.0.0` / versionCode `1`, package `app.zaki.pet`.
 
 | File | Purpose | Size |
 | --- | --- | --- |
-| `release/zaki-1.0.0-release.apk` | Signed universal release APK — install on a phone, upload to Amazon Appstore and itch.io | ~3.0 MB |
-| `release/zaki-1.0.0-release.aab` | Signed Android App Bundle — upload to Google Play | ~6.4 MB |
-| `release/mapping-1.0.0.txt` | R8/ProGuard deobfuscation mapping — keep private; upload to Play Console with the AAB if prompted | ~50 MB |
+| `release/zaki-1.0.0-release.apk` | Signed universal release APK — install on a phone, upload to Amazon Appstore and itch.io | ~3.2 MB |
+| `release/zaki-1.0.0-release.aab` | Signed Android App Bundle — upload to Google Play | ~6.9 MB |
+| `release/mapping-1.0.0.txt` | R8/ProGuard deobfuscation mapping — keep private; upload to Play Console with the AAB if prompted | ~54 MB |
 | `release/SHA256SUMS.txt` | Checksums of the three files above | — |
 
 `release/`, `keystore.properties` and `zaki-release.jks` are git-ignored. They exist only
@@ -46,16 +46,26 @@ enroll in Play App Signing and treat this keystore as your upload key.
 - Package `app.zaki.pet`, app name `Zaki` / `زكي`, version `1.0.0` (versionCode `1`),
   minSdk 26 (Android 8.0), targetSdk 36.
 - Release minification and resource shrinking are enabled (R8).
+- **Interactive 1.0.0 feature set:** four 3D rooms with basketball, drums, food toss,
+  bubbles/shower and bedroom night mode; Tiny Pet Companion; multi-zone mascot reactions;
+  daily Spin-the-Wheel and 7-day streak; AI/offline Riddles & Trivia; Photo Booth with
+  native sharing; Achievement Trophies; market daily special, 3D try-on and $0 token packs;
+  and an in-app Privacy Policy screen.
 - **Smart AI URL is empty in these artifacts** (built without `zaki.aiWorkerBaseUrl`).
   The installed release runs fully offline in **Classic Mode** until you either deploy the
   Worker and paste its HTTPS URL in parent-gated Settings → Custom AI Worker URL (§5) or
   rebuild with its URL baked in.
 - **Billing is in Free Preview Mode** (`ENABLE_PLAY_BILLING = false`); token packs cost
   $0 and no real purchase flow starts.
-- App manifest declares only `INTERNET`. Bundled libraries add `ACCESS_NETWORK_STATE` and
-  `com.android.vending.BILLING` to the merged manifest (see
+- App manifest declares `INTERNET` for optional Smart AI and `CAMERA` for the optional
+  Photo Booth, with `android.hardware.camera` marked `required="false"`. Bundled libraries
+  add `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` to the merged manifest (see
   `store-listing/data-safety-and-rating.md` §3).
-- Cleartext HTTP is disabled; `INTERNET` is the only app-declared permission.
+- Cleartext HTTP is disabled. Photo Booth captures and temporary share copies stay in the
+  app private cache and leave the device only through the user-initiated Android share
+  sheet.
+- Room game database is version 2 with `MIGRATION_1_2` for daily-spin and achievement
+  state; existing saves keep their pet, tokens, items and rooms.
 
 ## 2. Install the signed APK on your phone
 
@@ -140,11 +150,11 @@ Results from this build:
 
 - `ktlintCheck`: passed
 - `detekt`: passed (0 issues)
-- `lintRelease`: 0 errors; 25 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
-- `testReleaseUnitTest`: 198 tests across 35 classes, 0 failures
-- Worker `npm run check`: TypeScript strict check + 53 Vitest tests passed
-- Policy scan: passed with 0 errors (294 `<string>` + 18 `<plurals>` keys matching EN/AR)
-- `apksigner verify` and `jarsigner -verify`: passed
+- `lintRelease`: 0 errors; 24 dependency-version warnings (AndroidGradlePluginVersion / GradleDependency / NewerVersionAvailable)
+- `testReleaseUnitTest`: 246 tests across 45 classes, 0 failures
+- Worker `npm run check`: TypeScript strict check + 57 Vitest tests across 8 files passed
+- Policy scan: passed with 0 errors (428 `<string>` + 18 `<plurals>` keys matching EN/AR)
+- `apksigner verify` (APK Signature Scheme v2) and `jarsigner -verify` (AAB, exit 0): passed
 
 To rebuild after changes (for example, after adding your Worker URL):
 
@@ -320,7 +330,7 @@ on the official Zaki store listing").
 ## 8. Manual QA and pre-submission checklist
 
 Verified automatically in this environment: release build/signing, APK/AAB verification,
-release lint (0 errors), Detekt/ktlint, 198 release unit tests, Worker typecheck + 53
+release lint (0 errors), Detekt/ktlint, 246 release unit tests, Worker typecheck + 57
 tests, policy scan, privacy policy HTML validity (manual check recommended), asset/copy
 format checks.
 
@@ -328,15 +338,17 @@ Still manual / unverified:
 
 - [ ] **Install and manual device QA** on your physical phone (or emulator): first-run
       disclosure, parental gate, home care loop, growth stages, 3D depth/parallax feel,
-      Zaki 3D Treat Dash (swipe lanes, jump, duck, combos, rewards), Token Shop preview
-      ($0), stories/jokes, chat Classic Mode, voice typing, TTS and voice effects audio,
+      multi-zone mascot reactions (head/belly/feet/ears/swipe), Tiny Pet Companion,
+      basketball/drums/food toss/bubbles/shower/night lamp, Zaki 3D Treat Dash (swipe
+      lanes, jump, duck, combos, rewards), daily spin and 7-day streak, riddles/trivia,
+      Token Shop daily special and 3D try-on, Photo Booth camera capture/share, trophy
+      shelf, stories/jokes, chat Classic Mode, voice typing, TTS and voice effects audio,
       TalkBack, English/RTL Arabic layouts, light/dark, 200% font scale, no crashes.
 - [ ] **Live Smart AI:** deploy Worker (§5), rebuild with the URL, verify real replies
       and Classic Mode fallback (airplane mode / disable Smart AI / exceed daily cap).
-- [ ] **Host privacy policy** (§6) and add a **Privacy Policy link inside the app**
-      (parent-gated Settings). Current 1.0.0 build does not have an in-app policy screen;
-      Play's User Data policy expects the policy to be reachable from the app as well as
-      the store listing.
+- [ ] **Host privacy policy** (§6) and enter its HTTPS URL in every store console. The
+      app already has a parent-gated in-app Privacy Policy screen; verify it opens and
+      scrolls correctly on device.
 - [ ] **AI response reporting:** 1.0.0 "Report Response" sets a local flag for a parent;
       it is not sent to the developer. Google Play's AI-Generated Content policy expects
       in-app reporting/flagging to reach developers — add a report endpoint or another
@@ -373,7 +385,9 @@ Still manual / unverified:
 | Gradle hangs resolving dependencies | Ensure internet access and use the `JAVA_TOOL_OPTIONS` setting in §4; confirm `sdk.dir` in `local.properties`. |
 | App crashes immediately with "You need to use a Theme.AppCompat theme (or descendant) with this activity" | `MainActivity` extends `AppCompatActivity`, so `Theme.Zaki` in both `values/themes.xml` and `values-night/themes.xml` must inherit from a `Theme.AppCompat.*` style (applied through `Theme.Zaki.Starting`'s `postSplashScreenTheme`). The policy scan now guards this. |
 | Release build is unsigned | `keystore.properties` must exist at repo root with `storeFile`, `storePassword`, `keyAlias`, `keyPassword`; the `.jks` path is resolved from repo root. |
-| Worker returns 503 / app stays in Classic Mode | Check secrets with `npx wrangler secret list`, test `/health` and `/v1/registry`, inspect logs with `npx wrangler tail`. Remember the APK must be rebuilt after setting `zaki.aiWorkerBaseUrl`. |
+| Worker returns 503 / app stays in Classic Mode | Check secrets with `npx wrangler secret list`, test `/health` and `/v1/registry`, inspect logs with `npx wrangler tail`. Remember the APK must be rebuilt after setting `zaki.aiWorkerBaseUrl`, or save the URL in parent-gated Settings → Custom AI Worker URL. |
+| Photo Booth says camera permission is off | Grant CAMERA in Android Settings → Apps → Zaki → Permissions, then reopen Photo Booth. The rest of the app works without camera access. |
+| Photo Booth share fails | Make sure the phone has an app that accepts image shares; Zaki writes the temporary JPEG to its private cache and opens the Android share sheet. Retake the photo if the cache file was cleared. |
 | Worker deploy name conflict | Rename `name` in `server/wrangler.toml`, redeploy, and update `local.properties` + rebuild. |
 | Store rejects privacy policy URL | It must be public HTTPS, not a PDF, not behind login, and load without scripts failing; test `privacy-policy-en.html` in an incognito window. |
 | Play console asks about permissions/billing | Use the merged-manifest explanation and version `8.3.0` notes in `store-listing/data-safety-and-rating.md` §3. |

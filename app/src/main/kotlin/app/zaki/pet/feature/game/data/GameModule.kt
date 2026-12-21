@@ -35,7 +35,9 @@ abstract class GameModule {
         @Provides
         @Singleton
         fun provideGameDatabase(@ApplicationContext context: Context): GameDatabase =
-            Room.databaseBuilder(context, GameDatabase::class.java, GAME_DATABASE_NAME).build()
+            Room.databaseBuilder(context, GameDatabase::class.java, GAME_DATABASE_NAME)
+                .addMigrations(GameDatabase.MIGRATION_1_2)
+                .build()
 
         @Provides
         @Singleton

@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -32,12 +34,18 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import app.zaki.pet.core.designsystem.theme.ZakiRoomPalette
 import app.zaki.pet.core.designsystem.theme.ZakiRoomStyle
+import app.zaki.pet.core.designsystem.theme.ZakiSpacing
 import app.zaki.pet.core.designsystem.theme.extendedColors
 
 private const val ROOM_AMBIENT_DURATION_MILLIS = 7_000
 private const val ROOM_EFFECT_DURATION_MILLIS = 1_500
 private const val STATIC_AMBIENT_PHASE = 0.35f
+private const val COMPANION_BASE_SIZE_DP = 84f
+private const val NIGHT_OVERLAY_ALPHA = 0.36f
+private const val NIGHT_STAR_COUNT = 7
 
 @Composable
 fun ZakiRoomStage(
@@ -51,7 +59,10 @@ fun ZakiRoomStage(
     speaking: Boolean = false,
     effect: ZakiRoomEffect = ZakiRoomEffect.NONE,
     effectId: Long = 0L,
+    nightMode: Boolean = false,
+    companionContentDescription: String? = null,
     onMascotInteraction: (ZakiMascotInteraction) -> Unit = {},
+    onCompanionTap: () -> Unit = {},
     overlay: @Composable BoxScope.() -> Unit = {}
 ) {
     val roomPalettes = MaterialTheme.extendedColors.roomPalettes
@@ -171,6 +182,22 @@ fun ZakiRoomStage(
                 )
             }
         }
+        if (nightMode) {
+            Canvas(modifier = Modifier.matchParentSize()) {
+                drawNightOverlay(palette = palette)
+            }
+        }
+        ZakiCompanion(
+            stage = stage,
+            contentDescription = companionContentDescription,
+            animated = animated,
+            interactive = companionContentDescription != null,
+            onTap = onCompanionTap,
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(ZakiSpacing.xs)
+                .size(COMPANION_BASE_SIZE_DP.dp * companionSizeFraction(stage))
+        )
         overlay()
     }
 }
@@ -189,4 +216,25 @@ private fun Modifier.roomParallaxTracker(onParallax: (Float) -> Unit): Modifier 
             }
         }
     }
+}
+
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawNightOverlay(palette: ZakiRoomPalette) {
+    drawRect(color = palette.shade.copy(alpha = NIGHT_OVERLAY_ALPHA))
+    val width = size.width
+    val height = size.height
+    val side = minOf(width, height)
+    for (index in 0 until NIGHT_STAR_COUNT) {
+        val x = width * ((index * 37 % 89) / 89f)
+        val y = height * (0.08f + ((index * 23 % 41) / 41f) * 0.34f)
+        drawCircle(
+            color = palette.glow.copy(alpha = 0.55f + (index % 3) * 0.12f),
+            radius = side * (0.007f + (index % 2) * 0.004f),
+            center = androidx.compose.ui.geometry.Offset(x, y)
+        )
+    }
+    drawCircle(
+        color = palette.glow.copy(alpha = 0.55f),
+        radius = side * 0.055f,
+        center = androidx.compose.ui.geometry.Offset(width * 0.84f, height * 0.14f)
+    )
 }

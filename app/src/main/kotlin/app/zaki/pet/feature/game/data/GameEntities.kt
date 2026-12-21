@@ -19,7 +19,8 @@ data class PetEntity(
     val activeRoomThemeId: String?,
     val lastUpdatedAtMillis: Long,
     val lastDailyClaimEpochDay: Long?,
-    val dailyStreak: Int
+    val dailyStreak: Int,
+    val lastSpinEpochDay: Long? = null
 ) {
     fun toDomain(): Pet = Pet(
         xp = xp,
@@ -52,7 +53,8 @@ data class PetEntity(
             activeRoomThemeId = pet.activeRoomThemeId,
             lastUpdatedAtMillis = pet.lastUpdatedAtMillis,
             lastDailyClaimEpochDay = null,
-            dailyStreak = 0
+            dailyStreak = 0,
+            lastSpinEpochDay = null
         )
     }
 }
@@ -62,3 +64,6 @@ data class OwnedItemEntity(@PrimaryKey val itemId: String, val ownedAtMillis: Lo
 
 @Entity(tableName = "daily_earnings", primaryKeys = ["epochDay", "source"])
 data class DailyEarningEntity(val epochDay: Long, val source: String, val amount: Int)
+
+@Entity(tableName = "unlocked_achievements")
+data class AchievementEntity(@PrimaryKey val achievementId: String, val unlockedAtMillis: Long)

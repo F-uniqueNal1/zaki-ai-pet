@@ -1,6 +1,7 @@
 package app.zaki.pet.feature.game.presentation
 
 import androidx.lifecycle.viewModelScope
+import app.zaki.pet.feature.game.domain.Achievement
 import app.zaki.pet.feature.game.domain.BillingFailure
 import app.zaki.pet.feature.game.domain.BillingGateway
 import app.zaki.pet.feature.game.domain.BillingMode
@@ -9,6 +10,7 @@ import app.zaki.pet.feature.game.domain.CareBlockReason
 import app.zaki.pet.feature.game.domain.CareOutcome
 import app.zaki.pet.feature.game.domain.DailyReward
 import app.zaki.pet.feature.game.domain.DailyRewardOutcome
+import app.zaki.pet.feature.game.domain.DailySpecialRules
 import app.zaki.pet.feature.game.domain.EquipOutcome
 import app.zaki.pet.feature.game.domain.GameClock
 import app.zaki.pet.feature.game.domain.GameRepository
@@ -18,6 +20,7 @@ import app.zaki.pet.feature.game.domain.Pet
 import app.zaki.pet.feature.game.domain.PurchaseItemOutcome
 import app.zaki.pet.feature.game.domain.PurchaseOutcome
 import app.zaki.pet.feature.game.domain.ShopCatalog
+import app.zaki.pet.feature.game.domain.SpinOutcome
 import app.zaki.pet.feature.game.domain.TokenAward
 import app.zaki.pet.feature.game.domain.TokenPack
 import app.zaki.pet.feature.game.domain.TokenPackCreditOutcome
@@ -100,6 +103,9 @@ class GameViewModelTest {
             DailyRewardUiState(alreadyClaimed = false, day = 1, tokens = 20, streak = 1),
             state.dailyReward
         )
+        assertEquals(DailySpecialRules.specialFor(TODAY), state.dailySpecial)
+        assertTrue(state.spinAvailable)
+        assertTrue(state.unlockedAchievementIds.isEmpty())
         assertNull(state.message)
         assertFalse(state.isPurchasing)
     }
@@ -499,6 +505,85 @@ class GameViewModelTest {
         assertNull(viewModel.miniGameReward.value)
     }
 
+    @Test
+    fun spinWheelOutcomesUpdateRewardAndPostMessages() {
+        runViewModelTasks()
+        repository.spinOutcome = SpinOutcome.Granted(segmentIndex = 2, tokens = 15, balance = 115)
+
+        viewModel.spinWheel()
+        runViewModelTasks()
+
+        assertEquals(TODAY, repository.lastSpinToday)
+        assertEquals(15, viewModel.spinReward.value?.tokens)
+        assertEquals(2, viewModel.spinReward.value?.segmentIndex)
+        assertEquals(1L, viewModel.spinReward.value?.id)
+        assertEquals(GameMessage.SpinClaimed(tokens = 15), viewModel.uiState.value.message?.message)
+
+        repository.spinOutcome = SpinOutcome.Granted(segmentIndex = 0, tokens = 5, balance = 120)
+        viewModel.spinWheel()
+        runViewModelTasks()
+        assertEquals(2L, viewModel.spinReward.value?.id)
+        assertEquals(5, viewModel.spinReward.value?.tokens)
+
+        repository.spinOutcome = SpinOutcome.AlreadySpun(nextSpinEpochDay = TODAY + 1)
+        viewModel.spinWheel()
+        runViewModelTasks()
+        assertEquals(GameMessage.SpinUnavailable, viewModel.uiState.value.message?.message)
+
+        repository.spinOutcome = SpinOutcome.BalanceLimitReached
+        viewModel.spinWheel()
+        runViewModelTasks()
+        assertEquals(
+            GameMessage.PackPurchaseFailed(PackPurchaseFailure.BALANCE_FULL),
+            viewModel.uiState.value.message?.message
+        )
+
+        val rewardBeforeInvalid = viewModel.spinReward.value
+        repository.spinOutcome = SpinOutcome.InvalidSegment
+        viewModel.spinWheel()
+        runViewModelTasks()
+        assertEquals(rewardBeforeInvalid, viewModel.spinReward.value)
+    }
+
+    @Test
+    fun spinAvailabilityAndDailySpecialReflectSnapshotAndClock() {
+        clock.currentEpochDay = 321
+        repository.state.value =
+            snapshot(lastSpinEpochDay = 321, unlockedAchievementIds = setOf(Achievement.SPIN_WINNER.id))
+        runViewModelTasks()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.spinAvailable)
+        assertEquals(DailySpecialRules.specialFor(321), state.dailySpecial)
+        assertTrue(state.hasAchievement(Achievement.SPIN_WINNER))
+        assertFalse(state.hasAchievement(Achievement.RIDDLE_SOLVER))
+
+        repository.state.value = snapshot(lastSpinEpochDay = 320)
+        runViewModelTasks()
+        assertTrue(viewModel.uiState.value.spinAvailable)
+    }
+
+    @Test
+    fun unlockAchievementPostsMessageOnlyWhenNewlyUnlocked() {
+        runViewModelTasks()
+        repository.unlockOutcome = true
+
+        viewModel.unlockAchievement(Achievement.PHOTO_STAR)
+        runViewModelTasks()
+        assertEquals(Achievement.PHOTO_STAR, repository.lastUnlocked)
+        assertEquals(
+            GameMessage.AchievementUnlocked(Achievement.PHOTO_STAR),
+            viewModel.uiState.value.message?.message
+        )
+
+        viewModel.clearMessage()
+        runViewModelTasks()
+        repository.unlockOutcome = false
+        viewModel.unlockAchievement(Achievement.PHOTO_STAR)
+        runViewModelTasks()
+        assertNull(viewModel.uiState.value.message)
+    }
+
     private fun runViewModelTasks() {
         dispatcher.scheduler.runCurrent()
     }
@@ -524,13 +609,17 @@ class GameViewModelTest {
         tokens: Int = 100,
         ownedItemIds: Set<String> = ShopCatalog.defaultOwnedIds,
         lastDailyClaimEpochDay: Long? = null,
-        dailyStreak: Int = 0
+        dailyStreak: Int = 0,
+        lastSpinEpochDay: Long? = null,
+        unlockedAchievementIds: Set<String> = emptySet()
     ): GameSnapshot = GameSnapshot(
         pet = pet,
         tokens = tokens,
         ownedItemIds = ownedItemIds,
         lastDailyClaimEpochDay = lastDailyClaimEpochDay,
-        dailyStreak = dailyStreak
+        dailyStreak = dailyStreak,
+        lastSpinEpochDay = lastSpinEpochDay,
+        unlockedAchievementIds = unlockedAchievementIds
     )
 
     private class FakeGameRepository : GameRepository {
@@ -570,6 +659,10 @@ class GameViewModelTest {
         var lastEarnAmount: Int? = null
         var earnOutcome: TokenAward = TokenAward.InvalidAmount
         var earnDeferred: CompletableDeferred<TokenAward>? = null
+        var lastSpinToday: Long? = null
+        var spinOutcome: SpinOutcome = SpinOutcome.AlreadySpun(nextSpinEpochDay = TODAY + 1)
+        var lastUnlocked: Achievement? = null
+        var unlockOutcome: Boolean = false
 
         override suspend fun applyCare(action: CareAction, foodId: String?): CareOutcome {
             lastCareAction = action
@@ -607,6 +700,16 @@ class GameViewModelTest {
             lastEarnAmount = requestedAmount
             val pending = earnDeferred
             return pending?.await() ?: earnOutcome
+        }
+
+        override suspend fun spinWheel(todayEpochDay: Long): SpinOutcome {
+            lastSpinToday = todayEpochDay
+            return spinOutcome
+        }
+
+        override suspend fun unlockAchievement(achievement: Achievement): Boolean {
+            lastUnlocked = achievement
+            return unlockOutcome
         }
     }
 

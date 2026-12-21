@@ -2,6 +2,7 @@ package app.zaki.pet.feature.game.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.zaki.pet.feature.game.domain.Achievement
 import app.zaki.pet.feature.game.domain.BillingFailure
 import app.zaki.pet.feature.game.domain.BillingGateway
 import app.zaki.pet.feature.game.domain.BillingMode
@@ -9,6 +10,7 @@ import app.zaki.pet.feature.game.domain.CareAction
 import app.zaki.pet.feature.game.domain.CareOutcome
 import app.zaki.pet.feature.game.domain.DailyRewardOutcome
 import app.zaki.pet.feature.game.domain.DailyRewardRules
+import app.zaki.pet.feature.game.domain.DailySpecialRules
 import app.zaki.pet.feature.game.domain.EquipOutcome
 import app.zaki.pet.feature.game.domain.GameClock
 import app.zaki.pet.feature.game.domain.GameRepository
@@ -16,6 +18,8 @@ import app.zaki.pet.feature.game.domain.PetRules
 import app.zaki.pet.feature.game.domain.PurchaseItemOutcome
 import app.zaki.pet.feature.game.domain.PurchaseOutcome
 import app.zaki.pet.feature.game.domain.ShopCatalog
+import app.zaki.pet.feature.game.domain.SpinOutcome
+import app.zaki.pet.feature.game.domain.SpinWheelRules
 import app.zaki.pet.feature.game.domain.TokenAward
 import app.zaki.pet.feature.game.domain.TokenPack
 import app.zaki.pet.feature.game.domain.TokenPackCreditOutcome
@@ -49,10 +53,14 @@ class GameViewModel @Inject constructor(
     private val message = MutableStateFlow<GameMessageEvent?>(null)
     private val isPurchasing = MutableStateFlow(false)
     private val _miniGameReward = MutableStateFlow<MiniGameRewardResult?>(null)
+    private val _spinReward = MutableStateFlow<SpinRewardUi?>(null)
     private var rewardJob: Job? = null
     private var nextMessageId = 0L
+    private var nextSpinId = 0L
 
     val miniGameReward: StateFlow<MiniGameRewardResult?> = _miniGameReward.asStateFlow()
+
+    val spinReward: StateFlow<SpinRewardUi?> = _spinReward.asStateFlow()
 
     private val ticker: Flow<Long> = flow {
         while (currentCoroutineContext().isActive) {
@@ -75,6 +83,7 @@ class GameViewModel @Inject constructor(
             previousStreak = snapshot.dailyStreak,
             todayEpochDay = clock.todayEpochDay()
         )
+        val today = clock.todayEpochDay()
         val effectiveFoodId = selectedFood.takeIf { id -> id in snapshot.ownedItemIds }
             ?: ShopCatalog.DEFAULT_FOOD_ID
         GameUiState(
@@ -96,6 +105,9 @@ class GameViewModel @Inject constructor(
                 tokens = dailyPreview.reward.tokens,
                 streak = dailyPreview.nextStreak
             ),
+            dailySpecial = DailySpecialRules.specialFor(today),
+            spinAvailable = SpinWheelRules.canSpin(snapshot.lastSpinEpochDay, today),
+            unlockedAchievementIds = snapshot.unlockedAchievementIds,
             billingMode = billingGateway.mode,
             message = currentMessage,
             isPurchasing = purchasing
@@ -149,6 +161,35 @@ class GameViewModel @Inject constructor(
         _miniGameReward.value = null
     }
 
+    fun spinWheel() {
+        viewModelScope.launch {
+            when (val outcome = gameRepository.spinWheel(clock.todayEpochDay())) {
+                is SpinOutcome.Granted -> {
+                    nextSpinId += 1
+                    _spinReward.value = SpinRewardUi(
+                        id = nextSpinId,
+                        segmentIndex = outcome.segmentIndex,
+                        tokens = outcome.tokens
+                    )
+                    postMessage(GameMessage.SpinClaimed(tokens = outcome.tokens))
+                }
+                is SpinOutcome.AlreadySpun -> postMessage(GameMessage.SpinUnavailable)
+                SpinOutcome.BalanceLimitReached -> postMessage(
+                    GameMessage.PackPurchaseFailed(PackPurchaseFailure.BALANCE_FULL)
+                )
+                SpinOutcome.InvalidSegment -> Unit
+            }
+        }
+    }
+
+    fun unlockAchievement(achievement: Achievement) {
+        viewModelScope.launch {
+            if (gameRepository.unlockAchievement(achievement)) {
+                postMessage(GameMessage.AchievementUnlocked(achievement))
+            }
+        }
+    }
+
     fun feedZaki() {
         viewModelScope.launch {
             handleCareOutcome(gameRepository.applyCare(CareAction.FEED, selectedFoodId.value))
@@ -184,7 +225,7 @@ class GameViewModel @Inject constructor(
         viewModelScope.launch {
             when (val outcome = gameRepository.purchaseItem(itemId)) {
                 is PurchaseItemOutcome.Purchased -> postMessage(
-                    GameMessage.ItemPurchased(itemId = outcome.item.id, price = outcome.item.price)
+                    GameMessage.ItemPurchased(itemId = outcome.item.id, price = outcome.pricePaid)
                 )
                 is PurchaseItemOutcome.AlreadyOwned -> postMessage(
                     GameMessage.ItemPurchaseBlocked(
@@ -315,11 +356,11 @@ class GameViewModel @Inject constructor(
             )
         }
     }
+}
 
-    private fun BillingFailure.toPackFailure(): PackPurchaseFailure = when (this) {
-        BillingFailure.NOT_AVAILABLE -> PackPurchaseFailure.UNAVAILABLE
-        BillingFailure.PRODUCT_NOT_FOUND -> PackPurchaseFailure.PRODUCT_NOT_FOUND
-        BillingFailure.STORE_ERROR -> PackPurchaseFailure.STORE_ERROR
-        BillingFailure.TIMEOUT -> PackPurchaseFailure.TIMEOUT
-    }
+private fun BillingFailure.toPackFailure(): PackPurchaseFailure = when (this) {
+    BillingFailure.NOT_AVAILABLE -> PackPurchaseFailure.UNAVAILABLE
+    BillingFailure.PRODUCT_NOT_FOUND -> PackPurchaseFailure.PRODUCT_NOT_FOUND
+    BillingFailure.STORE_ERROR -> PackPurchaseFailure.STORE_ERROR
+    BillingFailure.TIMEOUT -> PackPurchaseFailure.TIMEOUT
 }

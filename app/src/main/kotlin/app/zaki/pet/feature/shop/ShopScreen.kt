@@ -1,5 +1,6 @@
 package app.zaki.pet.feature.shop
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,17 +51,25 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.zaki.pet.R
+import app.zaki.pet.core.designsystem.component.ZakiBadge
+import app.zaki.pet.core.designsystem.component.ZakiMascotPerformance
 import app.zaki.pet.core.designsystem.component.ZakiPrimaryButton
+import app.zaki.pet.core.designsystem.component.ZakiRoomStage
 import app.zaki.pet.core.designsystem.component.ZakiScreenHeader
 import app.zaki.pet.core.designsystem.component.ZakiSecondaryButton
 import app.zaki.pet.core.designsystem.component.ZakiTokenPill
 import app.zaki.pet.core.designsystem.theme.ZakiSpacing
 import app.zaki.pet.core.designsystem.theme.extendedColors
 import app.zaki.pet.feature.game.domain.BillingMode
+import app.zaki.pet.feature.game.domain.DailySpecial
+import app.zaki.pet.feature.game.domain.FoodItem
+import app.zaki.pet.feature.game.domain.OutfitItem
+import app.zaki.pet.feature.game.domain.RoomThemeItem
 import app.zaki.pet.feature.game.domain.ShopCatalog
 import app.zaki.pet.feature.game.domain.ShopCategory
 import app.zaki.pet.feature.game.domain.ShopItem
@@ -71,20 +80,48 @@ import app.zaki.pet.feature.game.presentation.gameMessageText
 import app.zaki.pet.feature.game.presentation.itemDescriptionRes
 import app.zaki.pet.feature.game.presentation.itemNameRes
 import app.zaki.pet.feature.game.presentation.stageLabelRes
+import app.zaki.pet.feature.game.presentation.toMascotOutfit
+import app.zaki.pet.feature.game.presentation.toMascotStage
+import app.zaki.pet.feature.game.presentation.toRoomStyle
 import app.zaki.pet.feature.game.presentation.tokenPackNameRes
 import app.zaki.pet.feature.parental.presentation.ParentalGateDialog
 
 private val PACK_CARD_WIDTH = 176.dp
+private const val PREVIEW_HEIGHT_DP = 220
+
+private enum class ShopSection(@param:StringRes val labelRes: Int) {
+    FOOD(R.string.shop_category_food),
+    OUTFIT(R.string.shop_category_outfit),
+    ROOM(R.string.shop_category_room),
+    PACKS(R.string.shop_category_packs);
+
+    fun toCategory(): ShopCategory? = when (this) {
+        FOOD -> ShopCategory.FOOD
+        OUTFIT -> ShopCategory.OUTFIT
+        ROOM -> ShopCategory.ROOM
+        PACKS -> null
+    }
+
+    companion object {
+        fun fromCategory(category: ShopCategory): ShopSection = when (category) {
+            ShopCategory.FOOD -> FOOD
+            ShopCategory.OUTFIT -> OUTFIT
+            ShopCategory.ROOM -> ROOM
+        }
+    }
+}
 
 @Composable
 fun ShopScreen(viewModel: GameViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    var category by rememberSaveable { mutableStateOf(ShopCategory.FOOD) }
+    var section by rememberSaveable { mutableStateOf(ShopSection.FOOD) }
+    var previewItemId by rememberSaveable { mutableStateOf<String?>(null) }
     var gatePackId by remember { mutableStateOf<String?>(null) }
     var confirmPackId by remember { mutableStateOf<String?>(null) }
     val snackbarHostState = remember { SnackbarHostState() }
     val messageEvent = uiState.message
     val messageText = messageEvent?.let { event -> gameMessageText(event.message) }
+    val previewItem = previewItemId?.let { itemId -> ShopCatalog.itemById(itemId) }
     LaunchedEffect(messageEvent?.id) {
         if (messageText != null) {
             snackbarHostState.showSnackbar(message = messageText, withDismissAction = true)
@@ -111,33 +148,58 @@ fun ShopScreen(viewModel: GameViewModel) {
                     item {
                         PreviewModeBanner(mode = uiState.billingMode)
                     }
+                    uiState.dailySpecial?.let { special ->
+                        item {
+                            DailySpecialCard(
+                                special = special,
+                                uiState = uiState,
+                                onPreview = {
+                                    previewItemId = special.itemId
+                                    ShopCatalog.itemById(special.itemId)?.let { item ->
+                                        section = ShopSection.fromCategory(item.category)
+                                    }
+                                },
+                                onBuy = { viewModel.purchaseItem(special.itemId) }
+                            )
+                        }
+                    }
                     item {
-                        TokenPacksSection(
-                            billingMode = uiState.billingMode,
-                            isPurchasing = uiState.isPurchasing,
-                            onPackClick = { packId ->
-                                viewModel.clearMessage()
-                                gatePackId = packId
-                            }
-                        )
+                        TryOnPreviewCard(uiState = uiState, previewItem = previewItem)
                     }
                     item {
                         CategorySelector(
-                            selected = category,
-                            onSelect = { selected -> category = selected }
+                            selected = section,
+                            onSelect = { selected -> section = selected }
                         )
                     }
-                    items(
-                        items = ShopCatalog.itemsInCategory(category),
-                        key = { item -> item.id }
-                    ) { item ->
-                        ShopItemCard(
-                            item = item,
-                            uiState = uiState,
-                            onBuy = viewModel::purchaseItem,
-                            onEquipOutfit = viewModel::equipOutfit,
-                            onEquipRoom = viewModel::equipRoomTheme
-                        )
+                    val category = section.toCategory()
+                    if (category == null) {
+                        item {
+                            TokenPacksSection(
+                                billingMode = uiState.billingMode,
+                                isPurchasing = uiState.isPurchasing,
+                                onPackClick = { packId ->
+                                    viewModel.clearMessage()
+                                    gatePackId = packId
+                                }
+                            )
+                        }
+                    } else {
+                        items(
+                            items = ShopCatalog.itemsInCategory(category),
+                            key = { item -> item.id }
+                        ) { item ->
+                            ShopItemCard(
+                                item = item,
+                                uiState = uiState,
+                                special = uiState.dailySpecial?.takeIf { special -> special.itemId == item.id },
+                                previewing = previewItemId == item.id,
+                                onPreview = { previewItemId = item.id },
+                                onBuy = viewModel::purchaseItem,
+                                onEquipOutfit = viewModel::equipOutfit,
+                                onEquipRoom = viewModel::equipRoomTheme
+                            )
+                        }
                     }
                     item {
                         Spacer(modifier = Modifier.height(ZakiSpacing.md))
@@ -207,6 +269,156 @@ private fun PreviewModeBanner(mode: BillingMode) {
             Text(
                 text = stringResource(R.string.shop_preview_body),
                 style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
+
+@Composable
+private fun DailySpecialCard(special: DailySpecial, uiState: GameUiState, onPreview: () -> Unit, onBuy: () -> Unit) {
+    val item = ShopCatalog.itemById(special.itemId) ?: return
+    val unlocked = uiState.stage.isAtLeast(item.unlockStage)
+    val owned = uiState.owns(item.id)
+    val savings = (special.originalPrice - special.price).coerceAtLeast(0)
+    val priceDescription = stringResource(R.string.shop_daily_price_cd, special.price)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        contentColor = MaterialTheme.colorScheme.onTertiaryContainer
+    ) {
+        Column(
+            modifier = Modifier.padding(ZakiSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(ZakiSpacing.xs)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.shop_daily_special_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                ZakiBadge(text = stringResource(R.string.shop_daily_special_off, special.discountPercent))
+            }
+            Text(
+                text = stringResource(R.string.shop_daily_special_body, stringResource(itemNameRes(item.id))),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Row(
+                modifier = Modifier.semantics(mergeDescendants = true) {
+                    contentDescription = priceDescription
+                },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = special.price.toString(),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.width(ZakiSpacing.sm))
+                Text(
+                    text = stringResource(R.string.shop_original_price, special.originalPrice),
+                    style = MaterialTheme.typography.bodySmall,
+                    textDecoration = TextDecoration.LineThrough
+                )
+                Spacer(modifier = Modifier.width(ZakiSpacing.sm))
+                Text(
+                    text = stringResource(R.string.shop_daily_special_save, savings),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.extendedColors.success
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+            ) {
+                ZakiSecondaryButton(
+                    text = stringResource(R.string.shop_preview_item),
+                    onClick = onPreview,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!unlocked) {
+                    ZakiPrimaryButton(
+                        text = stringResource(
+                            R.string.shop_locked_until,
+                            stringResource(stageLabelRes(item.unlockStage))
+                        ),
+                        onClick = {},
+                        enabled = false,
+                        leadingIcon = Icons.Filled.Lock,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else if (!owned) {
+                    ZakiPrimaryButton(
+                        text = stringResource(R.string.shop_buy_button),
+                        onClick = onBuy,
+                        modifier = Modifier.weight(1f)
+                    )
+                } else {
+                    OwnedLabel(modifier = Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TryOnPreviewCard(uiState: GameUiState, previewItem: ShopItem?) {
+    val previewDescription = stringResource(R.string.cd_shop_try_on)
+    val stage = uiState.stage.toMascotStage()
+    val outfit = when (previewItem) {
+        is OutfitItem -> previewItem.id.toMascotOutfit()
+        else -> uiState.activeOutfitId.toMascotOutfit()
+    }
+    val roomStyle = when (previewItem) {
+        is RoomThemeItem -> previewItem.id.toRoomStyle()
+        else -> uiState.activeRoomThemeId.toRoomStyle()
+    }
+    val performance = when (previewItem) {
+        is FoodItem -> ZakiMascotPerformance.CHEER
+        is OutfitItem -> ZakiMascotPerformance.BOUNCE
+        else -> ZakiMascotPerformance.CALM
+    }
+    val caption = when (previewItem) {
+        null -> stringResource(R.string.shop_try_on_hint)
+        is FoodItem -> stringResource(R.string.shop_try_on_food)
+        is RoomThemeItem -> stringResource(R.string.shop_try_on_room)
+        is OutfitItem -> stringResource(R.string.shop_category_outfit)
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier.padding(ZakiSpacing.md),
+            verticalArrangement = Arrangement.spacedBy(ZakiSpacing.xs)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.shop_try_on_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                if (previewItem != null) {
+                    ZakiBadge(text = stringResource(itemNameRes(previewItem.id)))
+                }
+            }
+            ZakiRoomStage(
+                roomStyle = roomStyle,
+                stage = stage,
+                outfit = outfit,
+                contentDescription = previewDescription,
+                performance = performance,
+                companionContentDescription = null,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(PREVIEW_HEIGHT_DP.dp)
+            )
+            Text(
+                text = caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -294,25 +506,20 @@ private fun TokenPackCard(pack: TokenPack, billingMode: BillingMode, enabled: Bo
 }
 
 @Composable
-private fun CategorySelector(selected: ShopCategory, onSelect: (ShopCategory) -> Unit) {
+private fun CategorySelector(selected: ShopSection, onSelect: (ShopSection) -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+        horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.xs)
     ) {
-        ShopCategory.entries.forEach { category ->
-            val labelRes = when (category) {
-                ShopCategory.FOOD -> R.string.shop_category_food
-                ShopCategory.OUTFIT -> R.string.shop_category_outfit
-                ShopCategory.ROOM -> R.string.shop_category_room
-            }
-            val isSelected = category == selected
+        ShopSection.entries.forEach { section ->
+            val isSelected = section == selected
             Surface(
                 modifier = Modifier
                     .weight(1f)
                     .selectable(
                         selected = isSelected,
                         role = Role.RadioButton,
-                        onClick = { onSelect(category) }
+                        onClick = { onSelect(section) }
                     ),
                 shape = MaterialTheme.shapes.large,
                 color = if (isSelected) {
@@ -327,10 +534,11 @@ private fun CategorySelector(selected: ShopCategory, onSelect: (ShopCategory) ->
                 }
             ) {
                 Text(
-                    text = stringResource(labelRes),
-                    style = MaterialTheme.typography.labelLarge,
+                    text = stringResource(section.labelRes),
+                    style = MaterialTheme.typography.labelMedium,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = ZakiSpacing.sm, vertical = ZakiSpacing.md)
+                    maxLines = 2,
+                    modifier = Modifier.padding(horizontal = ZakiSpacing.xs, vertical = ZakiSpacing.sm)
                 )
             }
         }
@@ -341,6 +549,9 @@ private fun CategorySelector(selected: ShopCategory, onSelect: (ShopCategory) ->
 private fun ShopItemCard(
     item: ShopItem,
     uiState: GameUiState,
+    special: DailySpecial?,
+    previewing: Boolean,
+    onPreview: () -> Unit,
     onBuy: (String) -> Unit,
     onEquipOutfit: (String?) -> Unit,
     onEquipRoom: (String) -> Unit
@@ -348,10 +559,15 @@ private fun ShopItemCard(
     val unlocked = uiState.stage.isAtLeast(item.unlockStage)
     val owned = uiState.owns(item.id)
     val unlockStageLabel = stringResource(stageLabelRes(item.unlockStage))
+    val previewLabel = stringResource(R.string.cd_shop_preview_item, stringResource(itemNameRes(item.id)))
     Surface(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow
+        color = if (previewing) {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLow
+        }
     ) {
         Column(
             modifier = Modifier.padding(ZakiSpacing.md),
@@ -359,11 +575,23 @@ private fun ShopItemCard(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(itemNameRes(item.id)),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = stringResource(itemNameRes(item.id)),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f, fill = false)
+                        )
+                        if (special != null) {
+                            Spacer(modifier = Modifier.width(ZakiSpacing.xs))
+                            ZakiBadge(
+                                text = stringResource(
+                                    R.string.shop_daily_special_off,
+                                    special.discountPercent
+                                )
+                            )
+                        }
+                    }
                     Text(
                         text = stringResource(itemDescriptionRes(item.id)),
                         style = MaterialTheme.typography.bodySmall,
@@ -388,6 +616,19 @@ private fun ShopItemCard(
                     }
                 }
             }
+            TextButton(
+                onClick = onPreview,
+                modifier = Modifier
+                    .clip(MaterialTheme.shapes.large)
+                    .semantics { contentDescription = previewLabel }
+            ) {
+                Text(
+                    text = stringResource(
+                        if (previewing) R.string.shop_try_on_title else R.string.shop_preview_item
+                    ),
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
             when {
                 !unlocked -> {
                     ZakiPrimaryButton(
@@ -406,6 +647,7 @@ private fun ShopItemCard(
                 )
                 else -> PurchaseRow(
                     item = item,
+                    special = special,
                     onBuy = { onBuy(item.id) }
                 )
             }
@@ -473,8 +715,14 @@ private fun OwnedItemActions(
 }
 
 @Composable
-private fun PurchaseRow(item: ShopItem, onBuy: () -> Unit) {
-    val priceDescription = pluralStringResource(R.plurals.cd_price_tokens, item.price, item.price)
+private fun PurchaseRow(item: ShopItem, special: DailySpecial?, onBuy: () -> Unit) {
+    val activeSpecial = special?.takeIf { value -> value.itemId == item.id }
+    val price = activeSpecial?.price ?: item.price
+    val priceDescription = if (activeSpecial != null) {
+        stringResource(R.string.shop_daily_price_cd, activeSpecial.price)
+    } else {
+        pluralStringResource(R.plurals.cd_price_tokens, price, price)
+    }
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
@@ -502,12 +750,27 @@ private fun PurchaseRow(item: ShopItem, onBuy: () -> Unit) {
                 )
             }
             Spacer(modifier = Modifier.width(ZakiSpacing.xs))
-            Text(
-                text = item.price.toString(),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.clearAndSetSemantics { }
-            )
+            Column {
+                Text(
+                    text = price.toString(),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (activeSpecial != null) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    modifier = Modifier.clearAndSetSemantics { }
+                )
+                if (activeSpecial != null) {
+                    Text(
+                        text = stringResource(R.string.shop_original_price, activeSpecial.originalPrice),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textDecoration = TextDecoration.LineThrough,
+                        modifier = Modifier.clearAndSetSemantics { }
+                    )
+                }
+            }
         }
         ZakiPrimaryButton(
             text = stringResource(R.string.shop_buy_button),

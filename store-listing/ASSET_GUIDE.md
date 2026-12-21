@@ -103,13 +103,15 @@ pair. Recommended 8-shot story per language:
 | # | Screen / moment | What to show | Why it sells the app |
 | --- | --- | --- | --- |
 | 1 | Home — pet care | Zaki (Baby or Kid stage) in a cozy themed room with hunger/happiness/energy visible and a topped-up treat button | Hero shot; instantly communicates virtual pet care |
-| 2 | Feeding / growth | Care actions or growth-stage celebration/timeline (Baby → Kid → Teen → Adult) | Shows progression and long-term goals |
-| 3 | Shop / outfits & rooms | Token balance, unlocked outfit or room theme, and a Free Preview token pack clearly marked $0 | Shows customization and honest free-preview monetization |
-| 4 | Zaki 3D Treat Dash gameplay | Mid-run with perspective lanes, 3D treats/coins/obstacles and score/combo HUD visible | Shows active 3D mini-game fun |
-| 5 | Story time | An interactive story page with Zaki and page indicator, or the story/joke chooser | Shows bilingual story content and offline value |
-| 6 | Chat — Classic Mode | Thoughtful user message + Zaki reply with voice/speak controls visible | Shows chat works even without Smart AI |
-| 7 | Parent controls / AI disclosure | The first-run AI disclosure dialog or parent-gated AI settings showing Smart AI, voice effects and spoken replies toggles | Builds parent trust; avoid showing the math answer |
-| 8 | Arabic RTL home/chat | Arabic home screen or chat in RTL layout | Demonstrates full Arabic localization for the Arabic listing |
+| 2 | Interactive room play | Living Room basketball hoop or drum kit mid-reaction, or Kitchen food flying toward Zaki's open mouth | Shows the 3D rooms are playable, not just backgrounds |
+| 3 | Companion & growth | Zaki with his Tiny Pet Companion, plus a growth-stage badge or Baby → Kid → Teen → Adult timeline | Shows progression, personality and the evolving companion |
+| 4 | Market — daily special & 3D try-on | Token balance, Daily Special discount, an outfit/room in the live 3D preview, and a Free Preview token pack marked $0 | Shows customization, honest free-preview monetization and the daily deal |
+| 5 | Zaki 3D Treat Dash gameplay | Mid-run with perspective lanes, 3D treats/coins/obstacles and score/combo HUD visible | Shows active 3D mini-game fun |
+| 6 | Riddles, trivia or daily spin | A riddle/trivia question with answer choices, or the prize wheel and 7-day streak card | Shows fresh daily challenges and token rewards |
+| 7 | Photo Booth | Framed Zaki photo preview with Take/Retake/Share actions (use the Zaki frame, not a real child's face) | Shows the camera feature and native sharing |
+| 8 | Parent trust / Arabic RTL | First-run AI disclosure, parent-gated Privacy Policy screen, or Arabic home/chat in RTL layout | Builds parent trust and demonstrates localization; use the Arabic RTL shot for the Arabic listing |
+
+Additional alternates: Achievement Trophies shelf, Bedroom night lamp with Zzz, Bathroom bubbles/shower splash, and a Smart AI chat screenshot only if the uploaded build actually has a deployed Worker URL.
 
 You can also capture a dark-mode variant for the listing gallery or feature graphic.
 Do not show empty placeholder states, error dialogs, the parental-gate answer, debug
@@ -136,7 +138,10 @@ menus, or a chat message containing real personal information.
    Exit demo mode later with
    `adb shell am broadcast -a com.android.systemui.demo -e command exit`.
 5. Play to the desired state (feed Zaki, unlock an outfit if testing locally, start a
-   mini-game, open a story). Never edit the APK or fake UI for screenshots.
+   mini-game, open a story, solve a riddle, spin the wheel, visit Photo Booth). Never edit
+   the APK or fake UI for screenshots. For Photo Booth, grant the camera permission when
+   prompted and use the framed Zaki preview; do not photograph a real child or include
+   personal photos.
 6. Capture each screen:
    ```bash
    mkdir -p store-listing/assets/screenshots/en store-listing/assets/screenshots/ar
@@ -176,7 +181,8 @@ chat screenshot; label it accurately and do not imply that AI is always on. The 
       reads right-to-left and letters are joined; no fake ratings/awards/badges.
 - [ ] 6–8 screenshots per language from the release build; two languages and RTL verified.
 - [ ] No debug UI, personal data, math-gate answer, API keys, emails, or dev URLs visible.
-- [ ] All claims in captions match the shipped build (Classic Mode offline, $0 preview
-      token packs, optional Smart AI only after parent acceptance).
+- [ ] All claims in captions match the shipped build (four interactive rooms, companion,
+      Classic Mode offline, $0 preview token packs, optional Smart AI only after parent
+      acceptance).
 - [ ] Files named consistently; no keystore, `keystore.properties`, `.dev.vars`, or mapping
       files placed in `store-listing/assets/`.

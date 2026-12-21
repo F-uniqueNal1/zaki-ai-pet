@@ -21,6 +21,8 @@ export const CONTENT_LIMITS = {
     pageChars: 400,
     storyTotalChars: 1_500,
     jokeChars: 260,
+    riddleQuestionChars: 220,
+    riddleOptionChars: 80,
 } as const;
 
 /** Deterministic animation cues used when the model omits or mistypes its cues. */

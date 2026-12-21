@@ -21,4 +21,29 @@ fun ZakiMascotInteraction.toFeedback(): ZakiInteractionFeedback = when (this) {
         sound = ZakiSoundEffect.PET,
         haptic = ZakiHapticCue.PET
     )
+    ZakiMascotInteraction.HEAD_TAP -> ZakiInteractionFeedback(
+        effect = ZakiRoomEffect.DIZZY,
+        sound = ZakiSoundEffect.POKE,
+        haptic = ZakiHapticCue.TAP
+    )
+    ZakiMascotInteraction.BELLY_RUB -> ZakiInteractionFeedback(
+        effect = ZakiRoomEffect.GIGGLE,
+        sound = ZakiSoundEffect.TICKLE,
+        haptic = ZakiHapticCue.TICKLE
+    )
+    ZakiMascotInteraction.FOOT_TAP -> ZakiInteractionFeedback(
+        effect = ZakiRoomEffect.JUMP,
+        sound = ZakiSoundEffect.PLAY,
+        haptic = ZakiHapticCue.TAP
+    )
+    ZakiMascotInteraction.EAR_TAP -> ZakiInteractionFeedback(
+        effect = ZakiRoomEffect.EAR_TWITCH,
+        sound = ZakiSoundEffect.PET,
+        haptic = ZakiHapticCue.TAP
+    )
+    ZakiMascotInteraction.SWING -> ZakiInteractionFeedback(
+        effect = ZakiRoomEffect.SWING,
+        sound = ZakiSoundEffect.SWING,
+        haptic = ZakiHapticCue.TICKLE
+    )
 }

@@ -1,6 +1,5 @@
 package app.zaki.pet.core.designsystem.component
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
@@ -40,6 +39,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import app.zaki.pet.core.designsystem.theme.ZakiGold
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlinx.coroutines.delay
 
 enum class ZakiMascotStage {
@@ -69,14 +71,12 @@ enum class ZakiMascotPerformance {
 enum class ZakiMascotInteraction {
     POKE,
     TICKLE,
-    PET
-}
-
-private enum class MascotReaction {
-    NONE,
-    SURPRISED,
-    GIGGLY,
-    HAPPY
+    PET,
+    HEAD_TAP,
+    BELLY_RUB,
+    FOOT_TAP,
+    EAR_TAP,
+    SWING
 }
 
 internal enum class MascotMood {
@@ -102,15 +102,17 @@ internal val cheerSparkles = listOf(
 private const val DESIGN_SIZE = 108f
 private const val CAMERA_DISTANCE_DP = 12f
 private const val MAX_BOUNCE_DP = 9f
+private const val JUMP_HEIGHT_DP = 18f
+private const val DIZZY_STAR_COUNT = 3
 private const val TICKLE_TRAVEL_PX = 36f
-private const val TAP_TRAVEL_PX = 22f
 private const val LONG_PRESS_MILLIS = 520L
 private const val GAZE_RESET_DELAY_MILLIS = 1_500L
-private const val REACTION_HOLD_MILLIS = 1_350L
 private const val BODY_TILT_DEGREES = 2.6f
 private const val HEAD_TILT_DEGREES = 6.5f
 private const val MAX_ROTATION_X = 8f
 private const val MAX_ROTATION_Y = 12f
+private const val MAX_SWING_SHIFT_DP = 9f
+private const val SWING_VELOCITY_CLAMP = 1.4f
 
 private data class MascotMotionSpec(
     val bounceDp: Float,
@@ -145,7 +147,8 @@ private data class MascotScene(
     val showHalo: Boolean,
     val haloColor: Color,
     val tilt: Offset,
-    val shadowLift: Float
+    val shadowLift: Float,
+    val dizzyPhase: Float
 )
 
 @Composable
@@ -165,9 +168,8 @@ fun ZakiMascot(
     val speechMotion = rememberSpeechMotionOrNull(animated = animated, speaking = speaking)
     var reaction by remember { mutableStateOf(MascotReaction.NONE) }
     var reactionId by remember { mutableIntStateOf(0) }
-    val squashX = remember { Animatable(1f) }
-    val squashY = remember { Animatable(1f) }
-    val earTwitch = remember { Animatable(0f) }
+    val reactionState = remember { MascotReactionState() }
+    var swingImpulse by remember { mutableStateOf(0f) }
     var gazeTarget by remember { mutableStateOf(Offset.Zero) }
     var gazeReleaseTick by remember { mutableIntStateOf(0) }
     val gaze by animateOffsetAsState(
@@ -181,18 +183,25 @@ fun ZakiMascot(
     val density = LocalDensity.current
     val cameraDistancePx = with(density) { CAMERA_DISTANCE_DP.dp.toPx() }
     val maxBouncePx = with(density) { MAX_BOUNCE_DP.dp.toPx() }
+    val jumpDistancePx = with(density) { JUMP_HEIGHT_DP.dp.toPx() }
+    val maxSwingShiftPx = with(density) { MAX_SWING_SHIFT_DP.dp.toPx() }
     val currentOnInteraction by rememberUpdatedState(onInteraction)
     val triggerInteraction: (ZakiMascotInteraction) -> Unit = { interaction ->
         reaction = interaction.toMascotReaction()
         reactionId += 1
         currentOnInteraction(interaction)
     }
+    val triggerSwing: (Float) -> Unit = { velocityX ->
+        swingImpulse = (velocityX / SWING_VELOCITY_CLAMP).coerceIn(-1f, 1f)
+        triggerInteraction(ZakiMascotInteraction.SWING)
+    }
     MascotReactionAnimations(
         reactionId = reactionId,
         reaction = reaction,
-        squashX = squashX,
-        squashY = squashY,
-        earTwitch = earTwitch,
+        state = reactionState,
+        swingImpulse = swingImpulse,
+        jumpDistancePx = jumpDistancePx,
+        maxSwingShiftPx = maxSwingShiftPx,
         onReactionFinished = { reaction = MascotReaction.NONE }
     )
     MascotGazeRelease(
@@ -210,21 +219,21 @@ fun ZakiMascot(
         eyes = MascotEyes(gaze = gaze, blink = motion?.blink?.value ?: 0f),
         ears = MascotEars(
             perk = motion?.earPerk ?: 0f,
-            twitch = maxOf(motion?.earTwitch?.value ?: 0f, earTwitch.value)
+            twitch = maxOf(motion?.earTwitch?.value ?: 0f, reactionState.earTwitch.value)
         ),
         reaction = reaction,
         showHalo = showHalo,
         haloColor = MaterialTheme.colorScheme.primaryContainer,
         tilt = gaze,
-        shadowLift = ((motion?.bounce?.value ?: 0f) / maxBouncePx).coerceIn(0f, 1f)
+        shadowLift = ((motion?.bounce?.value ?: 0f) / maxBouncePx).coerceIn(0f, 1f),
+        dizzyPhase = reactionState.dizzySpin.value
     )
     Canvas(
         modifier = modifier
             .aspectRatio(1f)
             .mascotTransform(
                 motion = motion,
-                squashX = squashX,
-                squashY = squashY,
+                reactionState = reactionState,
                 tilt = gaze,
                 cameraDistancePx = cameraDistancePx
             )
@@ -232,7 +241,8 @@ fun ZakiMascot(
                 animated = animated,
                 onGaze = { position, canvasSize -> gazeTarget = normalizedGaze(position, canvasSize) },
                 onGazeRelease = { gazeReleaseTick += 1 },
-                onInteraction = triggerInteraction
+                onInteraction = triggerInteraction,
+                onSwing = triggerSwing
             )
             .mascotSemantics(contentDescription)
     ) {
@@ -265,33 +275,6 @@ private fun rememberSpeechMotionOrNull(animated: Boolean, speaking: Boolean): St
     }
 
 @Composable
-private fun MascotReactionAnimations(
-    reactionId: Int,
-    reaction: MascotReaction,
-    squashX: Animatable<Float, *>,
-    squashY: Animatable<Float, *>,
-    earTwitch: Animatable<Float, *>,
-    onReactionFinished: () -> Unit
-) {
-    LaunchedEffect(reactionId) {
-        if (reactionId == 0) return@LaunchedEffect
-        when (reaction) {
-            MascotReaction.SURPRISED -> animateSquash(squashX, squashY, squashXTarget = 1.16f, squashYTarget = 0.84f)
-            MascotReaction.GIGGLY -> animateSquash(squashX, squashY, squashXTarget = 0.92f, squashYTarget = 1.09f)
-            MascotReaction.HAPPY -> animateSquash(squashX, squashY, squashXTarget = 1.08f, squashYTarget = 0.92f)
-            MascotReaction.NONE -> Unit
-        }
-        delay(REACTION_HOLD_MILLIS)
-        onReactionFinished()
-    }
-    LaunchedEffect(reactionId) {
-        if (reactionId == 0) return@LaunchedEffect
-        earTwitch.snapTo(1f)
-        earTwitch.animateTo(0f, animationSpec = spring(stiffness = Spring.StiffnessLow))
-    }
-}
-
-@Composable
 private fun MascotGazeRelease(releaseTick: Int, onReset: () -> Unit) {
     LaunchedEffect(releaseTick) {
         if (releaseTick == 0) return@LaunchedEffect
@@ -302,16 +285,16 @@ private fun MascotGazeRelease(releaseTick: Int, onReset: () -> Unit) {
 
 private fun Modifier.mascotTransform(
     motion: MascotMotion?,
-    squashX: Animatable<Float, *>,
-    squashY: Animatable<Float, *>,
+    reactionState: MascotReactionState,
     tilt: Offset,
     cameraDistancePx: Float
 ): Modifier = graphicsLayer {
     val breath = motion?.breath?.value ?: 1f
-    scaleX = (1f + (breath - 1f) * 0.4f) * squashX.value
-    scaleY = breath * squashY.value
-    translationY = -(motion?.bounce?.value ?: 0f)
-    rotationZ = motion?.sway?.value ?: 0f
+    scaleX = (1f + (breath - 1f) * 0.4f) * reactionState.squashX.value
+    scaleY = breath * reactionState.squashY.value
+    translationX = reactionState.swingShift.value
+    translationY = -(motion?.bounce?.value ?: 0f) - reactionState.jumpLift.value
+    rotationZ = (motion?.sway?.value ?: 0f) + reactionState.swingAngle.value
     rotationX = -tilt.y * MAX_ROTATION_X
     rotationY = tilt.x * MAX_ROTATION_Y
     cameraDistance = cameraDistancePx
@@ -328,11 +311,12 @@ private fun Modifier.mascotTouchInputs(
     animated: Boolean,
     onGaze: (Offset, IntSize) -> Unit,
     onGazeRelease: () -> Unit,
-    onInteraction: (ZakiMascotInteraction) -> Unit
+    onInteraction: (ZakiMascotInteraction) -> Unit,
+    onSwing: (Float) -> Unit
 ): Modifier = if (animated) {
     this
         .mascotGazeTracker(onGaze = onGaze, onGazeRelease = onGazeRelease)
-        .mascotPressDetector(onInteraction = onInteraction)
+        .mascotPressDetector(onInteraction = onInteraction, onSwing = onSwing)
 } else {
     this
 }
@@ -351,47 +335,51 @@ private fun Modifier.mascotGazeTracker(onGaze: (Offset, IntSize) -> Unit, onGaze
         }
     }
 
-private fun Modifier.mascotPressDetector(onInteraction: (ZakiMascotInteraction) -> Unit): Modifier =
-    pointerInput(Unit) {
-        awaitEachGesture {
-            val down = awaitFirstDown(requireUnconsumed = false)
-            var travel = 0f
-            var lastPosition = down.position
-            var lastUptime = down.uptimeMillis
-            var tickled = false
-            var tracking = true
-            while (tracking) {
-                val event = awaitPointerEvent()
-                val change = event.changes.firstOrNull { it.id == down.id }
-                if (change != null && change.pressed) {
-                    lastUptime = change.uptimeMillis
-                    travel += (change.position - lastPosition).getDistance()
-                    lastPosition = change.position
-                    if (!tickled && travel > TICKLE_TRAVEL_PX) {
-                        tickled = true
-                        onInteraction(ZakiMascotInteraction.TICKLE)
-                    }
-                } else {
-                    tracking = false
+private fun Modifier.mascotPressDetector(
+    onInteraction: (ZakiMascotInteraction) -> Unit,
+    onSwing: (Float) -> Unit
+): Modifier = pointerInput(Unit) {
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false)
+        var travel = 0f
+        var lastPosition = down.position
+        var lastUptime = down.uptimeMillis
+        var dragged = false
+        var tracking = true
+        while (tracking) {
+            val event = awaitPointerEvent()
+            val change = event.changes.firstOrNull { it.id == down.id }
+            if (change != null && change.pressed) {
+                lastUptime = change.uptimeMillis
+                travel += (change.position - lastPosition).getDistance()
+                lastPosition = change.position
+                if (!dragged && travel > TICKLE_TRAVEL_PX) {
+                    dragged = true
+                    val elapsed = (change.uptimeMillis - down.uptimeMillis).coerceAtLeast(1L)
+                    val velocityX = (change.position.x - down.position.x) / elapsed.toFloat()
+                    val zone = zoneAt(position = lastPosition, size = size)
+                    onSwing(velocityX)
+                    onInteraction(resolveMascotDragInteraction(zone))
                 }
-            }
-            if (!tickled) {
-                val heldLong = lastUptime - down.uptimeMillis >= LONG_PRESS_MILLIS
-                onInteraction(resolveTapInteraction(heldLong = heldLong, travel = travel))
+            } else {
+                if (change != null) lastPosition = change.position
+                tracking = false
             }
         }
+        if (!dragged) {
+            val heldLong = lastUptime - down.uptimeMillis >= LONG_PRESS_MILLIS
+            val zone = zoneAt(position = lastPosition, size = size)
+            onInteraction(resolveMascotTapInteraction(zone = zone, heldLong = heldLong))
+        }
     }
-
-private fun resolveTapInteraction(heldLong: Boolean, travel: Float): ZakiMascotInteraction = when {
-    heldLong && travel <= TAP_TRAVEL_PX -> ZakiMascotInteraction.PET
-    travel <= TAP_TRAVEL_PX -> ZakiMascotInteraction.POKE
-    else -> ZakiMascotInteraction.PET
 }
 
-private fun ZakiMascotInteraction.toMascotReaction(): MascotReaction = when (this) {
-    ZakiMascotInteraction.POKE -> MascotReaction.SURPRISED
-    ZakiMascotInteraction.TICKLE -> MascotReaction.GIGGLY
-    ZakiMascotInteraction.PET -> MascotReaction.HAPPY
+private fun zoneAt(position: Offset, size: IntSize): ZakiMascotZone {
+    if (size.width <= 0 || size.height <= 0) return ZakiMascotZone.HEAD
+    return mascotZoneAt(
+        normalizedX = position.x / size.width.toFloat(),
+        normalizedY = position.y / size.height.toFloat()
+    )
 }
 
 private fun DrawScope.drawMascotScene(scene: MascotScene) {
@@ -422,7 +410,7 @@ private fun DrawScope.drawMascotScene(scene: MascotScene) {
     withTransform({ rotate(degrees = bodyTilt, pivot = Offset(54f, 92f)) }) {
         drawOutfit(outfit = scene.outfit)
     }
-    drawMoodEffects(mood = scene.mood, reaction = scene.reaction)
+    drawMoodEffects(mood = scene.mood, reaction = scene.reaction, dizzyPhase = scene.dizzyPhase)
 }
 
 private fun DrawScope.drawCheekFluffIfNeeded(stage: ZakiMascotStage) {
@@ -431,12 +419,82 @@ private fun DrawScope.drawCheekFluffIfNeeded(stage: ZakiMascotStage) {
     }
 }
 
-private fun DrawScope.drawMoodEffects(mood: MascotMood, reaction: MascotReaction) {
+private fun DrawScope.drawMoodEffects(mood: MascotMood, reaction: MascotReaction, dizzyPhase: Float) {
     if (mood == MascotMood.CHEERFUL) {
         drawCheerSparkles()
     }
     if (reaction == MascotReaction.HAPPY || reaction == MascotReaction.GIGGLY) {
         drawPetHearts()
+    }
+    if (reaction == MascotReaction.DIZZY) {
+        drawDizzyStars(phase = dizzyPhase)
+    }
+    if (reaction == MascotReaction.JUMP) {
+        drawJumpBurst()
+    }
+    if (reaction == MascotReaction.SWING) {
+        drawSwingArcs()
+    }
+}
+
+private fun DrawScope.drawSwingArcs() {
+    listOf(-1f, 1f).forEach { direction ->
+        for (index in 0 until 3) {
+            val radius = 30f + index * 8f
+            drawArc(
+                color = ZakiGold.copy(alpha = 0.75f - index * 0.18f),
+                startAngle = if (direction < 0f) 150f else -30f,
+                sweepAngle = 60f,
+                useCenter = false,
+                topLeft = Offset(54f - radius, 62f - radius * 0.8f),
+                size = androidx.compose.ui.geometry.Size(radius * 2f, radius * 1.6f),
+                style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.8f)
+            )
+        }
+    }
+}
+
+private fun DrawScope.drawDizzyStars(phase: Float) {
+    val headCenter = Offset(54f, 24f)
+    for (index in 0 until DIZZY_STAR_COUNT) {
+        val angle = index * (6.2831855f / DIZZY_STAR_COUNT) + phase + 0.6f
+        val center = headCenter + Offset(cos(angle) * 24f, sin(angle) * 7f)
+        drawStarSpark(center = center, radius = 4.6f)
+    }
+    withTransform({ rotate(degrees = phase * 57.29578f, pivot = headCenter) }) {
+        drawOval(
+            color = ZakiGold.copy(alpha = 0.55f),
+            topLeft = Offset(headCenter.x - 24f, headCenter.y - 8f),
+            size = androidx.compose.ui.geometry.Size(48f, 16f),
+            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.1f)
+        )
+    }
+}
+
+private fun DrawScope.drawStarSpark(center: Offset, radius: Float) {
+    drawCircle(color = ZakiGold, radius = radius * 0.55f, center = center)
+    for (index in 0 until 4) {
+        val angle = index * 1.5707964f
+        val direction = Offset(cos(angle), sin(angle))
+        drawLine(
+            color = ZakiGold,
+            start = center + direction * radius * 0.4f,
+            end = center + direction * radius,
+            strokeWidth = 1.3f
+        )
+    }
+}
+
+private fun DrawScope.drawJumpBurst() {
+    val ground = Offset(54f, 107f)
+    for (index in 0 until 3) {
+        val x = ground.x + (index - 1) * 16f
+        drawLine(
+            color = ZakiGold.copy(alpha = 0.85f),
+            start = Offset(x, ground.y - 2f),
+            end = Offset(x + (index - 1) * 3f, ground.y + 5f),
+            strokeWidth = 1.8f
+        )
     }
 }
 
@@ -541,18 +599,6 @@ private fun rememberSpeechMouthMotion(): State<Float> {
     )
 }
 
-private suspend fun animateSquash(
-    squashX: Animatable<Float, *>,
-    squashY: Animatable<Float, *>,
-    squashXTarget: Float,
-    squashYTarget: Float
-) {
-    squashX.animateTo(squashXTarget, animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing))
-    squashY.animateTo(squashYTarget, animationSpec = tween(durationMillis = 90, easing = FastOutSlowInEasing))
-    squashX.animateTo(1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessLow))
-    squashY.animateTo(1f, animationSpec = spring(dampingRatio = 0.42f, stiffness = Spring.StiffnessLow))
-}
-
 private fun normalizedGaze(position: Offset, size: IntSize): Offset {
     if (size.width <= 0 || size.height <= 0) return Offset.Zero
     val x = ((position.x / size.width) * 2f - 1f).coerceIn(-1f, 1f)
@@ -562,18 +608,24 @@ private fun normalizedGaze(position: Offset, size: IntSize): Offset {
 
 private fun resolveMascotMood(performance: ZakiMascotPerformance, reaction: MascotReaction): MascotMood =
     when (reaction) {
+        MascotReaction.DIZZY -> MascotMood.SURPRISED
+        MascotReaction.JUMP -> MascotMood.HAPPY
+        MascotReaction.SWING -> MascotMood.GIGGLY
+        MascotReaction.EAR_TWITCH -> resolvePerformanceMood(performance)
         MascotReaction.SURPRISED -> MascotMood.SURPRISED
         MascotReaction.GIGGLY -> MascotMood.GIGGLY
         MascotReaction.HAPPY -> MascotMood.HAPPY
-        MascotReaction.NONE -> when (performance) {
-            ZakiMascotPerformance.CALM -> MascotMood.CALM
-            ZakiMascotPerformance.BOUNCE -> MascotMood.HAPPY
-            ZakiMascotPerformance.GIGGLE -> MascotMood.GIGGLY
-            ZakiMascotPerformance.CHEER -> MascotMood.CHEERFUL
-            ZakiMascotPerformance.THINK -> MascotMood.THINKING
-            ZakiMascotPerformance.WIGGLE -> MascotMood.WIGGLY
-        }
+        MascotReaction.NONE -> resolvePerformanceMood(performance)
     }
+
+private fun resolvePerformanceMood(performance: ZakiMascotPerformance): MascotMood = when (performance) {
+    ZakiMascotPerformance.CALM -> MascotMood.CALM
+    ZakiMascotPerformance.BOUNCE -> MascotMood.HAPPY
+    ZakiMascotPerformance.GIGGLE -> MascotMood.GIGGLY
+    ZakiMascotPerformance.CHEER -> MascotMood.CHEERFUL
+    ZakiMascotPerformance.THINK -> MascotMood.THINKING
+    ZakiMascotPerformance.WIGGLE -> MascotMood.WIGGLY
+}
 
 private fun resolveMouthOpen(mood: MascotMood, speech: Float): Float = when {
     speech > 0.02f -> speech

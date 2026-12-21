@@ -25,7 +25,7 @@ console wording before submitting. This is guidance, not legal advice.
 
 | Console section | Recommended answer | Notes |
 | --- | --- | --- |
-| Privacy policy | Enter the hosted HTTPS URL | Required even though there are no accounts. Also plan an in-app link (see §6 gap). |
+| Privacy policy | Enter the hosted HTTPS URL | Required even though there are no accounts. The app also has a parent-gated in-app Privacy Policy screen. |
 | App access | All functionality available without special access; no instructions needed | Classic Mode and local features need no login; Smart AI is optional and gated by a parent disclosure. |
 | Ads | No, app does not contain ads | No ad SDKs are included or called. |
 | Content rating | Complete the IARC questionnaire; see §5 | Expected: ESRB Everyone / PEGI 3 / IARC 3+; confirm the actual certificate Play issues. |
@@ -36,7 +36,7 @@ console wording before submitting. This is guidance, not legal advice.
 | News apps | No | — |
 | Data safety | See §2 | Must match the privacy policy. |
 | Advertising ID | No advertising ID used | No `AD_ID` permission or ads/analytics SDK. |
-| Photo/video permissions | None requested | — |
+| Photo/video permissions | Camera permission requested for the optional Photo Booth | Photos stay in the app private cache; they are not collected by the developer. See §3. |
 | Background location | Not requested | — |
 | Play Billing library declaration | If prompted, state version `8.3.0` | Library is bundled but inactive; no products configured; no purchase flow launches. |
 
@@ -57,7 +57,8 @@ the ephemeral standard is met.
 | Financial info | No | No | — | — | — | No real purchases in 1.0.0; no payment data enters the app. |
 | Location | No | No | — | — | — | Not requested or collected. |
 | Personal info (name, email, phone, address, etc.) | No | No | — | — | — | No account or profile fields. Support emails you send voluntarily are handled by your email provider and support inbox. |
-| Contacts, calendar, photos, files | No | No | — | — | — | Not requested or accessible. |
+| Photos and videos > Photos | No (processed on device only) | No | Optional | App functionality (Photo Booth) | — | Photo Booth opens the device camera, stores captures and temporary share copies in the app private cache, and sends an image off-device only when the user chooses another app in the Android share sheet. The developer does not receive the photo. No gallery/library access. |
+| Contacts, calendar, files | No | No | — | — | — | Not requested or accessible. |
 | App activity / in-app actions | No | No | — | — | — | No developer analytics SDK or server event logging. Local game progress stays on device. |
 | App info and performance / crash logs | No | No | — | — | — | No crash-reporting or analytics SDK. |
 | Device or other IDs | No | No | — | — | — | No advertising ID, account ID, or device identifier is attached to requests. The Worker rate limiter uses a truncated IP address transiently in memory; see §2.3. |
@@ -110,6 +111,10 @@ policy before publishing.
   leave the device when a parent enables Smart AI.
 - Do not declare the Report Response action as a data transfer: in 1.0.0 it sets a local
   flag only.
+- Do not declare Photo Booth photos as collected by the developer: they are created and
+  kept on the device and are transferred only when the user picks a share target. If you
+  later add cloud photo storage, a developer-operated sharing feature, or photo analytics,
+  update this form and the privacy policy before shipping.
 
 ## 3. Bundled libraries and permissions audit
 
@@ -118,6 +123,7 @@ From the signed release manifest (verified with `aapt2 dump xmltree`):
 | Permission | Source | App use |
 | --- | --- | --- |
 | `android.permission.INTERNET` | App manifest | Optional Smart AI HTTPS requests |
+| `android.permission.CAMERA` | App manifest | Optional Photo Booth capture; runtime permission requested only when the screen is used |
 | `android.permission.ACCESS_NETWORK_STATE` | Bundled AndroidX/Play libraries | Not called by app code |
 | `com.android.vending.BILLING` | Google Play Billing library 8.3.0 | Billing disabled (`ENABLE_PLAY_BILLING = false`); no `BillingClient` flow starts; preview gateway only |
 | `app.zaki.pet.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` | AndroidX Core | Internal signature-level receiver protection |
@@ -130,8 +136,13 @@ its library permission).
 
 Runtime behaviour to remember:
 
-- No location, contacts, camera, microphone, external storage, SMS, or phone permissions
-  are requested.
+- No location, contacts, microphone, external storage, SMS, or phone permissions are
+  requested.
+- `CAMERA` is requested only for the optional Photo Booth. Captures and temporary share
+  copies are written to the app private cache under `shared_photos/`; the app does not read
+  the existing gallery and does not upload photos to the developer or AI service. Sharing
+  is user-initiated through the Android share sheet, and the chosen app handles the image
+  under its own policy.
 - No ad SDK and no developer analytics/telemetry calls are made.
 - The inactive billing dependency pulls in Google Play services transport classes; they
   are not used for purchases or analytics by the app.
@@ -163,13 +174,14 @@ Families self-check for version 1.0.0:
   provider fallback); no automated filter is perfect, so the parent note stays explicit.
 - [x] No real-money purchases in this release; token packs are $0 preview and billing is
   disabled.
-- [x] No location, microphone, camera, contacts, or storage access; voice typing is
-  delegated to the device's speech-recognition activity.
+- [x] No location, microphone, contacts, or external-storage access; voice typing is
+  delegated to the device's speech-recognition activity. Camera access is limited to the
+  optional Photo Booth and its runtime permission.
 - [x] Content-rating questionnaire answers below are truthful for the shipped content.
-- [ ] **Gap — in-app privacy policy link:** Play's User Data policy expects the privacy
-  policy to be accessible from within the app as well as the store listing. Version 1.0.0
-  does not yet have a Privacy Policy screen/link (planned in Phase 6). Add a parent-gated
-  Settings link to the hosted policy and rebuild before submitting to Google Play.
+- [x] **In-app privacy policy:** the parent-gated Settings screen links to an in-app
+  Privacy Policy screen covering Smart AI, voice, camera/photos, local data, children and
+  third-party services. The hosted HTTPS policy URL is still required in each store
+  console.
 - [ ] **Gap — developer-visible AI reporting:** Play's AI-Generated Content policy expects
   in-app reporting/flagging of offensive AI content to reach developers. In 1.0.0
   "Report Response" marks the message locally for a grown-up to check; it is not sent to
@@ -196,11 +208,11 @@ Answer about the actual app. Typical answers for this release:
 | Sexuality / nudity | No | None. |
 | Profanity / crude humour | No | Built-in jokes are family-friendly; AI safety guardrails filter risky prompts. |
 | Controlled substances | No | Feeding treats and berries are cartoon pet care, not alcohol/tobacco/drugs. |
-| Gambling | No | Tokens are earned through play/care/daily gifts and spent on cosmetic/game items. Token packs are $0 preview; no real-money wagering. |
-| User-generated content sharing | No | Chat is private between the user and Zaki/automated AI. No user-to-user sharing, profiles, or public posts. |
+| Gambling | No | Tokens are earned through play/care/daily gifts, the daily spin wheel, riddles/trivia and the mini-game, and are spent on cosmetic/game items. Token packs are $0 preview; no real-money wagering or paid randomized rewards. |
+| User-generated content sharing | No (device share only) | Chat is private between the user and Zaki/automated AI; there are no profiles or public posts. Photo Booth can hand a framed photo to another app through the Android share sheet when the user chooses, but the app has no social network or developer-operated sharing service. |
 | User location sharing | No | Location permission is not requested and location is not sent. |
 | Digital purchases | No in 1.0.0 | Billing is disabled and token packs cost $0. Re-answer if you enable real purchases. |
-| AI-generated content | If asked: Yes (text chat, stories, jokes) | Optional Smart AI creates text replies/stories/jokes; safety guardrails and local report control exist. Disclose it accurately; do not claim guaranteed moderation. |
+| AI-generated content | If asked: Yes (text chat, stories, jokes, riddles, trivia) | Optional Smart AI creates text replies/stories/jokes/riddles/trivia; safety guardrails (including anti-bullying) and a local report control exist. Disclose it accurately; do not claim guaranteed moderation. |
 | Misc. | No | No politics, religion, discrimination, or illegal activity. |
 
 Do not pre-fill ratings or claim certificates in the listing. Google Play/Amazon issue
@@ -208,17 +220,18 @@ the official ratings after you submit the questionnaire.
 
 ## 6. Release-blocking gaps to address before public Google Play submission
 
-1. Host the privacy policy over HTTPS and add a **Privacy Policy** link in the app (parent-
-   gated Settings) as well as in each store console. This is a Phase 6 item; 1.0.0 as built
-   has no in-app policy link.
+1. Host the privacy policy over HTTPS and enter its URL in every store console. The app
+   already includes a parent-gated in-app Privacy Policy screen.
 2. Make AI response reports reach a developer-controlled channel if Smart AI is offered
    on Google Play, or turn off/remove online Smart AI from the build until you can.
 3. If Smart AI should be live in the store build, deploy the Worker and rebuild with
    `zaki.aiWorkerBaseUrl` set; otherwise clearly describe the release as Classic Mode only.
 4. Capture real screenshots and create the 512×512 icon/feature graphic using
    `ASSET_GUIDE.md`; do not upload placeholder or emulator-debug screenshots.
-5. Complete manual device QA (install, care loop, mini-game, stories, chat, voice
-   effects, TTS, TalkBack, RTL/LTR, light/dark, 200% font scale, no crashes).
+5. Complete manual device QA (install, care loop, multi-zone mascot interactions, room
+   toys, companion, mini-game, riddles/trivia, spin/streak, shop daily special and 3D
+   try-on, Photo Booth camera capture and share, trophies, stories, chat, voice effects,
+   TTS, TalkBack, RTL/LTR, light/dark, 200% font scale, no crashes).
 6. Confirm support email and legal developer name in every store console and update the
    hosted policy/listing if you want to print the email directly.
 7. Recheck current Google Play AI-Generated Content and Families policies during review;

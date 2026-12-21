@@ -5,8 +5,10 @@ import kotlinx.serialization.json.Json
 
 private const val CHAT_PATH = "/v1/chat"
 private const val STORY_PATH = "/v1/story"
+private const val RIDDLE_PATH = "/v1/riddle"
 private const val HTTP_OK = 200
 private const val MAX_EXCLUDE_TITLES = 5
+private const val RIDDLE_OPTION_COUNT = 4
 
 @Serializable
 private data class ChatRequestDto(val message: String, val language: String, val stage: String, val personality: String)
@@ -18,6 +20,24 @@ private data class StoryRequestDto(
     val stage: String,
     val personality: String,
     val excludeTitles: List<String>? = null
+)
+
+@Serializable
+private data class RiddleRequestDto(
+    val category: String,
+    val language: String,
+    val stage: String,
+    val personality: String
+)
+
+@Serializable
+private data class RiddleResponseDto(
+    val kind: String = "",
+    val question: String = "",
+    val options: List<String> = emptyList(),
+    val answerIndex: Int = -1,
+    val provider: String = "",
+    val model: String = ""
 )
 
 @Serializable
@@ -67,6 +87,47 @@ class WorkerAiGateway(private val transport: AiHttpTransport, private val baseUr
         val baseUrl = currentBaseUrl() ?: return null
         val payload = buildStoryRequest(request)
         return parseStory(postStory(baseUrl, payload))
+    }
+
+    override suspend fun riddle(request: AiRiddleRequest): AiRiddleResponse? {
+        val baseUrl = currentBaseUrl()
+        return if (baseUrl == null) {
+            null
+        } else {
+            val payload = RiddleRequestDto(
+                category = request.kind.apiCode,
+                language = request.language.apiCode,
+                stage = request.stage.name,
+                personality = request.personality.name
+            )
+            val body = json.encodeToString(RiddleRequestDto.serializer(), payload)
+            val response = transport.postJson(baseUrl + RIDDLE_PATH, body)
+            val dto = response
+                ?.takeIf { result -> result.statusCode == HTTP_OK }
+                ?.let { result ->
+                    decode { json.decodeFromString(RiddleResponseDto.serializer(), result.body) }
+                }
+            parseRiddle(dto)
+        }
+    }
+
+    private fun parseRiddle(dto: RiddleResponseDto?): AiRiddleResponse? = dto?.let { response ->
+        val question = response.question.trim()
+        val options = response.options.map { option -> option.trim() }.filter { option -> option.isNotEmpty() }
+        val valid = question.isNotEmpty() &&
+            options.size == RIDDLE_OPTION_COUNT &&
+            response.answerIndex in 0 until RIDDLE_OPTION_COUNT
+        if (valid) {
+            AiRiddleResponse(
+                question = question,
+                options = options,
+                answerIndex = response.answerIndex,
+                provider = response.provider.trim(),
+                model = response.model.trim()
+            )
+        } else {
+            null
+        }
     }
 
     private suspend fun currentBaseUrl(): String? = normalizeAiWorkerUrl(baseUrlProvider())

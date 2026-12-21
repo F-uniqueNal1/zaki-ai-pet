@@ -12,6 +12,9 @@ export type Personality = (typeof PERSONALITIES)[number];
 export const STORY_KINDS = ["STORY", "JOKE"] as const;
 export type StoryKind = (typeof STORY_KINDS)[number];
 
+export const RIDDLE_CATEGORIES = ["RIDDLE", "TRIVIA"] as const;
+export type RiddleCategory = (typeof RIDDLE_CATEGORIES)[number];
+
 export const STORY_CUES = ["CALM", "GIGGLY", "EXCITED", "CURIOUS", "PROUD"] as const;
 export type StoryCue = (typeof STORY_CUES)[number];
 
@@ -39,6 +42,15 @@ export const storyRequestSchema = z.strictObject({
 
 export type StoryRequest = z.infer<typeof storyRequestSchema>;
 
+export const riddleRequestSchema = z.strictObject({
+    category: z.enum(RIDDLE_CATEGORIES),
+    language: languageSchema,
+    stage: stageSchema,
+    personality: personalitySchema,
+});
+
+export type RiddleRequest = z.infer<typeof riddleRequestSchema>;
+
 export interface ChatResponse {
     readonly reply: string;
     readonly provider: string;
@@ -50,6 +62,15 @@ export interface GeneratedStoryResponse {
     readonly title: string;
     readonly pages: readonly string[];
     readonly cues: readonly StoryCue[];
+    readonly provider: ProviderName;
+    readonly model: string;
+}
+
+export interface GeneratedRiddleResponse {
+    readonly kind: "RIDDLE";
+    readonly question: string;
+    readonly options: readonly string[];
+    readonly answerIndex: number;
     readonly provider: ProviderName;
     readonly model: string;
 }

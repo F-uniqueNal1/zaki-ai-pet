@@ -2,7 +2,8 @@ package app.zaki.pet.feature.game.domain
 
 enum class TokenSource(val dailyCap: Int) {
     CHAT(dailyCap = 10),
-    MINI_GAME(dailyCap = 60)
+    MINI_GAME(dailyCap = 60),
+    RIDDLE(dailyCap = 40)
 }
 
 sealed interface TokenAward {

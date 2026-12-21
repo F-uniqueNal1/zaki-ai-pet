@@ -41,9 +41,21 @@ internal fun DrawScope.drawZakiRoomEffect(
         ZakiRoomStyle.BATHROOM -> drawBathroomRoomEffect(palette = palette, effect = effect, t = t, phase = phase)
         ZakiRoomStyle.BEDROOM -> drawBedroomRoomEffect(effect = effect, t = t, phase = phase)
     }
-    if (effect == ZakiRoomEffect.POKE || effect == ZakiRoomEffect.TICKLE || effect == ZakiRoomEffect.PET) {
+    if (effect.isInteractionEffect()) {
         drawInteractionEffect(effect = effect, t = t)
     }
+}
+
+private fun ZakiRoomEffect.isInteractionEffect(): Boolean = when (this) {
+    ZakiRoomEffect.POKE,
+    ZakiRoomEffect.TICKLE,
+    ZakiRoomEffect.PET,
+    ZakiRoomEffect.DIZZY,
+    ZakiRoomEffect.GIGGLE,
+    ZakiRoomEffect.JUMP,
+    ZakiRoomEffect.EAR_TWITCH,
+    ZakiRoomEffect.SWING -> true
+    ZakiRoomEffect.NONE, ZakiRoomEffect.FEED, ZakiRoomEffect.PLAY, ZakiRoomEffect.REST -> false
 }
 
 private fun DrawScope.drawLivingRoomEffect(effect: ZakiRoomEffect, t: Float, phase: Float) {
@@ -94,7 +106,8 @@ private fun DrawScope.drawLivingRoomEffect(effect: ZakiRoomEffect, t: Float, pha
                 )
             }
         }
-        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET -> {
+        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET, ZakiRoomEffect.DIZZY,
+        ZakiRoomEffect.GIGGLE, ZakiRoomEffect.JUMP, ZakiRoomEffect.EAR_TWITCH, ZakiRoomEffect.SWING -> {
             drawSoftGlow(
                 center = Offset(width * 0.5f, height * 0.52f),
                 radius = side * 0.30f,
@@ -149,7 +162,8 @@ private fun DrawScope.drawKitchenRoomEffect(palette: ZakiRoomPalette, effect: Za
                 )
             }
         }
-        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET -> {
+        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET, ZakiRoomEffect.DIZZY,
+        ZakiRoomEffect.GIGGLE, ZakiRoomEffect.JUMP, ZakiRoomEffect.EAR_TWITCH, ZakiRoomEffect.SWING -> {
             drawSoftGlow(
                 center = Offset(width * 0.5f, height * 0.52f),
                 radius = side * 0.30f,
@@ -173,7 +187,8 @@ private fun DrawScope.drawBathroomRoomEffect(palette: ZakiRoomPalette, effect: Z
             drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.74f, count = 8)
         }
         ZakiRoomEffect.FEED -> drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.74f, count = 10)
-        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET -> {
+        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET, ZakiRoomEffect.DIZZY,
+        ZakiRoomEffect.GIGGLE, ZakiRoomEffect.JUMP, ZakiRoomEffect.EAR_TWITCH, ZakiRoomEffect.SWING -> {
             drawSoapBubbles3D(t = t, phase = phase, originY = height * 0.70f, count = 7)
         }
         ZakiRoomEffect.NONE -> Unit
@@ -194,7 +209,8 @@ private fun DrawScope.drawBedroomRoomEffect(effect: ZakiRoomEffect, t: Float, ph
             drawBedroomTwinkles(t = t, phase = phase)
             drawSoftGlow(center = mascotMouth(), radius = side * 0.18f, alpha = (FULL - t) * 0.25f)
         }
-        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET -> {
+        ZakiRoomEffect.POKE, ZakiRoomEffect.TICKLE, ZakiRoomEffect.PET, ZakiRoomEffect.DIZZY,
+        ZakiRoomEffect.GIGGLE, ZakiRoomEffect.JUMP, ZakiRoomEffect.EAR_TWITCH, ZakiRoomEffect.SWING -> {
             drawBedroomTwinkles(t = t, phase = phase)
             drawSoftGlow(
                 center = Offset(width * 0.5f, height * 0.52f),
@@ -451,62 +467,7 @@ private fun DrawScope.drawBedroomTwinkles(t: Float, phase: Float) {
     }
 }
 
-private fun DrawScope.drawInteractionEffect(effect: ZakiRoomEffect, t: Float) {
-    val width = size.width
-    val height = size.height
-    val side = minOf(width, height)
-    val center = Offset(width * 0.5f, height * 0.50f)
-    val faded = (FULL - t).coerceIn(0f, FULL)
-    when (effect) {
-        ZakiRoomEffect.POKE -> {
-            for (index in 0 until 8) {
-                val angle = index * TAU / 8f
-                val distance = side * (0.12f + t * 0.28f)
-                val position = center + Offset(cos(angle), sin(angle)) * distance
-                drawSparkle(center = position, radius = side * 0.030f * (1f - t * 0.5f))
-            }
-            drawCircle(
-                color = ZakiSparkleCream.copy(alpha = faded * 0.5f),
-                radius = side * (0.10f + t * 0.22f),
-                center = center,
-                style = Stroke(width = side * 0.012f)
-            )
-        }
-        ZakiRoomEffect.TICKLE -> {
-            for (index in 0 until 4) {
-                val dir = if (index % 2 == 0) -1f else 1f
-                val x =
-                    width * (0.5f + dir * (0.20f + index * 0.025f)) +
-                        sineWave(t, offset = index * 0.25f, cycles = 3f) * side * 0.04f
-                val y = height * 0.66f - t * height * 0.26f - index * side * 0.025f
-                drawHeart(
-                    center = Offset(x, y),
-                    radius = side * 0.036f * (1f - t * 0.35f),
-                    color = if (index % 2 == 0) ZakiHeartPink.copy(alpha = faded) else ZakiBlush.copy(alpha = faded)
-                )
-                drawSparkle(
-                    center = Offset(width - x, y - side * 0.05f),
-                    radius = side * 0.020f * faded
-                )
-            }
-        }
-        ZakiRoomEffect.PET -> {
-            drawSoftGlow(center = center, radius = side * 0.30f, alpha = faded * 0.25f)
-            for (index in 0 until 5) {
-                val x = width * (0.28f + index * 0.11f) + sineWave(t, offset = index * 0.2f, cycles = 2f) * side * 0.03f
-                val y = height * 0.62f - t * height * 0.32f - (index % 2) * side * 0.04f
-                drawHeart(
-                    center = Offset(x, y),
-                    radius = side * 0.038f * (1f - t * 0.3f),
-                    color = if (index % 2 == 0) ZakiHeartPink.copy(alpha = faded) else ZakiBlush.copy(alpha = faded)
-                )
-            }
-        }
-        ZakiRoomEffect.NONE, ZakiRoomEffect.FEED, ZakiRoomEffect.PLAY, ZakiRoomEffect.REST -> Unit
-    }
-}
-
-private fun DrawScope.drawRisingHearts(t: Float, phase: Float, count: Int, baseY: Float, spread: Float) {
+internal fun DrawScope.drawRisingHearts(t: Float, phase: Float, count: Int, baseY: Float, spread: Float) {
     val width = size.width
     val height = size.height
     val side = minOf(width, height)
@@ -524,7 +485,7 @@ private fun DrawScope.drawRisingHearts(t: Float, phase: Float, count: Int, baseY
     }
 }
 
-private fun DrawScope.drawSoftGlow(center: Offset, radius: Float, alpha: Float) {
+internal fun DrawScope.drawSoftGlow(center: Offset, radius: Float, alpha: Float) {
     drawCircle(
         brush = Brush.radialGradient(
             colors = listOf(ZakiGold.copy(alpha = alpha.coerceIn(0f, 1f)), ZakiGold.copy(alpha = 0f)),

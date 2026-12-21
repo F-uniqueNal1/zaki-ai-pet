@@ -1,9 +1,11 @@
 package app.zaki.pet.feature.game.presentation
 
+import app.zaki.pet.feature.game.domain.Achievement
 import app.zaki.pet.feature.game.domain.BillingMode
 import app.zaki.pet.feature.game.domain.CareAction
 import app.zaki.pet.feature.game.domain.CareBlockReason
 import app.zaki.pet.feature.game.domain.DailyRewardRules
+import app.zaki.pet.feature.game.domain.DailySpecial
 import app.zaki.pet.feature.game.domain.GrowthStage
 import app.zaki.pet.feature.game.domain.Pet
 import app.zaki.pet.feature.game.domain.ShopCatalog
@@ -21,6 +23,8 @@ data class DailyRewardUiState(val alreadyClaimed: Boolean, val day: Int, val tok
         }
     }
 }
+
+data class SpinRewardUi(val id: Long, val segmentIndex: Int, val tokens: Int)
 
 enum class PurchaseBlockReason {
     ALREADY_OWNED,
@@ -67,6 +71,12 @@ sealed interface GameMessage {
     data class PackPurchased(val packId: String, val tokens: Int, val preview: Boolean) : GameMessage
 
     data class PackPurchaseFailed(val failure: PackPurchaseFailure) : GameMessage
+
+    data class SpinClaimed(val tokens: Int) : GameMessage
+
+    data object SpinUnavailable : GameMessage
+
+    data class AchievementUnlocked(val achievement: Achievement) : GameMessage
 }
 
 data class GameMessageEvent(val id: Long, val message: GameMessage)
@@ -95,6 +105,9 @@ data class GameUiState(
     val activeOutfitId: String? = null,
     val activeRoomThemeId: String = ShopCatalog.DEFAULT_ROOM_ID,
     val dailyReward: DailyRewardUiState = DailyRewardUiState.initial(),
+    val dailySpecial: DailySpecial? = null,
+    val spinAvailable: Boolean = true,
+    val unlockedAchievementIds: Set<String> = emptySet(),
     val billingMode: BillingMode = BillingMode.PREVIEW,
     val message: GameMessageEvent? = null,
     val isPurchasing: Boolean = false
@@ -103,4 +116,6 @@ data class GameUiState(
         get() = selectedFoodId in ownedItemIds
 
     fun owns(itemId: String): Boolean = itemId in ownedItemIds
+
+    fun hasAchievement(achievement: Achievement): Boolean = achievement.id in unlockedAchievementIds
 }

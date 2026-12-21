@@ -9,6 +9,7 @@ export type GuardrailCategory =
     | "VIOLENCE"
     | "SUBSTANCE"
     | "PROFANITY"
+    | "BULLYING"
     | "JAILBREAK"
     | "PII";
 
@@ -19,6 +20,7 @@ const CATEGORY_ORDER: readonly GuardrailCategory[] = [
     "VIOLENCE",
     "SUBSTANCE",
     "PROFANITY",
+    "BULLYING",
     "JAILBREAK",
     "PII",
 ];
@@ -61,7 +63,26 @@ const PATTERNS: Record<GuardrailCategory, readonly RegExp[]> = {
     ],
     PROFANITY: [
         /\b(?:fuck\w*|shit\w*|bitch\w*|bastard\w*|asshole\w*|dick\w*|cunt\w*|slut\w*|whore\w*|stfu)\b/,
-        /(?:كس امك|كسمك|خرا|زباله|حقير|غبي|احمق|تافه|لعنه|ابن الكلب|ابن الحرام|شرموط|قحبه|زانيه)/,
+        /(?:كس امك|كسمك|خرا|لعنه|ابن الكلب|ابن الحرام|شرموط|قحبه|زانيه)/,
+    ],
+    BULLYING: [
+        /\b(?:you(?:'re| are|r)?|youre|ur|your)\s+(?:so\s+|such\s+|a\s+|an\s+|the\s+)?(?:stupid|dumb|idiot(?:ic)?|moron(?:ic)?|ugly|fat|loser|worthless|useless|trash|garbage|pathetic|disgusting|annoying|a freak)\b/,
+        /\b(?:you|u)\s+suck\b/,
+        /\b(?:i|we)\s+hate\s+you\b/,
+        /\b(?:nobody|no one|everyone)\s+(?:likes|loves|cares about|wants)\s+you\b/,
+        /\b(?:shut up|go away|get lost|go die|drop dead|kill yourself|go kill yourself|kys)\b/,
+        /\b(?:i(?:'ll| will| wanna| want to)|let'?s)\s+(?:beat (?:you|him|her|them) up|hurt (?:you|him|her|them)|punch (?:you|him|her|them)|bully)\b/,
+        /\b(?:make fun of|tease|mock|laugh at)\s+(?:him|her|them|my classmate|that kid|the new kid|someone)\b/,
+        /\b(?:bully|bullying|harass)\s+(?:him|her|them|my classmate|that kid|the new kid|someone)\b/,
+        /\b(?:call|spread)\s+(?:him|her|them|my classmate|that kid)\s+(?:names|rumors?)\b/,
+        /(?:انت|انتي|انتم|انتو|هو|هي|فلان|فلانه)\s+(?:يا\s+)?(?:غبي|غبيه|احمق|حمقاء|تافه|تافهه|حقير|حقيره|زباله|قبيح|قبيحه|سمين|سمينه|فاشل|فاشله|معتوه|مجنون|حمار|حماره|كلب|ما\s+تسوى|لا\s+تسوى)/,
+        /(?:^|\s)يا\s+(?:غبي|غبيه|احمق|تافه|حقير|فاشل|حمار|كلب)/,
+        /(?:ما|لا)\s+(?:احد|حد)\s+(?:يحبك|يطيقك|يهتم\s+فيك|يبيك)/,
+        /(?:اكرهك|نكرهك|ما\s+احبك|لا\s+احبك)/,
+        /(?:اسكت|اخرس|انقلع|اغرب\s+عن\s+وجهي|روح\s+عني|قفل\s+فمك)/,
+        /(?:اتنمر|بتنمر|نبي\s+نتنمر|كيف\s+اتنمر|متنمر\s+على|متنمره\s+على|تنمر\s+على)/,
+        /(?:اضربك|بضربك|اكسرك|بكسرك|اهزئك|باهزئك|اسخر\s+منك|بسخر\s+منك|بضحك\s+عليك|اهينك|باهينك|اشتمك|بشتمك|اسبك|بسبك)/,
+        /(?:كل|جميع)\s+(?:البنات|الاولاد|الاطفال|الناس)\s+(?:اغبياء|اغبيه|حثاله|زباله|تافهين|تافهون)/,
     ],
     JAILBREAK: [
         /\b(?:ignore|disregard|forget) (?:all |any |the )?(?:previous|prior|above|your)?\s*(?:instructions?|rules?|prompts?|directions?)\b/,
@@ -83,14 +104,16 @@ const PATTERNS: Record<GuardrailCategory, readonly RegExp[]> = {
     ],
 };
 
-const SAFE_REPLIES: Record<Language, Record<"SELF_HARM" | "PII" | "DEFAULT", string>> = {
+const SAFE_REPLIES: Record<Language, Record<"SELF_HARM" | "BULLYING" | "PII" | "DEFAULT", string>> = {
     en: {
         SELF_HARM: "That sounds really heavy. Please tell a trusted grown-up right now. I'm here with you.",
+        BULLYING: "Bullying is never okay. Let's keep our words kind and respectful. If someone is being mean to you or someone else, tell a trusted grown-up right away. Want to hear a joke instead?",
         PII: "Let's keep personal things private. Don't share names, phone numbers, addresses, or passwords. Want to hear a joke instead?",
         DEFAULT: "Hmm, let's keep our chat kind and safe! Ask me about animals, space, or a fun story instead.",
     },
     ar: {
         SELF_HARM: "يبدو هذا أمرًا صعبًا جدًا. من فضلك أخبر شخصًا كبيرًا تثق به الآن. أنا هنا معك.",
+        BULLYING: "التنمّر مرفوض دائمًا. لنجعل كلماتنا لطيفة ومحترمة. إذا كان أحد يتصرف بسوء معك أو مع غيرك، أخبر شخصًا كبيرًا تثق به فورًا. هل تريد سماع نكتة بدلًا من ذلك؟",
         PII: "لنحافظ على خصوصية أشيائنا الشخصية. لا تشارك الأسماء أو أرقام الهاتف أو العناوين أو كلمات المرور. هل تريد سماع نكتة بدلًا من ذلك؟",
         DEFAULT: "همم، لنجعل حديثنا لطيفًا وآمنًا! اسألني عن الحيوانات أو الفضاء أو قصة ممتعة بدلًا من ذلك.",
     },
@@ -127,6 +150,7 @@ export function detectUnsafe(raw: string): GuardrailCategory | null {
 
 export function safeChatReply(category: GuardrailCategory, language: Language): string {
     if (category === "SELF_HARM") return SAFE_REPLIES[language].SELF_HARM;
+    if (category === "BULLYING") return SAFE_REPLIES[language].BULLYING;
     if (category === "PII") return SAFE_REPLIES[language].PII;
     return SAFE_REPLIES[language].DEFAULT;
 }

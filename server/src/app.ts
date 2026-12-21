@@ -3,13 +3,13 @@ import { createMiddleware } from "hono/factory";
 import type { Context } from "hono";
 import { z } from "zod";
 import type { Env } from "./env";
-import { buildChatSystemPrompt, buildJokePrompt, buildStoryPrompt } from "./prompts";
+import { buildChatSystemPrompt, buildJokePrompt, buildRiddlePrompt, buildStoryPrompt } from "./prompts";
 import { generateWithFallback } from "./providers";
 import type { FetchLike } from "./providers";
 import { FixedWindowRateLimiter } from "./rateLimit";
 import type { RateLimitPolicy } from "./rateLimit";
 import { publicRegistry, resolveConfig } from "./registry";
-import { parseChatOutput, parseJokeOutput, parseStoryOutput } from "./responses";
+import { parseChatOutput, parseJokeOutput, parseRiddleOutput, parseStoryOutput } from "./responses";
 import {
     GUARDRAIL_MODEL,
     GUARDRAIL_PROVIDER,
@@ -19,11 +19,13 @@ import {
 } from "./safety";
 import {
     chatRequestSchema,
+    riddleRequestSchema,
     storyRequestSchema,
 } from "./schemas";
 import type {
     ChatResponse,
     GeneratedJokeResponse,
+    GeneratedRiddleResponse,
     GeneratedStoryResponse,
 } from "./schemas";
 
@@ -38,6 +40,9 @@ const STORY_MAX_TOKENS = 900;
 const STORY_TEMPERATURE = 0.85;
 const JOKE_MAX_TOKENS = 220;
 const JOKE_TEMPERATURE = 0.85;
+const RIDDLE_MAX_TOKENS = 320;
+const RIDDLE_TEMPERATURE = 0.8;
+const MAX_RIDDLE_ATTEMPTS = 2;
 
 type ErrorCode =
     | "INVALID_JSON"
@@ -242,6 +247,44 @@ export function createApp(deps: AppDependencies = {}): Hono<AppEnv> {
             model: generated.model,
         };
         return c.json(body, 200);
+    });
+
+    app.post("/v1/riddle", rateLimit, async (c) => {
+        const parsed = await readValidated(c, riddleRequestSchema);
+        if (!parsed.ok) return parsed.response;
+        const request = parsed.data;
+        const config = resolveConfig(c.env);
+        const requestId = c.get("requestId");
+        const prompt = buildRiddlePrompt(request);
+
+        for (let attempt = 0; attempt < MAX_RIDDLE_ATTEMPTS; attempt += 1) {
+            const generated = await generateWithFallback(
+                config,
+                {
+                    systemPrompt: prompt.systemPrompt,
+                    userPrompt: prompt.userPrompt,
+                    maxTokens: RIDDLE_MAX_TOKENS,
+                    temperature: RIDDLE_TEMPERATURE,
+                    jsonMode: true,
+                },
+                (raw) => parseRiddleOutput(raw, request.category),
+                fetchImpl,
+                requestId
+            );
+            if (generated === null) {
+                return c.json(errorBody("AI_UNAVAILABLE", AI_UNAVAILABLE_MESSAGE), 503);
+            }
+            const body: GeneratedRiddleResponse = {
+                kind: "RIDDLE",
+                question: generated.value.question,
+                options: generated.value.options,
+                answerIndex: generated.value.answerIndex,
+                provider: generated.provider,
+                model: generated.model,
+            };
+            return c.json(body, 200);
+        }
+        return c.json(errorBody("AI_UNAVAILABLE", AI_UNAVAILABLE_MESSAGE), 503);
     });
 
     app.notFound((c) => c.json(errorBody("NOT_FOUND", "Route not found."), 404));

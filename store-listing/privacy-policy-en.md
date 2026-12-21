@@ -1,8 +1,8 @@
 # Privacy Policy — Zaki: Talking Pet Fox
 
-**Effective date:** December 19, 2026  
-**App:** Zaki: Talking Pet Fox (`app.zaki.pet`), version 1.0.0  
-**Platform:** Android 8.0 and newer  
+**Effective date:** December 21, 2026
+**App:** Zaki: Talking Pet Fox (`app.zaki.pet`), version 1.0.0
+**Platform:** Android 8.0 and newer
 **Contact:** the support email shown on the official Zaki store listing
 
 > **Arabic version:** [سياسة الخصوصية بالعربية](privacy-policy-ar.html)
@@ -19,6 +19,9 @@
 - The app **never records or stores your voice**. Voice typing uses your device's system
   speech-recognition service; spoken replies and voice effects are generated on the
   device.
+- The optional **Photo Booth** uses your camera only when you open it and grant
+  permission. Photos stay in the app's private cache and leave the device only when you
+  choose to share them through Android's share sheet.
 - In this release, token packs are a **Free Preview at $0**. No real-money purchases are
   processed and no payment information is collected.
 
@@ -36,6 +39,10 @@ Zaki stores the following information locally in the app's private storage:
   action only sets a local flag on that message so a grown-up can review it on the
   device. This release does **not** transmit reports to the developer.
 - A local count of Smart AI replies used today to enforce the daily limit.
+- Photos you take in Photo Booth, and temporary share copies, stored in the app's private
+  cache under `shared_photos/`. Zaki does not upload these files to the developer or AI
+  service. Android may clear cached files when storage is low, and clearing app storage or
+  uninstalling the app removes them.
 
 The chat database (`zaki-ai.db` and its sidecar files) and the `ai/` app file folder are
 excluded from Android cloud backup and device-to-device transfer. Other local game data
@@ -91,12 +98,32 @@ and is saved in your local chat history as described above.
   spoken replies and voice effects on or off in the parent-gated AI settings.
 - **No background music:** the app only plays short sound effects and spoken replies.
 
-## 4. Permissions and bundled libraries
+## 4. Camera and photos
 
-The app's own manifest declares only:
+Photo Booth is optional. When you open it, Android asks for camera permission if it has
+not already been granted. If you decline, the rest of the app still works and you can
+enable the permission later in Android Settings.
+
+- **How capture works:** Zaki opens your device's camera app to take the picture. The app
+  receives only the photo you approve for the Zaki frame; it does not browse or read your
+  existing gallery or photo library.
+- **Where photos are stored:** the captured image and a temporary JPEG created for sharing
+  are stored in the app's private cache under `shared_photos/`. They are not uploaded to
+  the developer, Zaki's AI service, or any analytics service.
+- **Sharing:** when you tap Share, Android's system share sheet lets you choose another
+  app. That app receives the image and handles it under its own privacy policy. Zaki does
+  not choose a recipient or post the photo anywhere.
+- **Deleting photos:** clear the app's storage in Android Settings or uninstall the app to
+  remove its cached photos. Android may also clear cache files automatically.
+
+## 5. Permissions and bundled libraries
+
+The app's own manifest declares:
 
 - `android.permission.INTERNET` — used to contact Zaki's AI service over HTTPS when Smart
   AI is active. Cleartext HTTP traffic is disabled.
+- `android.permission.CAMERA` — requested only when you open Photo Booth, to take a photo
+  with the device camera. The app does not access the camera in the background.
 
 Android libraries bundled into the release package add these permissions to the merged
 manifest:
@@ -116,21 +143,22 @@ About billing and libraries in this release:
 - The app does not include advertising SDKs and does not send developer analytics,
   crash reports, or usage tracking. The bundled Google Play Billing library brings in
   Google Play services transport components, but billing is inactive in this release.
-- Zaki does not request location, contacts, camera, microphone, external storage, phone,
-  SMS, or calendar permissions.
+- Zaki does not request location, contacts, microphone, external storage, phone, SMS, or
+  calendar permissions.
 
-## 5. What we do not do
+## 6. What we do not do
 
 - We do not require or offer user accounts, sign-in, or profiles.
 - We do not show ads or use advertising identifiers.
 - We do not sell personal information.
 - We do not use chat messages for advertising or build user profiles.
 - We do not collect precise or approximate location.
+- We do not upload camera photos or use them for advertising, analytics, or AI training.
 
 If you email support, we receive your email address and whatever you include in your
 message, and we use it only to respond to you.
 
-## 6. Children's privacy
+## 7. Children's privacy
 
 Zaki is designed to be family-friendly. We do not knowingly collect personal information
 from children: there is no account, sign-up, name, email, or phone number field, and the
@@ -141,25 +169,27 @@ Mode works fully offline with built-in content.
 Because a child could type personal information into the chat box, parents and guardians
 should supervise chat use, keep Smart AI turned off if they prefer a fully offline
 experience, and remind children not to share names, addresses, school names, phone
-numbers, or other private details. If you believe a child has sent personal information
+numbers, or other private details. Photo Booth capture and sharing should also be
+supervised by a grown-up; avoid photographing other people without their consent. If you believe a child has sent personal information
 to us through Smart AI or email, please contact us using the support email on the store
 listing so we can help.
 
-## 7. Security
+## 8. Security
 
 Smart AI traffic uses HTTPS with cleartext traffic disabled. Provider API keys exist only
 as server-side Worker secrets, not in the app. Release builds enable code minification and
-resource shrinking. Local app data is stored in Android's app sandbox. No method of
+resource shrinking. Local app data, including Photo Booth images in the private cache, is
+stored in Android's app sandbox. No method of
 transmission or storage is completely secure, so please avoid entering sensitive personal
 information.
 
-## 8. Changes to this policy
+## 9. Changes to this policy
 
 We may update this policy if the app's features or data practices change. We will update
 the effective date above and, where appropriate, provide notice in the app or on the store
 listing. Material changes will apply prospectively.
 
-## 9. Contact
+## 10. Contact
 
 Questions or requests about privacy can be sent to the support email shown on the official
 Zaki store listing (Google Play, Amazon Appstore, or itch.io).

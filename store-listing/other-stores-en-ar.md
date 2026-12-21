@@ -15,13 +15,14 @@ Both stores distribute the **signed APK**, not the AAB. Use
 - **Short blurb (about 180 characters or fewer):**
 
 ```text
-Adopt Zaki, a bilingual fennec fox virtual pet! Feed, play, grow, enjoy stories and jokes, and chat offline or with optional parent-controlled Smart AI.
+Adopt Zaki, a bilingual fennec fox virtual pet! Feed, play, explore 3D rooms, solve riddles, take photos, and chat offline or with optional parent-controlled Smart AI.
 ```
 
 - **Full description:** Use the English full description in `play-listing-en.md`.
 - **Keywords / search terms:** `fennec fox`, `virtual pet`, `talking pet`, `pet care`,
   `kids game`, `family game`, `offline game`, `stories for kids`, `jokes`,
-  `mini game`, `Arabic for kids`, `bilingual`, `voice effects`, `parent controls`
+  `mini game`, `riddles`, `trivia`, `photo booth`, `daily rewards`,
+  `Arabic for kids`, `bilingual`, `voice effects`, `parent controls`
 - **Category:** Games > Simulation (or Educational)
 - **Price:** Free
 - **In-app purchases:** None in this release (`ENABLE_PLAY_BILLING = false`; token packs are
@@ -31,9 +32,11 @@ Adopt Zaki, a bilingual fennec fox virtual pet! Feed, play, grow, enjoy stories 
   Everyone / all ages (no violence, sex, profanity, drugs, gambling, ads or external links
   to social features).
 - **Privacy policy URL:** hosted HTTPS URL of `privacy-policy-en.html`
-- **Permissions explanation (if prompted):** the app manifest declares only `INTERNET`,
-  used to contact Zaki's AI service when Smart AI is enabled. The merged release manifest
-  also contains `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` from the bundled
+- **Permissions explanation (if prompted):** the app manifest declares `INTERNET`, used
+  to contact Zaki's AI service when Smart AI is enabled, and `CAMERA`, requested only when
+  the user opens Photo Booth. Photos stay in the app private cache and are shared only
+  through the user-initiated Android share sheet. The merged release manifest also
+  contains `ACCESS_NETWORK_STATE` and `com.android.vending.BILLING` from the bundled
   (inactive) Play Billing library.
 - **Upload:** signed APK (`release/zaki-1.0.0-release.apk`), 512×512 app icon, at least
   three phone screenshots captured per `ASSET_GUIDE.md`, optional promo graphic. Confirm
@@ -45,13 +48,13 @@ Adopt Zaki, a bilingual fennec fox virtual pet! Feed, play, grow, enjoy stories 
 - **وصف قصير (حوالي 180 حرفًا أو أقل):**
 
 ```text
-تبنَّ زكي، ثعلب فنّك أليف ثنائي اللغة! أطعمه والعب معه وشاهده يكبر واستمتع بالحكايات والنكت وتحدّث معه دون اتصال أو مع ذكاء اصطناعي اختياري يتحكم به الوالدان.
+تبنَّ زكي، ثعلب فنّك أليف ثنائي اللغة! أطعمه والعب معه واستكشف الغرف ثلاثية الأبعاد وحل الألغاز والتقط الصور وتحدّث معه دون اتصال أو مع ذكاء اصطناعي اختياري.
 ```
 
 - **الوصف الكامل:** استخدم الوصف العربي الكامل من `play-listing-ar.md`.
 - **الكلمات المفتاحية:** `ثعلب فنّك`، `حيوان أليف`، `لعبة أطفال`، `العناية بالحيوان`،
-  `قصص أطفال`، `نكت أطفال`، `لعبة دون اتصال`، `ثنائي اللغة`، `تأثيرات صوتية`،
-  `تحكم الوالدين`، `ألعاب عربية`
+  `قصص أطفال`، `نكت أطفال`، `ألغاز`، `معلومات عامة`، `استوديو صور`، `جوائز`،
+  `لعبة دون اتصال`، `ثنائي اللغة`، `تأثيرات صوتية`، `تحكم الوالدين`، `ألعاب عربية`
 - **التصنيف:** الألعاب > المحاكاة (أو تعليمي)
 - **السعر:** مجاني
 - **المشتريات داخل التطبيق:** لا يوجد في هذا الإصدار (حزم الرموز معاينة مجانية)
@@ -94,15 +97,17 @@ Adopt Zaki, a bilingual fennec fox virtual pet! Feed, play, grow, enjoy stories 
   safe area.
 - **Screenshots:** 3–8 images, 1080×1920 or similar 9:16 PNG/JPEG, English and Arabic
   sets; see `ASSET_GUIDE.md` for the shot list.
-- **Release notes / status:** `1.0.0 — First release. Classic Mode works offline; Smart AI
-  is optional and parent-controlled.`
-- **Privacy / support:** Add the privacy policy URL and support email in the page's
-  description or community links.
+- **Release notes / status:** `1.0.0 — Four interactive 3D rooms, Tiny Pet Companion,
+  daily spin, riddles/trivia, Photo Booth, trophies, daily shop deals and 3D try-on.
+  Classic Mode works offline; Smart AI is optional and parent-controlled.`
+- **Privacy / support:** Add the hosted privacy policy URL and support email in the
+  page's description or community links. The app also includes a parent-gated in-app
+  Privacy Policy screen.
 
 ### Arabic blurb for itch.io / Amazon
 
 ```text
-زكي: حيوانك الأليف المتكلم — تبنَّ ثعلب فنّك صغيرًا وشاهده يكبر مع العناية واللعب والحكايات والنكت. ثنائي اللغة، يعمل دون اتصال، بلا إعلانات، مع ذكاء اصطناعي اختياري يتحكم به الوالدون.
+زكي: حيوانك الأليف المتكلم — تبنَّ ثعلب فنّك صغيرًا وشاهده يكبر مع العناية واللعب والغرف ثلاثية الأبعاد والألغاز والصور والحكايات والنكت. ثنائي اللغة، يعمل دون اتصال، بلا إعلانات، مع ذكاء اصطناعي اختياري يتحكم به الوالدون.
 ```
 
 ### Asset sizes for itch.io and Amazon

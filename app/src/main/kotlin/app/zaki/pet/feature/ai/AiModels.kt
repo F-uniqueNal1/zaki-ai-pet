@@ -46,6 +46,26 @@ data class AiStoryRequest(
     val excludeTitles: List<String> = emptyList()
 )
 
+enum class AiRiddleKind(val apiCode: String) {
+    RIDDLE("RIDDLE"),
+    TRIVIA("TRIVIA")
+}
+
+data class AiRiddleRequest(
+    val kind: AiRiddleKind,
+    val language: AiLanguage,
+    val stage: GrowthStage,
+    val personality: PetPersonality
+)
+
+data class AiRiddleResponse(
+    val question: String,
+    val options: List<String>,
+    val answerIndex: Int,
+    val provider: String,
+    val model: String
+)
+
 sealed interface AiStoryResponse {
     data class Story(
         val title: String,
@@ -64,4 +84,7 @@ interface AiGateway {
 
     /** Returns null on any failure; callers silently fall back to offline content. */
     suspend fun story(request: AiStoryRequest): AiStoryResponse?
+
+    /** Returns null on any failure; callers silently fall back to offline content. */
+    suspend fun riddle(request: AiRiddleRequest): AiRiddleResponse? = null
 }

@@ -5,10 +5,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import app.zaki.pet.R
+import app.zaki.pet.feature.game.domain.Achievement
 import app.zaki.pet.feature.game.domain.CareAction
 import app.zaki.pet.feature.game.domain.CareBlockReason
 import app.zaki.pet.feature.game.domain.GrowthStage
 import app.zaki.pet.feature.game.domain.ShopCatalog
+
+@StringRes
+fun achievementNameRes(achievement: Achievement): Int = when (achievement) {
+    Achievement.FIRST_FEAST -> R.string.trophy_first_feast_title
+    Achievement.DRESS_UP -> R.string.trophy_dress_up_title
+    Achievement.ROOM_DESIGNER -> R.string.trophy_room_designer_title
+    Achievement.TREAT_DASHER -> R.string.trophy_treat_dasher_title
+    Achievement.RIDDLE_SOLVER -> R.string.trophy_riddle_solver_title
+    Achievement.TRIVIA_MASTER -> R.string.trophy_trivia_master_title
+    Achievement.SPIN_WINNER -> R.string.trophy_spin_winner_title
+    Achievement.WEEK_STREAK -> R.string.trophy_week_streak_title
+    Achievement.PHOTO_STAR -> R.string.trophy_photo_star_title
+    Achievement.HOOP_SHOOTER -> R.string.trophy_hoop_shooter_title
+    Achievement.DRUM_PLAYER -> R.string.trophy_drum_player_title
+    Achievement.GROWN_UP -> R.string.trophy_grown_up_title
+}
+
+@StringRes
+fun achievementDescriptionRes(achievement: Achievement): Int = when (achievement) {
+    Achievement.FIRST_FEAST -> R.string.trophy_first_feast_desc
+    Achievement.DRESS_UP -> R.string.trophy_dress_up_desc
+    Achievement.ROOM_DESIGNER -> R.string.trophy_room_designer_desc
+    Achievement.TREAT_DASHER -> R.string.trophy_treat_dasher_desc
+    Achievement.RIDDLE_SOLVER -> R.string.trophy_riddle_solver_desc
+    Achievement.TRIVIA_MASTER -> R.string.trophy_trivia_master_desc
+    Achievement.SPIN_WINNER -> R.string.trophy_spin_winner_desc
+    Achievement.WEEK_STREAK -> R.string.trophy_week_streak_desc
+    Achievement.PHOTO_STAR -> R.string.trophy_photo_star_desc
+    Achievement.HOOP_SHOOTER -> R.string.trophy_hoop_shooter_desc
+    Achievement.DRUM_PLAYER -> R.string.trophy_drum_player_desc
+    Achievement.GROWN_UP -> R.string.trophy_grown_up_desc
+}
 
 @StringRes
 fun stageLabelRes(stage: GrowthStage): Int = when (stage) {
@@ -75,6 +108,12 @@ fun gameMessageText(message: GameMessage): String = when (message) {
     is GameMessage.EquipBlocked -> equipBlockedText(message.reason)
     is GameMessage.PackPurchased -> packPurchasedText(message)
     is GameMessage.PackPurchaseFailed -> packFailedText(message.failure)
+    is GameMessage.SpinClaimed -> stringResource(R.string.msg_spin_claimed, message.tokens)
+    is GameMessage.SpinUnavailable -> stringResource(R.string.msg_spin_unavailable)
+    is GameMessage.AchievementUnlocked -> stringResource(
+        R.string.msg_achievement_unlocked,
+        stringResource(achievementNameRes(message.achievement))
+    )
 }
 
 @Composable

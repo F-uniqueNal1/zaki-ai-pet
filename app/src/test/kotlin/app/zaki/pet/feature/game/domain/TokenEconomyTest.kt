@@ -34,14 +34,17 @@ class TokenEconomyTest {
     }
 
     @Test
-    fun chatAndMiniGameHaveSeparateCaps() {
+    fun chatMiniGameAndRiddleHaveSeparateCaps() {
         assertEquals(10, TokenSource.CHAT.dailyCap)
         assertEquals(60, TokenSource.MINI_GAME.dailyCap)
+        assertEquals(40, TokenSource.RIDDLE.dailyCap)
         assertEquals(TokenAward.Granted(5, capped = false), TokenRewardRules.award(TokenSource.CHAT, 5, 2))
         val capped = TokenRewardRules.award(TokenSource.CHAT, 5, 9) as TokenAward.Granted
         assertEquals(1, capped.tokens)
         assertTrue(capped.capped)
         assertFalse((TokenRewardRules.award(TokenSource.CHAT, 3, 0) as TokenAward.Granted).capped)
+        assertEquals(TokenAward.Granted(10, capped = false), TokenRewardRules.award(TokenSource.RIDDLE, 10, 30))
+        assertEquals(TokenAward.CapReached(TokenSource.RIDDLE), TokenRewardRules.award(TokenSource.RIDDLE, 8, 40))
     }
 
     @Test

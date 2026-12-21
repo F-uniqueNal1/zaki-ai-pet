@@ -18,6 +18,7 @@ private const val PET_DURATION_MILLIS = 180
 private const val BUBBLE_DURATION_MILLIS = 100
 private const val SPLASH_DURATION_MILLIS = 160
 private const val NIGHT_DURATION_MILLIS = 280
+private const val SWING_DURATION_MILLIS = 170
 
 private data class ToneSpec(val type: Int, val durationMillis: Int)
 
@@ -35,7 +36,8 @@ private val toneSpecs: Map<ZakiSoundEffect, ToneSpec> = mapOf(
     ZakiSoundEffect.PET to ToneSpec(ToneGenerator.TONE_PROP_ACK, PET_DURATION_MILLIS),
     ZakiSoundEffect.BUBBLE to ToneSpec(ToneGenerator.TONE_PROP_PROMPT, BUBBLE_DURATION_MILLIS),
     ZakiSoundEffect.SPLASH to ToneSpec(ToneGenerator.TONE_PROP_BEEP2, SPLASH_DURATION_MILLIS),
-    ZakiSoundEffect.NIGHT to ToneSpec(ToneGenerator.TONE_PROP_PROMPT, NIGHT_DURATION_MILLIS)
+    ZakiSoundEffect.NIGHT to ToneSpec(ToneGenerator.TONE_PROP_PROMPT, NIGHT_DURATION_MILLIS),
+    ZakiSoundEffect.SWING to ToneSpec(ToneGenerator.TONE_PROP_BEEP2, SWING_DURATION_MILLIS)
 )
 
 class DeviceZakiTonePlayer : ZakiTonePlayer {

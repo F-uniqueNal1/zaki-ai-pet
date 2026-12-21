@@ -36,11 +36,17 @@ import app.zaki.pet.feature.game.presentation.toMascotOutfit
 import app.zaki.pet.feature.game.presentation.toRoomStyle
 import app.zaki.pet.feature.home.HomeScreen
 import app.zaki.pet.feature.parental.presentation.ParentalGateDialog
+import app.zaki.pet.feature.photo.PhotoBoothScreen
 import app.zaki.pet.feature.play.PlayScreen
+import app.zaki.pet.feature.privacy.PrivacyPolicyScreen
+import app.zaki.pet.feature.riddles.presentation.RiddlesScreen
+import app.zaki.pet.feature.riddles.presentation.RiddlesViewModel
 import app.zaki.pet.feature.settings.SettingsScreen
 import app.zaki.pet.feature.shop.ShopScreen
+import app.zaki.pet.feature.spin.SpinScreen
 import app.zaki.pet.feature.stories.presentation.StoriesViewModel
 import app.zaki.pet.feature.stories.presentation.StoryPlayerDialog
+import app.zaki.pet.feature.trophies.TrophiesScreen
 
 private enum class GatedDestination {
     SHOP,
@@ -79,6 +85,10 @@ fun ZakiApp(
     }
     val openJoke: () -> Unit = {
         storiesViewModel.openJoke(stage = gameUiState.stage, personality = settings.personality)
+    }
+    val navigateToFeature: (String) -> Unit = { route ->
+        gameViewModel.clearMessage()
+        navController.navigate(route)
     }
 
     val navigateToTopLevel: (TopLevelDestination) -> Unit = { destination ->
@@ -127,7 +137,11 @@ fun ZakiApp(
                     onPlayClick = { navigateToTopLevel(TopLevelDestination.PLAY) },
                     onTellStory = openStory,
                     onTellJoke = openJoke,
-                    onSettingsClick = { pendingGate = GatedDestination.SETTINGS }
+                    onSettingsClick = { pendingGate = GatedDestination.SETTINGS },
+                    onPhotoBoothClick = { navigateToFeature(AppRoutes.PHOTO_BOOTH) },
+                    onTrophiesClick = { navigateToFeature(AppRoutes.TROPHIES) },
+                    onRiddlesClick = { navigateToFeature(AppRoutes.RIDDLES) },
+                    onSpinClick = { navigateToFeature(AppRoutes.SPIN) }
                 )
             }
             composable(TopLevelDestination.CHAT.route) {
@@ -150,6 +164,10 @@ fun ZakiApp(
                     hapticsEnabled = settings.hapticsEnabled,
                     onTellStory = openStory,
                     onTellJoke = openJoke,
+                    onRiddlesClick = { navigateToFeature(AppRoutes.RIDDLES) },
+                    onSpinClick = { navigateToFeature(AppRoutes.SPIN) },
+                    onPhotoBoothClick = { navigateToFeature(AppRoutes.PHOTO_BOOTH) },
+                    onTrophiesClick = { navigateToFeature(AppRoutes.TROPHIES) },
                     isPaused = storiesState.isOpen
                 )
             }
@@ -169,8 +187,43 @@ fun ZakiApp(
                     onTestAiWorkerUrl = onTestAiWorkerUrl,
                     onResetAiWorkerUrl = onResetAiWorkerUrl,
                     onAiWorkerUrlEdited = onAiWorkerUrlEdited,
+                    onPrivacyClick = { navigateToFeature(AppRoutes.PRIVACY) },
                     onBack = { navController.popBackStack() }
                 )
+            }
+            composable(AppRoutes.RIDDLES) {
+                val riddlesViewModel: RiddlesViewModel = hiltViewModel()
+                RiddlesScreen(
+                    viewModel = riddlesViewModel,
+                    gameViewModel = gameViewModel,
+                    personality = settings.personality,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(AppRoutes.SPIN) {
+                SpinScreen(
+                    viewModel = gameViewModel,
+                    soundEffectsEnabled = settings.soundEffectsEnabled,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(AppRoutes.PHOTO_BOOTH) {
+                PhotoBoothScreen(
+                    viewModel = gameViewModel,
+                    soundEffectsEnabled = settings.soundEffectsEnabled,
+                    hapticsEnabled = settings.hapticsEnabled,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(AppRoutes.TROPHIES) {
+                TrophiesScreen(
+                    viewModel = gameViewModel,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(AppRoutes.PRIVACY) {
+                PrivacyPolicyScreen(onBack = { navController.popBackStack() })
             }
         }
     }

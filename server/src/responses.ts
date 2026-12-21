@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { cleanPlainText, detectUnsafe } from "./safety";
 import { STORY_CUES } from "./schemas";
-import type { Personality, Stage, StoryCue } from "./schemas";
+import type { Personality, RiddleCategory, Stage, StoryCue } from "./schemas";
 import { CONTENT_LIMITS, STORY_PAGE_SPECS, defaultStoryCues } from "./storySpec";
 
 export interface ParsedStory {
@@ -14,6 +14,22 @@ export interface ParsedJoke {
     readonly text: string;
     readonly cue: StoryCue;
 }
+
+export interface ParsedRiddle {
+    readonly question: string;
+    readonly options: readonly string[];
+    readonly answerIndex: number;
+}
+
+const RIDDLE_OPTION_COUNT = 4;
+const RIDDLE_MIN_QUESTION_CHARS = 8;
+const RIDDLE_MIN_OPTION_CHARS = 1;
+
+const modelRiddleSchema = z.object({
+    question: z.string(),
+    options: z.array(z.string()),
+    answerIndex: z.number().int(),
+});
 
 const modelStorySchema = z.object({
     title: z.string(),
@@ -82,6 +98,36 @@ export function parseJokeOutput(raw: string, personality: Personality): ParsedJo
         ? parsed.data.cue
         : defaultCue;
     return { text, cue };
+}
+
+export function parseRiddleOutput(raw: string, category: RiddleCategory): ParsedRiddle | null {
+    const json = extractJsonObject(raw);
+    if (json === null) return null;
+    const parsed = modelRiddleSchema.safeParse(json);
+    if (!parsed.success) return null;
+    if (parsed.data.options.length !== RIDDLE_OPTION_COUNT) return null;
+    if (parsed.data.answerIndex < 0 || parsed.data.answerIndex >= RIDDLE_OPTION_COUNT) return null;
+
+    const question = cleanPlainText(parsed.data.question);
+    if (question.length < RIDDLE_MIN_QUESTION_CHARS || question.length > CONTENT_LIMITS.riddleQuestionChars) {
+        return null;
+    }
+    if (detectUnsafe(question) !== null) return null;
+    if (category === "RIDDLE" && /\?\s*$/.test(question) === false) return null;
+
+    const options: string[] = [];
+    for (const rawOption of parsed.data.options) {
+        const option = cleanPlainText(rawOption);
+        if (option.length < RIDDLE_MIN_OPTION_CHARS || option.length > CONTENT_LIMITS.riddleOptionChars) {
+            return null;
+        }
+        if (detectUnsafe(option) !== null) return null;
+        options.push(option);
+    }
+    const uniqueOptions = new Set(options.map((option) => option.toLowerCase()));
+    if (uniqueOptions.size !== RIDDLE_OPTION_COUNT) return null;
+
+    return { question, options, answerIndex: parsed.data.answerIndex };
 }
 
 function extractJsonObject(raw: string): unknown | null {

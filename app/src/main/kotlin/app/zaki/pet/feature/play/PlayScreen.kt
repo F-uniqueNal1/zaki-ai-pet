@@ -103,6 +103,10 @@ fun PlayScreen(
     hapticsEnabled: Boolean,
     onTellStory: () -> Unit,
     onTellJoke: () -> Unit,
+    onRiddlesClick: () -> Unit,
+    onSpinClick: () -> Unit,
+    onPhotoBoothClick: () -> Unit,
+    onTrophiesClick: () -> Unit,
     isPaused: Boolean = false
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -217,6 +221,38 @@ fun PlayScreen(
                         text = stringResource(R.string.home_tell_joke),
                         onClick = onTellJoke,
                         leadingIcon = ZakiIcons.Joke,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+                ) {
+                    ZakiSecondaryButton(
+                        text = stringResource(R.string.play_riddles),
+                        onClick = onRiddlesClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ZakiSecondaryButton(
+                        text = stringResource(R.string.play_spin),
+                        onClick = onSpinClick,
+                        leadingIcon = Icons.Filled.Star,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+                ) {
+                    ZakiSecondaryButton(
+                        text = stringResource(R.string.home_photo_booth),
+                        onClick = onPhotoBoothClick,
+                        modifier = Modifier.weight(1f)
+                    )
+                    ZakiSecondaryButton(
+                        text = stringResource(R.string.home_trophies),
+                        onClick = onTrophiesClick,
+                        leadingIcon = Icons.Filled.Star,
                         modifier = Modifier.weight(1f)
                     )
                 }

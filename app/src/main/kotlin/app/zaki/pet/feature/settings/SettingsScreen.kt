@@ -1,6 +1,7 @@
 package app.zaki.pet.feature.settings
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -74,6 +75,7 @@ fun SettingsScreen(
     onTestAiWorkerUrl: (String) -> Unit,
     onResetAiWorkerUrl: () -> Unit,
     onAiWorkerUrlEdited: () -> Unit,
+    onPrivacyClick: () -> Unit,
     onBack: () -> Unit
 ) {
     var workerUrl by rememberSaveable(settings.customAiWorkerUrl) {
@@ -271,6 +273,23 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
+                    }
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(role = Role.Button, onClick = onPrivacyClick)
+                            .padding(horizontal = ZakiSpacing.md, vertical = ZakiSpacing.sm)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_privacy_title),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_privacy_body),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 

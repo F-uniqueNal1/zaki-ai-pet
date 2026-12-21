@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -71,6 +72,7 @@ import app.zaki.pet.core.feedback.rememberZakiFeedback
 import app.zaki.pet.core.feedback.toFeedback
 import app.zaki.pet.core.i18n.greetingForHour
 import app.zaki.pet.core.model.PetPersonality
+import app.zaki.pet.feature.game.domain.Achievement
 import app.zaki.pet.feature.game.domain.CareAction
 import app.zaki.pet.feature.game.presentation.GameMessage
 import app.zaki.pet.feature.game.presentation.GameUiState
@@ -98,7 +100,11 @@ fun HomeScreen(
     onPlayClick: () -> Unit,
     onTellStory: () -> Unit,
     onTellJoke: () -> Unit,
-    onSettingsClick: () -> Unit
+    onSettingsClick: () -> Unit,
+    onPhotoBoothClick: () -> Unit,
+    onTrophiesClick: () -> Unit,
+    onRiddlesClick: () -> Unit,
+    onSpinClick: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val greetingRes = remember { greetingForHour(LocalTime.now().hour) }
@@ -109,6 +115,11 @@ fun HomeScreen(
     val roomStyle = uiState.activeRoomThemeId.toRoomStyle()
     var roomEffect by remember { mutableStateOf(ZakiRoomEffect.NONE) }
     var roomEffectId by remember { mutableLongStateOf(0L) }
+    var nightMode by remember { mutableStateOf(false) }
+    var hoopScore by remember { mutableIntStateOf(0) }
+    var drumHits by remember { mutableIntStateOf(0) }
+    var bubblesPopped by remember { mutableIntStateOf(0) }
+    val companionDescription = stringResource(R.string.cd_zaki_companion)
     val messageEvent = uiState.message
     val messageText = messageEvent?.let { event -> gameMessageText(event.message) }
     val triggerCareFeedback: (CareAction) -> Unit = { action ->
@@ -216,6 +227,8 @@ fun HomeScreen(
                         ),
                         effect = roomEffect,
                         effectId = roomEffectId,
+                        nightMode = nightMode,
+                        companionContentDescription = companionDescription,
                         onMascotInteraction = { interaction ->
                             val plan = interaction.toFeedback()
                             roomEffect = plan.effect
@@ -223,10 +236,58 @@ fun HomeScreen(
                             feedback.sound(plan.sound)
                             feedback.haptic(plan.haptic)
                         },
+                        onCompanionTap = {
+                            roomEffect = ZakiRoomEffect.PET
+                            roomEffectId += 1
+                            feedback.sound(ZakiSoundEffect.PET)
+                            feedback.haptic(ZakiHapticCue.PET)
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(300.dp)
                     ) {
+                        RoomInteractiveOverlay(
+                            roomStyle = roomStyle,
+                            nightMode = nightMode,
+                            bpmScore = hoopScore,
+                            drumHits = drumHits,
+                            bubblesPopped = bubblesPopped,
+                            onHoopScore = {
+                                hoopScore += 1
+                                roomEffect = ZakiRoomEffect.JUMP
+                                roomEffectId += 1
+                                feedback.sound(ZakiSoundEffect.PLAY)
+                                feedback.haptic(ZakiHapticCue.TAP)
+                                viewModel.unlockAchievement(Achievement.HOOP_SHOOTER)
+                            },
+                            onDrumHit = {
+                                drumHits += 1
+                                roomEffect = ZakiRoomEffect.GIGGLE
+                                roomEffectId += 1
+                                feedback.sound(ZakiSoundEffect.TICKLE)
+                                feedback.haptic(ZakiHapticCue.TAP)
+                                viewModel.unlockAchievement(Achievement.DRUM_PLAYER)
+                            },
+                            onTossTreat = viewModel::feedZaki,
+                            onShowerToggle = { triggerCareFeedback(CareAction.PLAY) },
+                            onBubblePop = {
+                                bubblesPopped += 1
+                                roomEffect = ZakiRoomEffect.GIGGLE
+                                roomEffectId += 1
+                                feedback.sound(ZakiSoundEffect.BUBBLE)
+                                feedback.haptic(ZakiHapticCue.TAP)
+                            },
+                            onLampToggle = {
+                                nightMode = !nightMode
+                                feedback.sound(ZakiSoundEffect.NIGHT)
+                                feedback.haptic(ZakiHapticCue.TAP)
+                            },
+                            onNap = {
+                                nightMode = true
+                                viewModel.restZaki()
+                            },
+                            modifier = Modifier.matchParentSize()
+                        )
                         ZakiBadge(
                             text = stageLabel,
                             modifier = Modifier
@@ -290,6 +351,15 @@ fun HomeScreen(
 
                 item {
                     StoryTimeCard(onTellStory = onTellStory, onTellJoke = onTellJoke)
+                }
+
+                item {
+                    FeatureHubCard(
+                        onPhotoBoothClick = onPhotoBoothClick,
+                        onTrophiesClick = onTrophiesClick,
+                        onRiddlesClick = onRiddlesClick,
+                        onSpinClick = onSpinClick
+                    )
                 }
 
                 item {
@@ -596,6 +666,60 @@ private fun DailyGiftCard(uiState: GameUiState, onClaim: () -> Unit) {
                 enabled = !daily.alreadyClaimed,
                 modifier = Modifier.fillMaxWidth()
             )
+        }
+    }
+}
+
+@Composable
+private fun FeatureHubCard(
+    onPhotoBoothClick: () -> Unit,
+    onTrophiesClick: () -> Unit,
+    onRiddlesClick: () -> Unit,
+    onSpinClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(
+            modifier = Modifier.padding(ZakiSpacing.lg),
+            verticalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+            ) {
+                ZakiSecondaryButton(
+                    text = stringResource(R.string.play_riddles),
+                    onClick = onRiddlesClick,
+                    leadingIcon = ZakiIcons.Story,
+                    modifier = Modifier.weight(1f)
+                )
+                ZakiSecondaryButton(
+                    text = stringResource(R.string.play_spin),
+                    onClick = onSpinClick,
+                    leadingIcon = Icons.Filled.Star,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(ZakiSpacing.sm)
+            ) {
+                ZakiSecondaryButton(
+                    text = stringResource(R.string.home_photo_booth),
+                    onClick = onPhotoBoothClick,
+                    leadingIcon = Icons.Filled.Favorite,
+                    modifier = Modifier.weight(1f)
+                )
+                ZakiSecondaryButton(
+                    text = stringResource(R.string.home_trophies),
+                    onClick = onTrophiesClick,
+                    leadingIcon = Icons.Filled.Star,
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }

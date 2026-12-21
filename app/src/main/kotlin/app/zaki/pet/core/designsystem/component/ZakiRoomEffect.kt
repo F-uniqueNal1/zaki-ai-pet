@@ -7,5 +7,10 @@ enum class ZakiRoomEffect {
     REST,
     POKE,
     TICKLE,
-    PET
+    PET,
+    DIZZY,
+    GIGGLE,
+    JUMP,
+    EAR_TWITCH,
+    SWING
 }

@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import kotlinx.coroutines.flow.Flow
 
+@Suppress("TooManyFunctions")
 @Dao
 interface GameDao {
     @Query("SELECT * FROM pet_state WHERE id = 1")
@@ -13,6 +14,9 @@ interface GameDao {
 
     @Query("SELECT * FROM owned_items ORDER BY ownedAtMillis ASC")
     fun observeOwnedItems(): Flow<List<OwnedItemEntity>>
+
+    @Query("SELECT * FROM unlocked_achievements ORDER BY unlockedAtMillis ASC")
+    fun observeAchievements(): Flow<List<AchievementEntity>>
 
     @Query("SELECT * FROM pet_state WHERE id = 1")
     suspend fun getPet(): PetEntity?
@@ -28,6 +32,9 @@ interface GameDao {
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertOwnedItem(item: OwnedItemEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAchievement(achievement: AchievementEntity): Long
 
     @Query("SELECT * FROM daily_earnings WHERE epochDay = :epochDay AND source = :source")
     suspend fun getDailyEarning(epochDay: Long, source: String): DailyEarningEntity?
